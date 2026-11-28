@@ -10,6 +10,8 @@ Registration and login use Redis rate limits. Hosted production registration als
 
 For the frontend design system (colors, spacing, components, layout patterns), see [`docs/design/system.md`](docs/design/system.md).
 
+See the [keyboard shortcuts guide](docs/keyboard-shortcuts.md) for editing tasks and posting comments.
+
 ## Structure
 
 ```

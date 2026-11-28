@@ -1,0 +1,50 @@
+name: Bug report
+description: Tell us what went wrong in Mokara.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: This report is public. Remove personal information, private workspace details, passwords, and API keys from any text or screenshots you share.
+  - type: textarea
+    id: actual-behavior
+    attributes:
+      label: What happened?
+      description: Tell us what you saw. Include the error message if there was one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Tell us which page you started on and what you clicked or typed.
+      placeholder: |
+        1. Open Tasks.
+        2. Select a task.
+        3. Click the due date.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Which browser did you use?
+      placeholder: Safari on iPhone
+    validations:
+      required: true
+  - type: input
+    id: mokara-version
+    attributes:
+      label: Which version of Mokara did you use?
+      description: Enter the version if you know it, or say Hosted or Unknown.
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots (optional)
+      description: Drag in a screenshot if it helps explain the problem. Crop or blur private information first.

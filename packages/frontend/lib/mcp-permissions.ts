@@ -7,6 +7,7 @@ export const MCP_SCOPES = [
   "mokara:drive:upload",
   "mokara:agent:manage",
   "mokara:agent:execute",
+  "mokara:uat",
 ] as const;
 export type McpScope = (typeof MCP_SCOPES)[number];
 export const MCP_PERMISSIONS = [
@@ -21,6 +22,12 @@ export const MCP_PERMISSIONS = [
     title: "Execute ready tasks",
     description:
       "Claim tasks a user marked ready. Start work, renew claims and report progress or results for this installation. This permission does not mark tasks ready.",
+  },
+  {
+    scope: "mokara:uat",
+    title: "Run website UAT",
+    description:
+      "Read website test flows, record runs, step results and screenshots, and report the agent's browser check. Can file or comment on GitHub issues for flows that opt in.",
   },
   {
     scope: "mokara:drive:read",

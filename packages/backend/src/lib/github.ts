@@ -449,6 +449,21 @@ export async function getGitHubIssue(
   return found;
 }
 
+/** Adds a comment to an existing issue. Used when a UAT flow fails again while its issue is open. */
+export async function commentOnGitHubIssue(
+  repository: GitHubCoordinates,
+  number: number,
+  body: string
+): Promise<void> {
+  const token = await installationToken(repository.installationId, repository.repositoryId);
+  await githubFetch(`${repositoryUrl(repository)}/issues/${number}/comments`, {
+    method: "POST",
+    token,
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ body }),
+  });
+}
+
 export async function setGitHubIssueState(
   repository: GitHubCoordinates,
   number: number,

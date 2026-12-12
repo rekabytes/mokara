@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import guideModule from "../app/(marketing)/docs/mcp/page.tsx";
-import { getMcpConnectionUrl } from "../app/(marketing)/docs/mcp/connection-config.server.ts";
+import { getMcpConnectionUrl } from "../lib/mcp-connection.server.ts";
 const McpGuidePage = typeof guideModule === "function" ? guideModule : guideModule.default;
 function configureBackend(t) {
   const original = process.env.BACKEND_URL;

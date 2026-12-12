@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage } from "../DocPage";
 import { ToolCatalog } from "./ToolCatalog";
-import { getMcpConnectionUrl } from "./connection-config.server";
+import { getMcpConnectionUrl } from "@/lib/mcp-connection.server";
 
 export function generateMetadata(): Metadata {
   return getPublicMetadata("/docs/mcp");

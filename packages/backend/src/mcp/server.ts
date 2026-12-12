@@ -1,5 +1,6 @@
 import { registerAgentTools } from "./agent-tools.ts";
 import { registerKpiTools } from "./kpi-tools.ts";
+import { registerUatTools } from "./uat-tools.ts";
 import { MCP_WORKFLOW_INSTRUCTIONS, registerWorkflowPrompts } from "./workflows.ts";
 import { McpFailure } from "./errors.ts";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -312,6 +313,7 @@ export function createMcpServer(principal: McpPrincipal) {
   registerDriveTools(register, principal);
   registerAgentTools(register, principal);
   registerKpiTools(register, principal);
+  registerUatTools(register, principal);
   return server;
 }
 

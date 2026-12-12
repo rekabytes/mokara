@@ -46,6 +46,90 @@ export type ErrorRule = {
 
 /** Every code the backend can emit, plus the client-only ones. */
 export const ERROR_RULES: Record<string, ErrorRule> = {
+  uat_website_not_found: {
+    kind: "missing",
+    action: "inline",
+    message: "This website no longer exists. Refresh the page.",
+  },
+  uat_website_exists: {
+    kind: "conflict",
+    action: "inline",
+    message: "This website is already in the workspace.",
+  },
+  uat_flow_not_found: {
+    kind: "missing",
+    action: "inline",
+    message: "This test flow no longer exists. Refresh the page.",
+  },
+  uat_run_not_found: {
+    kind: "missing",
+    action: "inline",
+    message: "This run no longer exists. Refresh the page.",
+  },
+  uat_result_not_found: {
+    kind: "missing",
+    action: "inline",
+    message: "The agent has not reported this step yet.",
+  },
+  uat_screenshot_not_found: {
+    kind: "missing",
+    action: "inline",
+    message: "This screenshot is no longer available.",
+  },
+  uat_issue_not_needed: {
+    kind: "input",
+    action: "inline",
+    message: "Only failed or blocked steps can be filed as issues.",
+    serverSays: true,
+  },
+  uat_issue_exists: {
+    kind: "conflict",
+    action: "inline",
+    message: "An issue is already being filed for this step. Refresh to see it.",
+    serverSays: true,
+  },
+  uat_no_open_issue: {
+    kind: "conflict",
+    action: "inline",
+    message: "This flow has no open issue in that repository. File a new issue instead.",
+    serverSays: true,
+  },
+  uat_invalid_step: {
+    kind: "input",
+    action: "inline",
+    message: "That step is not part of this run.",
+    serverSays: true,
+  },
+  uat_request_conflict: {
+    kind: "conflict",
+    action: "inline",
+    message: "This request was already used for something else.",
+    serverSays: true,
+  },
+  uat_run_finished: {
+    kind: "conflict",
+    action: "inline",
+    message: "This run has already finished.",
+    serverSays: true,
+  },
+  uat_step_already_reported: {
+    kind: "conflict",
+    action: "inline",
+    message: "This step was already reported.",
+    serverSays: true,
+  },
+  uat_invalid_screenshot: {
+    kind: "input",
+    action: "inline",
+    message: "Screenshots must be PNG, JPEG or WebP images.",
+    serverSays: true,
+  },
+  uat_screenshot_too_large: {
+    kind: "input",
+    action: "inline",
+    message: "Screenshots can be up to 1 MB.",
+    serverSays: true,
+  },
   kpi_goal_period_exists: {
     kind: "conflict",
     action: "inline",

@@ -7,6 +7,7 @@ export const MCP_SCOPES = [
   "mokara:drive:upload",
   "mokara:agent:manage",
   "mokara:agent:execute",
+  "mokara:uat",
 ] as const;
 export type McpScope = (typeof MCP_SCOPES)[number];
 export function validScopes(scopes: string[]) {

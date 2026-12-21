@@ -4,6 +4,18 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.23",
+    date: "2026-12-22",
+    title: "Sharper website test screenshots",
+    summary: "Agents can send full-resolution screenshots of each test step.",
+    changes: [
+      {
+        title: "Larger screenshots",
+        body: "Website test screenshots can now be up to 3 MB, so agents send the full page view at its real size and details stay readable when you open them.",
+      },
+    ],
+  },
+  {
     version: "0.2.22",
     date: "2026-12-22",
     title: "Agent setup files are back",

@@ -54,3 +54,5 @@ Version 0.2.21 (21 December 2026) adds website testing, one-step agent setup,
 and new task guides with a bug report form.
 Version 0.2.22 (22 December 2026) ships the agent skills, client guide and
 /setup.md in the frontend image again.
+Version 0.2.23 (22 December 2026) raises the website UAT screenshot limit to
+3 MiB.

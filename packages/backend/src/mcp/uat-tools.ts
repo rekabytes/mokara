@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   UAT_LOG_LINE_MAX,
   UAT_LOG_MAX_LINES,
+  UAT_SCREENSHOT_MAX_BASE64,
   UatError,
   agentFlow,
   agentFlows,
@@ -82,7 +83,7 @@ export function registerUatTools(register: ToolRegistrar, principal: McpPrincipa
   );
   register(
     "report_uat_step",
-    "Record one step's result in a running run, in order. passed: the expected result is visible. failed: the site behaved differently; describe what you saw. blocked: you could not perform the step (login wall, missing data, browser error). skipped: the user asked you to skip it. Attach a viewport screenshot as base64 PNG, JPEG or WebP (up to 1 MiB) when you have one, always for failed steps. Reuse the same request_id and arguments after an uncertain result. If the flow opted in, Mokara files or comments on its GitHub issue for failed and blocked steps and returns the outcome.",
+    "Record one step's result in a running run, in order. passed: the expected result is visible. failed: the site behaved differently; describe what you saw. blocked: you could not perform the step (login wall, missing data, browser error). skipped: the user asked you to skip it. Attach a viewport screenshot as base64 PNG, JPEG or WebP (up to 3 MiB) at its real size when you have one, always for failed steps. Reuse the same request_id and arguments after an uncertain result. If the flow opted in, Mokara files or comments on its GitHub issue for failed and blocked steps and returns the outcome.",
     z
       .object({
         workspace_id: uuid,
@@ -98,7 +99,7 @@ export function registerUatTools(register: ToolRegistrar, principal: McpPrincipa
         observed_url: z.url().max(2000).optional().describe("The page URL when you checked."),
         screenshot: z
           .string()
-          .max(1_400_000)
+          .max(UAT_SCREENSHOT_MAX_BASE64)
           .optional()
           .describe("Base64 image data without a data: prefix."),
         box: uatBoxSchema

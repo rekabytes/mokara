@@ -49,7 +49,9 @@ function fail(code: string, message: string, status: Status = 400): never {
 /** The MCP connection reporting a run. Web users never start or report runs. */
 export type UatAgent = { userId: string; connectionId: string };
 
-export const UAT_SCREENSHOT_MAX_BYTES = 1024 * 1024;
+export const UAT_SCREENSHOT_MAX_BYTES = 3 * 1024 * 1024;
+/** Base64 length of the largest screenshot (4 characters per 3 bytes). */
+export const UAT_SCREENSHOT_MAX_BASE64 = Math.ceil(UAT_SCREENSHOT_MAX_BYTES / 3) * 4;
 const RUN_PAGE = 30;
 const ISSUE_FILING_STALE_MS = 120_000;
 
@@ -787,7 +789,7 @@ function decodeScreenshot(data: string) {
   if (bytes.byteLength > UAT_SCREENSHOT_MAX_BYTES)
     fail(
       "uat_screenshot_too_large",
-      "Screenshots can be up to 1 MiB. Capture the viewport, not the full page.",
+      "Screenshots can be up to 3 MiB. Capture the viewport, not the full page, and use JPEG or WebP if a PNG is too large.",
       413
     );
   const type = detectImageType(bytes);

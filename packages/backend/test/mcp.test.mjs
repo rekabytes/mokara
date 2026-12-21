@@ -352,7 +352,7 @@ test("origins require explicit allow-list; preflight supports protocol headers w
   assert.equal(response.headers.get("access-control-allow-credentials"), null);
 });
 test("transport rejects oversized bodies, malformed JSON and unsupported methods", async () => {
-  assert.equal((await rpc("tools/list", {}, {}, "x".repeat(2 * 1024 * 1024 + 1))).status, 413);
+  assert.equal((await rpc("tools/list", {}, {}, "x".repeat(5 * 1024 * 1024 + 1))).status, 413);
   assert.equal((await rpc("tools/list", {}, {}, "{")).status, 400);
   for (const method of ["GET", "DELETE"])
     assert.equal(

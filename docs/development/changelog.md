@@ -52,3 +52,5 @@ entries are added at the top of the same catalog.
 Version 0.2.20 (31 October 2026) adds business KPIs and homepage launch badges.
 Version 0.2.21 (21 December 2026) adds website testing, one-step agent setup,
 and new task guides with a bug report form.
+Version 0.2.22 (22 December 2026) ships the agent skills, client guide and
+/setup.md in the frontend image again.

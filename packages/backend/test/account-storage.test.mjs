@@ -23,6 +23,8 @@ const prisma = {
     aggregate: async () => ({ _sum: { sizeBytes: 0 } }),
     groupBy: async () => [],
   },
+  // UAT screenshots share the storage pool; these tests store none.
+  uatStepResult: { aggregate: async () => ({ _sum: { screenshotBytes: 0 } }) },
   team: {
     findUnique: async ({ where }) => {
       const t = state.teams.get(where.id);

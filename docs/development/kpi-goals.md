@@ -233,7 +233,7 @@ needed. A read-only connection must receive user-approved write access before it
 can use the check-in tool.
 
 Full tool schemas, example arguments and recovery rules are documented in
-[mcp.md](mcp.md). Public `/docs/mcp` lists all 72 tools and includes the business
+[mcp.md](mcp.md). Public `/docs/mcp` lists all 78 tools and includes the business
 workflow. Downloadable `/skills/mokara/SKILL.md` version 1.2.0 includes the same
 source, permission and retry rules. Tools to create goals, edit targets or create
 periods are outside this phase.
@@ -318,7 +318,7 @@ are not included. The broader KPI proposal remains open for those follow-ups.
 - Native KPI and authenticated MCP/PostgreSQL suites: 36 tests passed. The MCP
   suite uses real credential rows, scope filtering, membership checks, domain
   routes, MCP HTTP transport and database transactions. Only the Redis rate-limit
-  provider is stubbed. It verifies the 72-tool catalog, read-only grants, private
+  provider is stubbed. It verifies the 78-tool catalog, read-only grants, private
   goals, revoked access, contributor permissions, exact decimals, concurrent
   retries, source attribution, stale revisions and bounded pagination.
 - Existing MCP regression tests: 38 passed. Backend assertions also passed in
@@ -327,7 +327,7 @@ are not included. The broader KPI proposal remains open for those follow-ups.
   the older combined-runner decoding issue is not claimed fixed.
 - Frontend regression tests: 156 passed. The focused documentation checks also
   passed after updating the skill download label, verifying that its version
-  matches the actual downloadable asset and the catalog has 72 unique tools.
+  matches the actual downloadable asset and the catalog has 78 unique tools.
 - All five package type checks, architecture for 204 modules, changed formatting,
   environment examples, version consistency and whitespace checks passed. Lint
   retains five existing image warnings and no errors. Public guide rendering

@@ -617,3 +617,62 @@ export const updateKpiGoalSchema = z
     archived: z.boolean(),
   })
   .strict();
+
+// Website UAT. Mokara stores flows; agents run them through the mokara-uat skill.
+const uatBaseUrl = z
+  .string()
+  .trim()
+  .max(300)
+  .transform((raw, ctx) => {
+    try {
+      const url = new URL(raw);
+      if ((url.protocol === "https:" || url.protocol === "http:") && !url.username)
+        return url.origin;
+    } catch {
+      // Reported below.
+    }
+    ctx.addIssue({
+      code: "custom",
+      message: "Enter a website address such as https://example.com.",
+    });
+    return z.NEVER;
+  });
+export const uatEnvironmentSchema = z.enum(["production", "staging", "preview", "local"]);
+export const uatWebsiteSchema = z
+  .object({
+    name: z.string().trim().min(1).max(80),
+    base_url: uatBaseUrl,
+    environment: uatEnvironmentSchema,
+  })
+  .strict();
+export const uatStepSchema = z
+  .object({
+    action: z.string().trim().min(1, "Describe what to do in each step.").max(500),
+    expected: z.string().trim().max(500).default(""),
+  })
+  .strict();
+export const uatFlowSchema = z
+  .object({
+    website_id: z.uuid(),
+    name: z.string().trim().min(1).max(120),
+    start_path: z
+      .string()
+      .trim()
+      .max(500)
+      .regex(/^\//, "The start page must begin with /.")
+      .default("/"),
+    steps: z.array(uatStepSchema).min(1, "Add at least one step.").max(50),
+    github_repository_id: z.uuid().nullable().default(null),
+    auto_file_issues: z.boolean().default(false),
+  })
+  .strict()
+  .refine((flow) => !flow.auto_file_issues || flow.github_repository_id, {
+    message: "Choose a GitHub repository before turning on automatic issues.",
+  });
+export const uatStepStatusSchema = z.enum(["passed", "failed", "blocked", "skipped"]);
+export const uatIssueSchema = z
+  .object({
+    repository_id: z.uuid(),
+    mode: z.enum(["new", "comment"]),
+  })
+  .strict();

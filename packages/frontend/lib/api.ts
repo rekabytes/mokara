@@ -11,6 +11,16 @@ import {
 } from "./kpi-goals";
 import { changelogSchema } from "./changelog";
 import {
+  uatOverviewSchema,
+  uatWebsiteResultSchema,
+  uatCompletedSchema,
+  uatFlowDetailSchema,
+  uatRunDetailSchema,
+  uatIssueResultSchema,
+  type UatWebsiteDraft,
+  type UatFlowDraft,
+} from "./uat";
+import {
   agentDetailSchema,
   agentResultSchema,
   agentHistoryResultSchema,
@@ -411,6 +421,49 @@ export const api = {
       agentHistoryResultSchema,
       `/teams/${workspace}/tasks/${task}/agent/history${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`
     ),
+  // ---- Website UAT (agents run flows; the web only stores and reviews) ----
+  uatOverview: (teamId: string, signal?: AbortSignal) =>
+    req(uatOverviewSchema, `/teams/${teamId}/uat`, { signal, cache: "no-store" }),
+  createUatWebsite: (teamId: string, data: UatWebsiteDraft) =>
+    req(uatWebsiteResultSchema, `/teams/${teamId}/uat/websites`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateUatWebsite: (teamId: string, id: string, data: UatWebsiteDraft) =>
+    req(uatWebsiteResultSchema, `/teams/${teamId}/uat/websites/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+  deleteUatWebsite: (teamId: string, id: string) =>
+    req(uatCompletedSchema, `/teams/${teamId}/uat/websites/${id}`, { method: "DELETE" }),
+  createUatFlow: (teamId: string, data: UatFlowDraft) =>
+    req(uatFlowDetailSchema, `/teams/${teamId}/uat/flows`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateUatFlow: (teamId: string, id: string, data: UatFlowDraft) =>
+    req(uatFlowDetailSchema, `/teams/${teamId}/uat/flows/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+  deleteUatFlow: (teamId: string, id: string) =>
+    req(uatCompletedSchema, `/teams/${teamId}/uat/flows/${id}`, { method: "DELETE" }),
+  uatFlow: (teamId: string, id: string, signal?: AbortSignal) =>
+    req(uatFlowDetailSchema, `/teams/${teamId}/uat/flows/${id}`, { signal, cache: "no-store" }),
+  uatRun: (teamId: string, id: string, signal?: AbortSignal) =>
+    req(uatRunDetailSchema, `/teams/${teamId}/uat/runs/${id}`, { signal, cache: "no-store" }),
+  uatScreenshotUrl: (teamId: string, runId: string, position: number) =>
+    `${BASE}/teams/${teamId}/uat/runs/${runId}/results/${position}/screenshot`,
+  fileUatIssue: (
+    teamId: string,
+    runId: string,
+    position: number,
+    data: { repository_id: string; mode: "new" | "comment" }
+  ) =>
+    req(uatIssueResultSchema, `/teams/${teamId}/uat/runs/${runId}/results/${position}/issue`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
   supportSites: (teamId: string, signal?: AbortSignal) =>
     req(supportSitesSchema, `/teams/${teamId}/support/sites`, { signal, cache: "no-store" }),
   saveSupportSite: async (teamId: string, data: SupportSiteDraft, id?: string) =>

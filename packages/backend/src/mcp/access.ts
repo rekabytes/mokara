@@ -38,6 +38,7 @@ const SCOPE_LABEL: Record<McpScope, string> = {
   "mokara:drive:upload": "mDrive upload",
   "mokara:agent:manage": "agent manage",
   "mokara:agent:execute": "agent execute",
+  "mokara:uat": "website UAT",
 };
 // Tell the agent what to say to the user, not just that access failed.
 export function scopeMessage(principal: McpPrincipal, scope: McpScope) {

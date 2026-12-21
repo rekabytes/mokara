@@ -104,8 +104,8 @@ test("public tool catalog covers all permissions and the complete current tool i
   assert.ok(html.includes(`Download Mokara skill · v${version}`));
   assert.ok(html.includes("does not independently verify the figure"));
   assert.ok(html.includes("These check-ins use transactional KPI history"));
-  assert.equal(names.length, 72);
-  assert.equal(new Set(names).size, 72);
+  assert.equal(names.length, 78);
+  assert.equal(new Set(names).size, 78);
   for (const name of [
     "claim_agent_task",
     "read_agent_task_snapshot",

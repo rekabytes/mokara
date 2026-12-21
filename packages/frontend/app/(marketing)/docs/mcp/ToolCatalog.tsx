@@ -161,6 +161,18 @@ const groups = [
       ["release_agent_execution", "Release a claim; started work becomes an unknown outcome."],
     ],
   },
+  {
+    title: "Website UAT · 6 tools",
+    scope: "mokara:uat",
+    tools: [
+      ["list_uat_flows", "List websites and test flows (UAT-1, UAT-2, …) with each latest run."],
+      ["get_uat_flow", "Read a flow’s start URL, numbered steps, expected results and runs."],
+      ["report_uat_browser_check", "Report whether the agent can drive a real browser."],
+      ["start_uat_run", "Start a run of a flow, optionally from a later step."],
+      ["report_uat_step", "Record one step’s result, with a screenshot and console notes."],
+      ["finish_uat_run", "Finish a run; Mokara sets the outcome from the reported steps."],
+    ],
+  },
 ] as const;
 
 export function ToolCatalog() {

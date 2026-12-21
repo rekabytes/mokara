@@ -27,7 +27,9 @@ mcpRoutes.all("/", async (c) => {
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
-    maxRequestBodySize: 2 * 1024 * 1024,
+    // Fits a 3 MiB UAT screenshot once base64-encoded (4 MiB) plus the rest of
+    // the call. Other tools still enforce their own, smaller file limits.
+    maxRequestBodySize: 5 * 1024 * 1024,
   });
   try {
     await server.connect(transport);

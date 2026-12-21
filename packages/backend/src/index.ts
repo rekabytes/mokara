@@ -15,6 +15,7 @@ import { mcpOAuthRoutes } from "./mcp/oauth-routes.ts";
 import { mcpOAuthMetadata } from "./mcp/oauth-metadata.ts";
 import { mcpRoutes } from "./mcp/routes.ts";
 import { mcpConnectionRoutes } from "./mcp/connections.ts";
+import { mcpDeviceApprovalRoutes, mcpDeviceRoutes } from "./mcp/device.ts";
 import { notificationRoutes } from "./routes/notifications.ts";
 import { mountEventsRoute } from "./routes/events.ts";
 import { teamRoutes } from "./routes/teams.ts";
@@ -95,6 +96,7 @@ async function main() {
   api.route("/support-public", supportPublicRoutes);
   // Agent credentials authenticate independently of browser cookies.
   api.route("/mcp/oauth", mcpOAuthRoutes);
+  api.route("/mcp/device", mcpDeviceRoutes);
   api.route("/mcp", mcpRoutes);
   app.route("/.well-known", mcpOAuthMetadata);
   // The Stripe webhook is mounted BEFORE the authed sub-app on purpose: it
@@ -114,6 +116,7 @@ async function main() {
   authed.use("*", authRequired);
   authed.get("/me", meHandler);
   authed.route("/me/mcp-connections", mcpConnectionRoutes);
+  authed.route("/me/mcp-device", mcpDeviceApprovalRoutes);
   authed.patch("/me", validate("json", updateMeSchema), async (c) =>
     c.json({ user: await updateMe(c.get("userId"), c.req.valid("json").display_name) })
   );

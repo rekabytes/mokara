@@ -369,6 +369,18 @@ export const mcpConsentSchema = z.object({
   expires_in_days: z.literal(30),
   workspaces: z.array(z.object({ id: z.uuid(), name: z.string() })),
 });
+export const mcpDeviceSchema = z.object({
+  user_code: z.string(),
+  machine: z.string(),
+  agents: z.array(z.object({ id: z.string(), name: z.string() })),
+  expires_in: z.number(),
+  connection_days: z.number(),
+  workspaces: z.array(z.object({ id: z.uuid(), name: z.string() })),
+});
+export const mcpDeviceResultSchema = z.object({
+  status: z.enum(["approved", "denied"]),
+  agents: z.number(),
+});
 // Consent alone may navigate to an approved agent callback, including native loopback.
 export const mcpConsentResultSchema = z.object({
   url: z.string().refine((raw) => {

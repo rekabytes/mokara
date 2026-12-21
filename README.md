@@ -20,6 +20,7 @@ mokara/
 ├── pnpm-workspace.yaml
 ├── packages/
 │   ├── backend/           # Hono + TypeScript REST API (Prisma client)
+│   ├── cli/               # `mokara` npm CLI: connects local coding agents over MCP
 │   ├── db/                # Prisma: schema.prisma, migrations, seed, generated client
 │   └── frontend/          # Next.js (TypeScript) UI
 ├── .github/workflows/     # CI (runs on dev branch: typecheck, lint, format)
@@ -310,4 +311,5 @@ unconfigured until needed. No production secrets belong in workflow files.
     They are intentionally **not** wired into `docker-compose.yml`.
 - Per-package `.env` files are gitignored; only `.env.example` is committed.
 - **CI** (`.github/workflows/ci.yml`) runs checks, the frontend build, and empty-database migrations on push/PR to `dev`. Successful pushes additionally publish all three `dev` images; PRs never publish.
+- **Coding agents** connect over MCP at `<origin>/api/mcp`. Users paste `Set up Mokara: read <origin>/setup.md and follow it.` into an agent; the agent runs the `mokara` CLI from `packages/cli` and the user approves once at `/mcp/device`. Details in [docs/development/mcp.md](docs/development/mcp.md).
 - **Project memory** lives in `.pi/AGENTS.md` (committed). Transient work-in-progress is in `.pi/state.md` (gitignored). The pi agent auto-loads both on session start.

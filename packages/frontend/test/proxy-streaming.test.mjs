@@ -126,3 +126,37 @@ test("stream transport failures use the shared safe error envelope", async (t) =
   });
   assert.equal(JSON.stringify(log.mock.calls).includes("private stream failure"), false);
 });
+
+test("agent setup requests carry the signed client IP so limits apply per client", async (t) => {
+  const saved = {
+    BACKEND_URL: process.env.BACKEND_URL,
+    AUTH_PROXY_SECRET: process.env.AUTH_PROXY_SECRET,
+    AUTH_CLIENT_IP_HEADER: process.env.AUTH_CLIENT_IP_HEADER,
+  };
+  process.env.BACKEND_URL = "http://backend.invalid:4700";
+  process.env.AUTH_PROXY_SECRET = "s".repeat(32);
+  process.env.AUTH_CLIENT_IP_HEADER = "cf-connecting-ip";
+  t.after(() => {
+    for (const [name, value] of Object.entries(saved))
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+  });
+  const forwarded = [];
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    forwarded.push([url.pathname, init.headers.get("x-mokara-client-ip")]);
+    return Response.json({ ok: true });
+  });
+  for (const path of ["/api/mcp/device/start", "/api/mcp/device/token", "/api/teams"])
+    await proxy({
+      method: "POST",
+      body: null,
+      signal: new AbortController().signal,
+      nextUrl: new URL(`https://mokara.invalid${path}`),
+      headers: new Headers({ "cf-connecting-ip": "203.0.113.7" }),
+    });
+  assert.deepEqual(forwarded, [
+    ["/api/mcp/device/start", "203.0.113.7"],
+    ["/api/mcp/device/token", "203.0.113.7"],
+    ["/api/teams", null],
+  ]);
+});

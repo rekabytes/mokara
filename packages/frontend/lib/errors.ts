@@ -580,6 +580,13 @@ export const ERROR_RULES: Record<string, ErrorRule> = {
     action: "retry",
     message: "Authorization is temporarily unavailable. Try again.",
   },
+  mcp_device_expired: {
+    kind: "input",
+    action: "inline",
+    message:
+      "We couldn't find an open setup request for that code. Check the code, or run Mokara setup again from your agent.",
+    serverSays: true,
+  },
   mcp_scope_forbidden: {
     kind: "permission",
     action: "inline",

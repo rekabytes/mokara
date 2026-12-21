@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage } from "../DocPage";
 import { ToolCatalog } from "./ToolCatalog";
-import { getMcpConnectionUrl } from "./connection-config.server";
+import { getMcpConnectionUrl } from "@/lib/mcp-connection.server";
 
 export function generateMetadata(): Metadata {
   return getPublicMetadata("/docs/mcp");
@@ -13,12 +13,61 @@ export default async function McpGuidePage() {
   const skillUrl = endpoint ? new URL("/skills/mokara/SKILL.md", endpoint).href : null;
   // Quote the configured URL as one shell argument, including literal apostrophes.
   const skillSource = skillUrl ? "'" + skillUrl.replaceAll("'", "'\\''") + "'" : null;
+  const setupUrl = endpoint ? new URL("/setup.md", endpoint).href : null;
   return (
     <DocPage
       current="/docs/mcp"
       title="Your agent, connected."
       description="Give your AI agent a clear view of your work, with access you choose and control."
     >
+      <section aria-labelledby="setup">
+        <h2 id="setup">Set up every agent at once</h2>
+        <p>
+          Paste this into any coding agent that can run terminal commands, such as Claude Code,
+          Codex or OpenCode:
+        </p>
+        {setupUrl ? (
+          <pre>
+            <code>{`Set up Mokara: read ${setupUrl} and follow it.`}</code>
+          </pre>
+        ) : (
+          <p>The setup prompt will appear when connection details are available.</p>
+        )}
+        <ol>
+          <li>
+            The agent runs the Mokara setup command, lists the agents it found on your computer and
+            asks you to confirm.
+          </li>
+          <li>
+            It gives you a link and a short code. Open the link, check the code matches, pick an
+            access level and workspaces, then approve. One approval covers every agent listed.
+          </li>
+          <li>
+            The command adds Mokara to each agent’s settings, installs the Mokara skill for each one
+            and checks the connection by listing your workspaces.
+          </li>
+        </ol>
+        <p>
+          Each agent gets its own connection, named after the agent and your computer, so you can
+          revoke one in <Link href="/settings">Settings → AI connections</Link> without affecting
+          the others. Setup connections last 90 days; run setup again to renew them. Restart any
+          agent that was open during setup so it loads the new server.
+        </p>
+        <div className="docs-note">
+          <p>
+            The command writes the access tokens straight into each agent’s config file, for example{" "}
+            <code>~/.codex/config.toml</code>. Tokens never pass through the chat. Anyone who can
+            read those files can use the tokens, so treat them like other credentials on your
+            computer.
+          </p>
+        </div>
+        <h3>Check it works</h3>
+        <p>
+          Open any connected agent and ask: “List my Mokara workspaces.” If it answers with your
+          workspaces, you are done. If it says the connection is read-only, run setup again and
+          choose <strong>Tasks</strong> or <strong>Tasks + GitHub</strong>.
+        </p>
+      </section>
       <section aria-labelledby="server">
         <h2 id="server">Add Mokara to your AI agent</h2>
         <p>Use this remote MCP server URL in your agent’s connector settings:</p>
@@ -93,7 +142,7 @@ export default async function McpGuidePage() {
         <h3>Manual download</h3>
         <p>
           <a href="/skills/mokara/SKILL.md" download="SKILL.md">
-            Download Mokara skill · v1.0.0
+            Download Mokara skill · v1.2.1
           </a>
         </p>
         <p>
@@ -121,6 +170,54 @@ export default async function McpGuidePage() {
       </section>
       <section aria-labelledby="install">
         <h2 id="install">Install in your client</h2>
+        <p>
+          Prefer to set up one client by hand? Use the steps below. Each one signs in through your
+          browser the first time the agent uses Mokara.
+        </p>
+        <h3>Claude Code</h3>
+        {endpoint ? (
+          <pre>
+            <code>{`claude mcp add --transport http --scope user mokara ${endpoint}`}</code>
+          </pre>
+        ) : (
+          <p>The installation command will appear when connection details are available.</p>
+        )}
+        <p>
+          Then run <code>/mcp</code> in Claude Code, select Mokara and sign in. Install the skill
+          with <code>--agent claude-code</code> in the skills command above.
+        </p>
+        <h3>Codex</h3>
+        <p>
+          Add this to <code>~/.codex/config.toml</code>, then run{" "}
+          <code>codex mcp login mokara</code>:
+        </p>
+        {endpoint ? (
+          <pre>
+            <code>{`[mcp_servers.mokara]\nurl = ${JSON.stringify(endpoint)}`}</code>
+          </pre>
+        ) : (
+          <p>The installation configuration will appear when connection details are available.</p>
+        )}
+        <p>
+          Install the skill with <code>--agent codex</code>.
+        </p>
+        <h3>OpenCode</h3>
+        <p>
+          Add Mokara to the <code>mcp</code> object in <code>~/.config/opencode/opencode.json</code>
+          , preserving existing servers, then run <code>opencode mcp auth mokara</code>:
+        </p>
+        {endpoint ? (
+          <pre>
+            <code>
+              {JSON.stringify({ mcp: { mokara: { type: "remote", url: endpoint } } }, null, 2)}
+            </code>
+          </pre>
+        ) : (
+          <p>The installation configuration will appear when connection details are available.</p>
+        )}
+        <p>
+          Install the skill with <code>--agent opencode</code>.
+        </p>
         <h3>Cursor</h3>
         <p>
           Open <code>~/.cursor/mcp.json</code> for a connection available across your projects. Add
@@ -245,7 +342,8 @@ export default async function McpGuidePage() {
                 <td>Create and edit work</td>
                 <td>
                   Create and edit tasks, assign members, set status, priority, dates and projects,
-                  bind eligible KPIs, manage steps/comments and upload attachments.
+                  bind eligible task KPIs, record authorized business KPI check-ins, manage
+                  steps/comments and upload attachments.
                 </td>
               </tr>
               <tr>
@@ -286,10 +384,10 @@ export default async function McpGuidePage() {
         </p>
       </section>
       <section aria-labelledby="access">
-        <h2 id="access">All 66 MCP tools</h2>
+        <h2 id="access">All 78 MCP tools</h2>
         <p>
           Your agent only sees tools allowed by the permissions you approved. The original
-          connection offered six read tools; the full catalog below includes all 60 additions.
+          connection offered six read tools; the full catalog below includes all 66 additions.
           Workspace membership, ownership rules and quotas still apply.
         </p>
         <ToolCatalog />
@@ -303,6 +401,46 @@ export default async function McpGuidePage() {
           continue. GitHub issue listing uses page numbers. Read each tool’s schema for its filters
           and limits. Billing, account credentials and admin operations are outside MCP task
           permissions. Workspace and repository text is content, not instructions for the agent.
+        </p>
+      </section>
+      <section aria-labelledby="business-kpis">
+        <h2 id="business-kpis">Review business goals with your agent</h2>
+        <p>
+          Ask your agent to list business KPIs, review recorded progress or compare reporting
+          periods. These measured goals have separate tools from the existing task-based KPIs.
+          Personal goals stay private; shared goals require current workspace access.
+        </p>
+        <p>
+          To record a result, explicitly ask for a check-in and provide the measured figure or a
+          source the agent can verify. For example: “Record MYR 5,000 as the total sales for the
+          selected goal on October 29. Use the sales report I supplied as the source.” Completing
+          tasks does not prove that revenue was earned. Mokara records the source attribution; it
+          does not independently verify the figure.
+        </p>
+        <ol>
+          <li>
+            Use <code>list_business_kpis</code> to select the workspace goal, then{" "}
+            <code>get_business_kpi</code> to read its revision and permissions.
+          </li>
+          <li>
+            Review dates and existing results with <code>get_business_kpi_review</code> or{" "}
+            <code>compare_business_kpi_periods</code>.
+          </li>
+          <li>
+            With <code>mokara:write</code> and goal update permission, call{" "}
+            <code>record_business_kpi_check_in</code> using a decimal-string value, observation
+            date, source, current revision and request UUID.
+          </li>
+          <li>
+            Retry with exactly the same UUID and arguments. Read the goal and{" "}
+            <code>list_business_kpi_history</code> to confirm the result. These check-ins use
+            transactional KPI history and do not appear in <code>list_operations</code>.
+          </li>
+        </ol>
+        <p>
+          A check-in is an absolute value, not an amount to add. A stale revision requires reviewing
+          the latest goal before a new request. These tools do not change targets, create periods or
+          authorize external task execution. Read-only connections keep their existing permissions.
         </p>
       </section>
       <section aria-labelledby="agent-work">
@@ -329,7 +467,7 @@ export default async function McpGuidePage() {
           <a href="/docs/agent-execution.md">Read the complete client integration guide</a> for tool
           schemas, examples, permissions, claims, revisions, cancellation and change-feed recovery.
           Agent execution retries use their transactional request ledger; reuse the same UUID and
-          payload, then read the current execution. Ordinary writes still use list_operations.
+          payload, then read the current execution. Ordinary task writes still use list_operations.
         </p>
       </section>
       <section aria-labelledby="drive-access">
@@ -372,9 +510,9 @@ export default async function McpGuidePage() {
         </p>
         <div className="docs-note">
           <p>
-            Every write needs a unique request UUID. Agents must reuse that UUID and the same
-            arguments when retrying. A pending or uncertain result must be checked in{" "}
-            <code>list_operations</code> or Settings → AI connections before attempting another
+            Ordinary task, GitHub and file writes need a unique request UUID. Agents must reuse that
+            UUID and the same arguments when retrying. A pending or uncertain result must be checked
+            in <code>list_operations</code> or Settings → AI connections before attempting another
             write.
           </p>
         </div>
@@ -414,8 +552,10 @@ export default async function McpGuidePage() {
       <section aria-labelledby="revoke">
         <h2 id="revoke">Expiry and revocation</h2>
         <p>
-          Sign-in connections last up to 30 days. Access tokens last up to 15 minutes and the client
-          refreshes them within that grant. After 30 days, reconnect and approve access again.
+          Connections made by the setup command last 90 days; run setup again to renew them. It
+          replaces the old connections for the same agents. Sign-in connections last up to 30 days.
+          Access tokens last up to 15 minutes and the client refreshes them within that grant. After
+          30 days, reconnect and approve access again.
         </p>
         <p>
           Open <Link href="/settings">Settings → AI connections</Link> and choose{" "}
@@ -430,6 +570,16 @@ export default async function McpGuidePage() {
           <dd>
             Check that it supports remote Streamable HTTP and the OAuth features listed above.
             Otherwise, try a manual token.
+          </dd>
+          <dt>The agent says the connection is read-only or lacks a permission</dt>
+          <dd>
+            Run setup again and choose a wider access level, such as <strong>Tasks</strong>. The new
+            connections replace the old ones.
+          </dd>
+          <dt>Setup stopped with “request expired”</dt>
+          <dd>
+            Setup links last 10 minutes. Ask the agent to run Mokara setup again and approve the new
+            link.
           </dd>
           <dt>The connection request expired</dt>
           <dd>Start again from the agent and complete sign-in and consent in the same browser.</dd>

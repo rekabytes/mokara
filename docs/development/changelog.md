@@ -48,3 +48,7 @@ with outlined chevrons. The history scrolls inside the modal.
 
 Version 0.2.19 introduces these notices and the backfilled history. New release
 entries are added at the top of the same catalog.
+
+Version 0.2.20 (31 October 2026) adds business KPIs and homepage launch badges.
+Version 0.2.21 (21 December 2026) adds website testing, one-step agent setup,
+and new task guides with a bug report form.

@@ -338,6 +338,47 @@ export const createMcpConnectionSchema = z
   })
   .strict();
 
+// Device sign-in: a local setup command asks for one connection per agent.
+export const mcpDeviceStartSchema = z
+  .object({
+    machine: z.string().trim().min(1).max(36),
+    agents: z
+      .array(
+        z
+          .object({
+            id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
+            name: z.string().trim().min(1).max(40),
+          })
+          .strict()
+      )
+      .min(1)
+      .max(12)
+      .refine((agents) => new Set(agents.map((agent) => agent.id)).size === agents.length),
+  })
+  .strict();
+export const mcpDeviceTokenSchema = z
+  .object({
+    device_code: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+    // SHA-256 hashes of tokens this machine held before, revoked on success.
+    replace: z
+      .array(z.string().regex(/^[a-f0-9]{64}$/))
+      .max(24)
+      .default([]),
+  })
+  .strict();
+export const mcpDeviceApproveSchema = z
+  .object({
+    code: z.string().trim().min(1).max(20),
+    approve: z.boolean(),
+    scopes: mcpScopesSchema.default(["mokara:read"]),
+    workspace_ids: z
+      .array(z.uuid())
+      .max(20)
+      .refine((ids) => new Set(ids).size === ids.length)
+      .default([]),
+  })
+  .strict();
+
 // Public MCP clients have no client secret; every authorization requires S256.
 export const mcpOAuthRegisterSchema = z
   .object({
@@ -526,3 +567,112 @@ export const supportMessageSchema = z
   })
   .strict();
 export const supportPublicMessageSchema = supportMessageSchema.omit({ internal: true });
+
+const goalDecimal = z
+  .string()
+  .regex(
+    /^-?(?:0|[1-9]\d{0,11})(?:\.\d{1,4})?$/,
+    "Use a number with up to 12 digits and four decimal places"
+  );
+const goalContributors = z
+  .array(z.uuid())
+  .max(100)
+  .refine((ids) => new Set(ids).size === ids.length, "Choose each contributor once");
+export const createKpiGoalSchema = z
+  .object({
+    request_id: z.uuid(),
+    name: z.string().trim().min(1).max(100),
+    scope: z.enum(["personal", "team"]),
+    measurement: z.enum(["number", "percentage", "money"]),
+    unit: z.string().trim().min(1).max(30).nullable(),
+    baseline: goalDecimal,
+    target: goalDecimal,
+    start_date: z.iso.date(),
+    end_date: z.iso.date(),
+    owner_id: z.uuid(),
+    contributor_ids: goalContributors,
+  })
+  .strict();
+export const checkInKpiGoalSchema = z
+  .object({
+    request_id: z.uuid(),
+    expected_revision: z.number().int().min(1),
+    value: goalDecimal,
+    observed_on: z.iso.date(),
+    note: z.string().trim().max(2000),
+  })
+  .strict();
+export const createKpiPeriodSchema = createKpiGoalSchema
+  .extend({
+    expected_revision: z.number().int().positive(),
+  })
+  .strict();
+export const updateKpiGoalSchema = z
+  .object({
+    request_id: z.uuid(),
+    expected_revision: z.number().int().min(1),
+    name: z.string().trim().min(1).max(100),
+    owner_id: z.uuid(),
+    contributor_ids: goalContributors,
+    archived: z.boolean(),
+  })
+  .strict();
+
+// Website UAT. Mokara stores flows; agents run them through the mokara-uat skill.
+const uatBaseUrl = z
+  .string()
+  .trim()
+  .max(300)
+  .transform((raw, ctx) => {
+    try {
+      const url = new URL(raw);
+      if ((url.protocol === "https:" || url.protocol === "http:") && !url.username)
+        return url.origin;
+    } catch {
+      // Reported below.
+    }
+    ctx.addIssue({
+      code: "custom",
+      message: "Enter a website address such as https://example.com.",
+    });
+    return z.NEVER;
+  });
+export const uatEnvironmentSchema = z.enum(["production", "staging", "preview", "local"]);
+export const uatWebsiteSchema = z
+  .object({
+    name: z.string().trim().min(1).max(80),
+    base_url: uatBaseUrl,
+    environment: uatEnvironmentSchema,
+  })
+  .strict();
+export const uatStepSchema = z
+  .object({
+    action: z.string().trim().min(1, "Describe what to do in each step.").max(500),
+    expected: z.string().trim().max(500).default(""),
+  })
+  .strict();
+export const uatFlowSchema = z
+  .object({
+    website_id: z.uuid(),
+    name: z.string().trim().min(1).max(120),
+    start_path: z
+      .string()
+      .trim()
+      .max(500)
+      .regex(/^\//, "The start page must begin with /.")
+      .default("/"),
+    steps: z.array(uatStepSchema).min(1, "Add at least one step.").max(50),
+    github_repository_id: z.uuid().nullable().default(null),
+    auto_file_issues: z.boolean().default(false),
+  })
+  .strict()
+  .refine((flow) => !flow.auto_file_issues || flow.github_repository_id, {
+    message: "Choose a GitHub repository before turning on automatic issues.",
+  });
+export const uatStepStatusSchema = z.enum(["passed", "failed", "blocked", "skipped"]);
+export const uatIssueSchema = z
+  .object({
+    repository_id: z.uuid(),
+    mode: z.enum(["new", "comment"]),
+  })
+  .strict();

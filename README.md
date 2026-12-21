@@ -10,6 +10,8 @@ Registration and login use Redis rate limits. Hosted production registration als
 
 For the frontend design system (colors, spacing, components, layout patterns), see [`docs/design/system.md`](docs/design/system.md).
 
+See the [keyboard shortcuts guide](docs/keyboard-shortcuts.md) for editing tasks and posting comments, and the [Markdown formatting guide](docs/markdown.md) for writing task descriptions and comments.
+
 ## Structure
 
 ```
@@ -18,6 +20,7 @@ mokara/
 ├── pnpm-workspace.yaml
 ├── packages/
 │   ├── backend/           # Hono + TypeScript REST API (Prisma client)
+│   ├── cli/               # `mokara` npm CLI: connects local coding agents over MCP
 │   ├── db/                # Prisma: schema.prisma, migrations, seed, generated client
 │   └── frontend/          # Next.js (TypeScript) UI
 ├── .github/workflows/     # CI (runs on dev branch: typecheck, lint, format)
@@ -151,8 +154,8 @@ then commit and tag that version:
 
 ```bash
 pnpm release:bump patch
-git commit -am "chore(release): 0.2.19"
-git tag v0.2.19 && git push origin v0.2.19
+git commit -am "chore(release): 0.2.21"
+git tag v0.2.21 && git push origin v0.2.21
 ```
 
 The tag must equal `version` in the root `package.json` and every workspace
@@ -165,9 +168,9 @@ frontend build · every migration applied to an empty Postgres · synchronized
 release version matches the tag), then publishes:
 
 ```
-ghcr.io/<owner>/mokara-frontend:0.2.19   (+ :0.2, :latest)
-ghcr.io/<owner>/mokara-backend:0.2.19    (+ :0.2, :latest)
-ghcr.io/<owner>/mokara-admin:0.2.19      (+ :0.2, :latest)
+ghcr.io/<owner>/mokara-frontend:0.2.21   (+ :0.2, :latest)
+ghcr.io/<owner>/mokara-backend:0.2.21    (+ :0.2, :latest)
+ghcr.io/<owner>/mokara-admin:0.2.21      (+ :0.2, :latest)
 ```
 
 Coolify runs all three as **Docker Image** services and pulls them. Full design and
@@ -308,4 +311,5 @@ unconfigured until needed. No production secrets belong in workflow files.
     They are intentionally **not** wired into `docker-compose.yml`.
 - Per-package `.env` files are gitignored; only `.env.example` is committed.
 - **CI** (`.github/workflows/ci.yml`) runs checks, the frontend build, and empty-database migrations on push/PR to `dev`. Successful pushes additionally publish all three `dev` images; PRs never publish.
+- **Coding agents** connect over MCP at `<origin>/api/mcp`. Users paste `Set up Mokara: read <origin>/setup.md and follow it.` into an agent; the agent runs the `mokara` CLI from `packages/cli` and the user approves once at `/mcp/device`. Details in [docs/development/mcp.md](docs/development/mcp.md).
 - **Project memory** lives in `.pi/AGENTS.md` (committed). Transient work-in-progress is in `.pi/state.md` (gitignored). The pi agent auto-loads both on session start.

@@ -1,8 +1,9 @@
 import { test } from "node:test";
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import guideModule from "../app/(marketing)/docs/mcp/page.tsx";
-import { getMcpConnectionUrl } from "../app/(marketing)/docs/mcp/connection-config.server.ts";
+import { getMcpConnectionUrl } from "../lib/mcp-connection.server.ts";
 const McpGuidePage = typeof guideModule === "function" ? guideModule : guideModule.default;
 function configureBackend(t) {
   const original = process.env.BACKEND_URL;
@@ -28,7 +29,10 @@ test("docs and both client configurations follow backend discovery at request ti
     "https://app.example.invalid/api/mcp",
   ]) {
     const html = renderToStaticMarkup(await McpGuidePage());
-    assert.equal(html.split(resource).length - 1, 3);
+    assert.equal(html.split(resource).length - 1, 6);
+    assert.ok(
+      html.includes(`Set up Mokara: read ${new URL("/setup.md", resource).href} and follow it.`)
+    );
     const skillUrl = new URL("/skills/mokara/SKILL.md", resource).href;
     assert.ok(
       html.includes(
@@ -58,6 +62,7 @@ test("absent backend configuration never inherits a local or production URL", as
   assert.ok(!html.includes("localhost"));
   assert.ok(!html.includes("&quot;url&quot;"));
   assert.ok(!html.includes("npx skills@latest add"));
+  assert.ok(!html.includes("Set up Mokara: read"));
 });
 test("invalid metadata and backend failures return unavailable instead of invented endpoints", async (t) => {
   configureBackend(t);
@@ -90,8 +95,17 @@ test("public tool catalog covers all permissions and the complete current tool i
   const names = [...catalog.matchAll(/<td><code>([a-z_]+)<\/code><\/td>/g)].map(
     (match) => match[1]
   );
-  assert.equal(names.length, 66);
-  assert.equal(new Set(names).size, 66);
+  const skill = await readFile(
+    new URL("../public/skills/mokara/SKILL.md", import.meta.url),
+    "utf8"
+  );
+  const version = /version: "([^"]+)"/.exec(skill)?.[1];
+  assert.ok(version);
+  assert.ok(html.includes(`Download Mokara skill · v${version}`));
+  assert.ok(html.includes("does not independently verify the figure"));
+  assert.ok(html.includes("These check-ins use transactional KPI history"));
+  assert.equal(names.length, 78);
+  assert.equal(new Set(names).size, 78);
   for (const name of [
     "claim_agent_task",
     "read_agent_task_snapshot",
@@ -107,6 +121,12 @@ test("public tool catalog covers all permissions and the complete current tool i
     "upload_attachment",
     "delete_attachment",
     "get_kpi_progress",
+    "list_business_kpis",
+    "get_business_kpi",
+    "get_business_kpi_review",
+    "list_business_kpi_history",
+    "compare_business_kpi_periods",
+    "record_business_kpi_check_in",
     "publish_github_issue",
     "link_github_issue",
     "list_operations",

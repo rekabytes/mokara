@@ -60,6 +60,9 @@ model User {
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  businessKpisOwned KpiGoal[] @relation("KpiGoalOwner")
+  businessKpisCreated KpiGoal[] @relation("KpiGoalCreator")
+  businessKpiEntries KpiGoalEntry[]
   ownedTeams        Team[]                   @relation("TeamOwner")
   memberships       TeamMember[]
   invitationsSent   TeamInvitation[]         @relation("Inviter")
@@ -155,11 +158,16 @@ model Team {
   taskEvents     TaskEvent[]
   projects       Project[]
   kpis           Kpi[]
+  kpiGoals KpiGoal[]
   workspaceFolders WorkspaceFolder[]
   workspaceFiles WorkspaceFile[]
   attachments    Attachment[]
   supportSites SupportSite[]
   supportTickets SupportTicket[]
+  uatWebsites UatWebsite[]
+  uatFlows UatFlow[]
+  uatStepResults UatStepResult[]
+  uatAgentChecks UatAgentCheck[]
 
   @@map("teams")
 }
@@ -172,6 +180,8 @@ model TeamMember {
 
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id])
+
+  kpiContributions KpiGoalContributor[]
 
   @@id([teamId, userId])
   @@index([userId])
@@ -873,4 +883,204 @@ model AgentSyncRequest {
 
   @@id([actorKey, requestId])
   @@map("agent_sync_requests")
+}
+
+model KpiGoal {
+  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  teamId         String               @map("team_id") @db.Uuid
+  creatorId      String?              @map("creator_id") @db.Uuid
+  ownerId        String?              @map("owner_id") @db.Uuid
+  ownerName      String               @map("owner_name")
+  name           String
+  scope          String               @default("personal")
+  measurement    String
+  unit           String?
+  baseline       Decimal              @db.Decimal(20, 4)
+  target         Decimal              @db.Decimal(20, 4)
+  currentValue   Decimal?             @map("current_value") @db.Decimal(20, 4)
+  startDate      DateTime             @map("start_date") @db.Date
+  endDate        DateTime             @map("end_date") @db.Date
+  lastObservedOn DateTime?            @map("last_observed_on") @db.Date
+  lastCheckInAt  DateTime?            @map("last_check_in_at") @db.Timestamptz(3)
+  archived       Boolean              @default(false)
+  revision       Int                  @default(1)
+  requestId      String               @unique @map("request_id") @db.Uuid
+  requestHash    String               @map("request_hash")
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  team           Team                 @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  creator        User?                @relation("KpiGoalCreator", fields: [creatorId], references: [id], onDelete: SetNull)
+  owner          User?                @relation("KpiGoalOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  contributors   KpiGoalContributor[]
+  entries        KpiGoalEntry[]
+  previousGoalId String?              @map("previous_goal_id") @db.Uuid
+  previousPeriod KpiGoal? @relation("KpiPeriods", fields: [previousGoalId, teamId], references: [id, teamId], onDelete: NoAction, onUpdate: NoAction)
+  nextPeriod     KpiGoal?             @relation("KpiPeriods")
+
+  @@unique([previousGoalId, teamId])
+
+  @@unique([id, teamId])
+
+  @@index([teamId, createdAt, id])
+
+  @@map("kpi_goals")
+}
+
+model KpiGoalContributor {
+  goalId String     @map("goal_id") @db.Uuid
+  teamId String     @map("team_id") @db.Uuid
+  userId String     @map("user_id") @db.Uuid
+  goal   KpiGoal    @relation(fields: [goalId, teamId], references: [id, teamId], onDelete: Cascade)
+  member TeamMember @relation(fields: [teamId, userId], references: [teamId, userId], onDelete: Cascade)
+
+  @@id([goalId, userId])
+
+  @@map("kpi_goal_contributors")
+}
+
+model KpiGoalEntry {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sequence    BigInt    @unique @default(autoincrement())
+  goalId      String    @map("goal_id") @db.Uuid
+  authorId    String?   @map("author_id") @db.Uuid
+  authorName  String    @map("author_name")
+  kind        String
+  value       Decimal?  @db.Decimal(20, 4)
+  observedOn  DateTime? @map("observed_on") @db.Date
+  note        String
+  revision    Int
+  snapshot    Json
+  requestId   String    @map("request_id") @db.Uuid
+  requestHash String    @map("request_hash")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  goal        KpiGoal   @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  author      User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@unique([goalId, requestId])
+
+  @@index([goalId, sequence])
+
+  @@map("kpi_goal_entries")
+}
+
+// Website UAT. Agents run flows through the mokara-uat skill and report over
+// MCP; Mokara stores flows and results and never starts a run itself.
+model UatWebsite {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  teamId      String    @map("team_id") @db.Uuid
+  creatorId   String?   @map("creator_id") @db.Uuid
+  name        String
+  baseUrl     String    @map("base_url")
+  environment String    @default("production")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  team        Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  flows       UatFlow[]
+
+  @@unique([teamId, baseUrl])
+  @@unique([id, teamId])
+  @@map("uat_websites")
+}
+
+model UatFlow {
+  id                 String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  teamId             String        @map("team_id") @db.Uuid
+  websiteId          String        @map("website_id") @db.Uuid
+  creatorId          String?       @map("creator_id") @db.Uuid
+  number             Int
+  name               String
+  startPath          String        @default("/") @map("start_path")
+  githubRepositoryId String?       @map("github_repository_id") @db.Uuid
+  autoFileIssues     Boolean       @default(false) @map("auto_file_issues")
+  openIssueNumber    Int?          @map("open_issue_number")
+  openIssueUrl       String?       @map("open_issue_url")
+  createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  team               Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  website            UatWebsite    @relation(fields: [websiteId, teamId], references: [id, teamId], onDelete: Cascade)
+  steps              UatFlowStep[]
+  runs               UatRun[]
+
+  @@unique([teamId, number])
+  @@unique([id, teamId])
+  @@index([websiteId])
+  @@map("uat_flows")
+}
+
+model UatFlowStep {
+  id       String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  flowId   String  @map("flow_id") @db.Uuid
+  position Int
+  action   String
+  expected String  @default("")
+  flow     UatFlow @relation(fields: [flowId], references: [id], onDelete: Cascade)
+
+  @@unique([flowId, position])
+  @@map("uat_flow_steps")
+}
+
+model UatRun {
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  teamId       String          @map("team_id") @db.Uuid
+  flowId       String          @map("flow_id") @db.Uuid
+  number       Int
+  status       String          @default("running")
+  fromStep     Int             @default(1) @map("from_step")
+  agent        String
+  userId       String?         @map("user_id") @db.Uuid
+  connectionId String?         @map("connection_id") @db.Uuid
+  startUrl     String          @map("start_url")
+  steps        Json
+  summary      String          @default("")
+  requestId    String          @unique @map("request_id") @db.Uuid
+  startedAt    DateTime        @default(now()) @map("started_at") @db.Timestamptz(3)
+  finishedAt   DateTime?       @map("finished_at") @db.Timestamptz(3)
+  flow         UatFlow         @relation(fields: [flowId, teamId], references: [id, teamId], onDelete: Cascade)
+  results      UatStepResult[]
+
+  @@unique([flowId, number])
+  @@index([flowId, number(sort: Desc)])
+  @@map("uat_runs")
+}
+
+model UatStepResult {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  runId           String   @map("run_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  position        Int
+  status          String
+  note            String   @default("")
+  observedUrl     String?  @map("observed_url")
+  screenshotKey   String?  @unique @map("screenshot_key")
+  screenshotType  String?  @map("screenshot_type")
+  screenshotBytes Int?     @map("screenshot_bytes")
+  box             Json?
+  log             Json     @default("[]")
+  issueStatus     String?  @map("issue_status")
+  issueNumber     Int?     @map("issue_number")
+  issueUrl        String?  @map("issue_url")
+  issueError      String?  @map("issue_error")
+  requestId       String   @map("request_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  run             UatRun   @relation(fields: [runId], references: [id], onDelete: Cascade)
+  team            Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, position])
+  @@unique([runId, requestId])
+  @@index([teamId])
+  @@map("uat_step_results")
+}
+
+model UatAgentCheck {
+  teamId       String   @map("team_id") @db.Uuid
+  connectionId String   @map("connection_id") @db.Uuid
+  agent        String
+  browserTool  String   @default("") @map("browser_tool")
+  ready        Boolean
+  detail       String   @default("")
+  checkedAt    DateTime @default(now()) @map("checked_at") @db.Timestamptz(3)
+  team         Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, connectionId])
+  @@map("uat_agent_checks")
 }

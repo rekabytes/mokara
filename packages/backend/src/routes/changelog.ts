@@ -4,6 +4,42 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.21",
+    date: "2026-12-21",
+    title: "Website testing and one-step agent setup",
+    summary: "Let your agent test your website, and connect every local agent at once.",
+    changes: [
+      {
+        title: "Website testing",
+        body: "Write test flows as steps a teammate could follow. Your agent runs them in its own browser and reports each step back with screenshots, so you can see where a flow failed and re-run it from that step.",
+      },
+      {
+        title: "Set up every agent with one approval",
+        body: "Ask your agent to set up Mokara. You approve once in the browser and every agent on your computer is connected.",
+      },
+      {
+        title: "Guides and bug reports",
+        body: "New guides explain task shortcuts and Markdown formatting, and a simple form helps you report a bug.",
+      },
+    ],
+  },
+  {
+    version: "0.2.20",
+    date: "2026-10-31",
+    title: "Business KPIs",
+    summary: "Track the numbers that matter to your business next to your tasks.",
+    changes: [
+      {
+        title: "Business KPIs",
+        body: "Set goals for the numbers you track, pick a reporting period and follow progress. Agents can read and update KPIs too.",
+      },
+      {
+        title: "A refreshed homepage",
+        body: "The homepage shows launch badges with smoother motion.",
+      },
+    ],
+  },
+  {
     version: "0.2.19",
     date: "2026-10-29",
     title: "What's new, all in one place",

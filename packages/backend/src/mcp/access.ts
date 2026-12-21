@@ -18,11 +18,39 @@ export type McpPrincipal = {
 };
 export function requireScope(principal: McpPrincipal, scope: McpScope) {
   if (!(principal.scopes ?? ["mokara:read"]).includes(scope))
-    throw new McpFailure(
-      "mcp_scope_forbidden",
-      "This connection does not have that permission. Reconnect and approve the required access.",
-      403
-    );
+    throw new McpFailure("mcp_scope_forbidden", scopeMessage(principal, scope), 403, undefined, {
+      required_scope: scope,
+    });
+}
+// Only scopes that a setup access level actually grants name that level.
+// The rest are turned on under "Detailed permissions".
+const SCOPE_PRESET: Partial<Record<McpScope, string>> = {
+  "mokara:read": "Read only",
+  "mokara:write": "Tasks",
+  "mokara:github": "Tasks + GitHub",
+};
+const SCOPE_LABEL: Record<McpScope, string> = {
+  "mokara:read": "read",
+  "mokara:write": "write",
+  "mokara:delete": "delete",
+  "mokara:github": "GitHub",
+  "mokara:drive:read": "mDrive read",
+  "mokara:drive:upload": "mDrive upload",
+  "mokara:agent:manage": "agent manage",
+  "mokara:agent:execute": "agent execute",
+  "mokara:uat": "website UAT",
+};
+// Tell the agent what to say to the user, not just that access failed.
+export function scopeMessage(principal: McpPrincipal, scope: McpScope) {
+  const readOnly = (principal.scopes ?? ["mokara:read"]).every((s) => s === "mokara:read");
+  const start = readOnly
+    ? "This connection is read-only."
+    : "This connection does not have that permission.";
+  const preset = SCOPE_PRESET[scope];
+  const fix = preset
+    ? `run Mokara setup again and choose ${preset}`
+    : `run Mokara setup again and turn on the ${SCOPE_LABEL[scope]} permission under Detailed permissions`;
+  return `${start} Ask the user to ${fix}, or reconnect and approve the required access.`;
 }
 export const uuid = z.string().uuid();
 export function newCredential() {

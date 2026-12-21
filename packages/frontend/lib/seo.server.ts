@@ -167,6 +167,7 @@ export function getRobots(): MetadataRoute.Robots {
         "/login",
         "/signup",
         "/mcp/authorize",
+        "/mcp/device",
       ],
     },
     sitemap: new URL("/sitemap.xml", origin).href,

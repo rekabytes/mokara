@@ -1,0 +1,24 @@
+{
+  "name": "mokara",
+  "version": "0.1.0",
+  "description": "Connect your coding agents to Mokara with one browser approval.",
+  "type": "module",
+  "bin": {
+    "mokara": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "prepack": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}

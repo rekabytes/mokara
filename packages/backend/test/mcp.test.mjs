@@ -86,7 +86,7 @@ mock.module("../src/lib/github-access.ts", {
 });
 mock.module("../src/db.ts", { namedExports: { prisma } });
 mock.module("../src/env.ts", {
-  namedExports: { env, githubConfigured: false, storageConfigured: false },
+  namedExports: { env, githubConfigured: false, storageConfigured: false, isHosted: false },
 });
 mock.module("../src/redis.ts", {
   namedExports: {
@@ -198,9 +198,12 @@ test("stateless transport lists read tools but hides all writes from legacy conn
   assert.equal(init.headers.get("cache-control"), "no-store");
   const tools = (await (await rpc("tools/list")).json()).result.tools;
   assert.deepEqual(tools.map((tool) => tool.name).sort(), [
+    "compare_business_kpi_periods",
     "get_agent_execution_capabilities",
     "get_agent_task",
     "get_analytics",
+    "get_business_kpi",
+    "get_business_kpi_review",
     "get_kpi_progress",
     "get_project",
     "get_task",
@@ -209,6 +212,8 @@ test("stateless transport lists read tools but hides all writes from legacy conn
     "list_agent_execution_history",
     "list_agent_task_changes",
     "list_attachments",
+    "list_business_kpi_history",
+    "list_business_kpis",
     "list_comments",
     "list_kpis",
     "list_members",

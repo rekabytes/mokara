@@ -1,4 +1,25 @@
+import {
+  kpiGoalListSchema,
+  kpiGoalResultSchema,
+  kpiGoalHistorySchema,
+  kpiGoalReviewSchema,
+  kpiGoalPeriodsSchema,
+  type CreateKpiPeriodInput,
+  type CreateKpiGoalInput,
+  type UpdateKpiGoalInput,
+  type KpiGoalCheckInInput,
+} from "./kpi-goals";
 import { changelogSchema } from "./changelog";
+import {
+  uatOverviewSchema,
+  uatWebsiteResultSchema,
+  uatCompletedSchema,
+  uatFlowDetailSchema,
+  uatRunDetailSchema,
+  uatIssueResultSchema,
+  type UatWebsiteDraft,
+  type UatFlowDraft,
+} from "./uat";
 import {
   agentDetailSchema,
   agentResultSchema,
@@ -29,6 +50,8 @@ import {
   mcpActivitySchema,
   mcpConsentSchema,
   mcpConsentResultSchema,
+  mcpDeviceSchema,
+  mcpDeviceResultSchema,
   mcpConnectionsSchema,
   mcpCredentialSchema,
   analyticsSchema,
@@ -345,6 +368,48 @@ function uploadViaXhr<T>(
 }
 
 export const api = {
+  kpiGoalPeriods: (teamId: string, goalId: string) =>
+    req(kpiGoalPeriodsSchema, `/teams/${teamId}/kpi-goals/${goalId}/periods`, {
+      cache: "no-store",
+    }),
+  createKpiPeriod: (teamId: string, goalId: string, data: CreateKpiPeriodInput) =>
+    req(kpiGoalResultSchema, `/teams/${teamId}/kpi-goals/${goalId}/periods`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  kpiGoalReview: (teamId: string, goalId: string, cursor?: string) =>
+    req(
+      kpiGoalReviewSchema,
+      `/teams/${teamId}/kpi-goals/${goalId}/review${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`,
+      { cache: "no-store" }
+    ),
+  listKpiGoals: (teamId: string, cursor?: string, signal?: AbortSignal) =>
+    req(
+      kpiGoalListSchema,
+      `/teams/${teamId}/kpi-goals${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`,
+      { signal, cache: "no-store" }
+    ),
+  createKpiGoal: (teamId: string, data: CreateKpiGoalInput) =>
+    req(kpiGoalResultSchema, `/teams/${teamId}/kpi-goals`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateKpiGoal: (teamId: string, goalId: string, data: UpdateKpiGoalInput) =>
+    req(kpiGoalResultSchema, `/teams/${teamId}/kpi-goals/${goalId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+  checkInKpiGoal: (teamId: string, goalId: string, data: KpiGoalCheckInInput) =>
+    req(kpiGoalResultSchema, `/teams/${teamId}/kpi-goals/${goalId}/check-ins`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  kpiGoalHistory: (teamId: string, goalId: string, cursor?: string) =>
+    req(
+      kpiGoalHistorySchema,
+      `/teams/${teamId}/kpi-goals/${goalId}/history${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`,
+      { cache: "no-store" }
+    ),
   changelog: (signal?: AbortSignal) =>
     req(changelogSchema, "/changelog", { signal, cache: "no-store" }),
   agentTask: (workspace: string, task: string, signal?: AbortSignal) =>
@@ -356,6 +421,49 @@ export const api = {
       agentHistoryResultSchema,
       `/teams/${workspace}/tasks/${task}/agent/history${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`
     ),
+  // ---- Website UAT (agents run flows; the web only stores and reviews) ----
+  uatOverview: (teamId: string, signal?: AbortSignal) =>
+    req(uatOverviewSchema, `/teams/${teamId}/uat`, { signal, cache: "no-store" }),
+  createUatWebsite: (teamId: string, data: UatWebsiteDraft) =>
+    req(uatWebsiteResultSchema, `/teams/${teamId}/uat/websites`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateUatWebsite: (teamId: string, id: string, data: UatWebsiteDraft) =>
+    req(uatWebsiteResultSchema, `/teams/${teamId}/uat/websites/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+  deleteUatWebsite: (teamId: string, id: string) =>
+    req(uatCompletedSchema, `/teams/${teamId}/uat/websites/${id}`, { method: "DELETE" }),
+  createUatFlow: (teamId: string, data: UatFlowDraft) =>
+    req(uatFlowDetailSchema, `/teams/${teamId}/uat/flows`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateUatFlow: (teamId: string, id: string, data: UatFlowDraft) =>
+    req(uatFlowDetailSchema, `/teams/${teamId}/uat/flows/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+  deleteUatFlow: (teamId: string, id: string) =>
+    req(uatCompletedSchema, `/teams/${teamId}/uat/flows/${id}`, { method: "DELETE" }),
+  uatFlow: (teamId: string, id: string, signal?: AbortSignal) =>
+    req(uatFlowDetailSchema, `/teams/${teamId}/uat/flows/${id}`, { signal, cache: "no-store" }),
+  uatRun: (teamId: string, id: string, signal?: AbortSignal) =>
+    req(uatRunDetailSchema, `/teams/${teamId}/uat/runs/${id}`, { signal, cache: "no-store" }),
+  uatScreenshotUrl: (teamId: string, runId: string, position: number) =>
+    `${BASE}/teams/${teamId}/uat/runs/${runId}/results/${position}/screenshot`,
+  fileUatIssue: (
+    teamId: string,
+    runId: string,
+    position: number,
+    data: { repository_id: string; mode: "new" | "comment" }
+  ) =>
+    req(uatIssueResultSchema, `/teams/${teamId}/uat/runs/${runId}/results/${position}/issue`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
   supportSites: (teamId: string, signal?: AbortSignal) =>
     req(supportSitesSchema, `/teams/${teamId}/support/sites`, { signal, cache: "no-store" }),
   saveSupportSite: async (teamId: string, data: SupportSiteDraft, id?: string) =>
@@ -509,6 +617,20 @@ export const api = {
     signal?: AbortSignal
   ) =>
     req(mcpConsentResultSchema, "/mcp/oauth/consent", {
+      signal,
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  mcpDevice: (code: string, signal?: AbortSignal) =>
+    req(mcpDeviceSchema, `/me/mcp-device?code=${encodeURIComponent(code)}`, {
+      cache: "no-store",
+      signal,
+    }),
+  decideMcpDevice: (
+    data: { code: string; approve: boolean; workspace_ids: string[]; scopes: string[] },
+    signal?: AbortSignal
+  ) =>
+    req(mcpDeviceResultSchema, "/me/mcp-device", {
       signal,
       method: "POST",
       body: JSON.stringify(data),

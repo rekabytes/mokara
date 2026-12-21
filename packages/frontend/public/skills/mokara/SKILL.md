@@ -2,7 +2,7 @@
 name: mokara
 description: Manage mDrive files, tasks, projects, KPIs and GitHub-linked work through a connected Mokara MCP server. Use for requests to create, organize or update work in Mokara.
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # Mokara workflows
@@ -33,7 +33,7 @@ Requires a connected Mokara MCP server. This skill supplies workflow guidance; i
 
 ## Permissions, retries and completion
 
-- Read, write, deletion, GitHub, mDrive-read and mDrive-upload permissions are separate. Missing tools can indicate missing scopes. Explain the needed permission and reconnection rather than doing an incomplete substitute action.
+- Read, write, deletion, GitHub, mDrive-read and mDrive-upload permissions are separate. Missing tools can indicate missing scopes. Explain the needed permission rather than doing an incomplete substitute action. To add access, the user can run Mokara setup again and choose a higher access level (Tasks or Tasks + GitHub), or reconnect and approve it.
 - Existing membership, ownership, active repository access and quotas apply. Never ask for credentials in chat.
 - Every mutation needs a request UUID. Retries MUST reuse the same UUID AND arguments. Changed intent is a new operation only after the prior outcome is known.
 - Pending/uncertain ordinary operations: inspect activity and task state. For business KPI check-ins, inspect the goal and its history instead. Do not duplicate a task, issue, comment or upload to recover from uncertainty.

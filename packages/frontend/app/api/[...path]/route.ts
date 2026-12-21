@@ -99,7 +99,9 @@ async function proxy(request: NextRequest): Promise<Response> {
       ].includes(request.nextUrl.pathname)) ||
     /^\/api\/auth\/social\/(google|github)\/(start|callback)$/.test(request.nextUrl.pathname) ||
     request.nextUrl.pathname.startsWith("/api/support-public/") ||
-    request.nextUrl.pathname.startsWith("/api/mcp/oauth/")
+    request.nextUrl.pathname.startsWith("/api/mcp/oauth/") ||
+    // Agent setup is rate limited per client too, not per proxy.
+    request.nextUrl.pathname.startsWith("/api/mcp/device/")
   ) {
     try {
       setAuthProxyHeaders(headers);

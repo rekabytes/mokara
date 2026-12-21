@@ -40,6 +40,8 @@ import {
   mcpActivitySchema,
   mcpConsentSchema,
   mcpConsentResultSchema,
+  mcpDeviceSchema,
+  mcpDeviceResultSchema,
   mcpConnectionsSchema,
   mcpCredentialSchema,
   analyticsSchema,
@@ -562,6 +564,20 @@ export const api = {
     signal?: AbortSignal
   ) =>
     req(mcpConsentResultSchema, "/mcp/oauth/consent", {
+      signal,
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  mcpDevice: (code: string, signal?: AbortSignal) =>
+    req(mcpDeviceSchema, `/me/mcp-device?code=${encodeURIComponent(code)}`, {
+      cache: "no-store",
+      signal,
+    }),
+  decideMcpDevice: (
+    data: { code: string; approve: boolean; workspace_ids: string[]; scopes: string[] },
+    signal?: AbortSignal
+  ) =>
+    req(mcpDeviceResultSchema, "/me/mcp-device", {
       signal,
       method: "POST",
       body: JSON.stringify(data),

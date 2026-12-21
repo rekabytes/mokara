@@ -4,6 +4,18 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.22",
+    date: "2026-12-22",
+    title: "Agent setup files are back",
+    summary: "The agent skills and setup guide now load on every Mokara server.",
+    changes: [
+      {
+        title: "Agent skills and setup",
+        body: "The Mokara and website testing skills, the setup instructions and the agent guide now open instead of showing a missing page, so agents can install them.",
+      },
+    ],
+  },
+  {
     version: "0.2.21",
     date: "2026-12-21",
     title: "Website testing and one-step agent setup",

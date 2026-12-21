@@ -27,5 +27,9 @@ packages/db/prisma/generated
 .pi
 docs
 **/*.md
+# Except Markdown the frontend serves: agent skills, the client guide and the
+# /setup.md route folder. Without these the URLs return 404 in the image.
+!packages/frontend/public/**/*.md
+!packages/frontend/app/setup.md
 docker-compose.yml
 packages/backend/backend

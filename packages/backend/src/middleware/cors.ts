@@ -21,7 +21,8 @@ export async function corsMiddleware(c: Context, next: Next) {
   }
   if (
     c.req.path.startsWith("/.well-known/oauth-") ||
-    /^\/api\/mcp\/oauth\/(register|token|revoke)$/.test(c.req.path)
+    /^\/api\/mcp\/oauth\/(register|token|revoke)$/.test(c.req.path) ||
+    /^\/api\/mcp\/device\/(start|token)$/.test(c.req.path)
   ) {
     c.header("Access-Control-Allow-Origin", "*");
     c.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");

@@ -430,6 +430,30 @@ const cases = [
     [{ request: "request", approve: true, workspace_ids: mcpConnection.workspace_ids }],
     { url: "http://127.0.0.1:5000/callback?code=test" },
   ],
+  [
+    "mcpDevice",
+    ["BCDF-GHJK"],
+    {
+      user_code: "BCDF-GHJK",
+      machine: "laptop",
+      agents: [{ id: "codex", name: "Codex" }],
+      expires_in: 540,
+      connection_days: 90,
+      workspaces: [{ id: mcpConnection.workspace_ids[0], name: "Workspace" }],
+    },
+  ],
+  [
+    "decideMcpDevice",
+    [
+      {
+        code: "BCDF-GHJK",
+        approve: true,
+        workspace_ids: mcpConnection.workspace_ids,
+        scopes: ["mokara:read", "mokara:write"],
+      },
+    ],
+    { status: "approved", agents: 1 },
+  ],
   ["listMcpConnections", [], { connections: [mcpConnection] }],
   [
     "createMcpConnection",

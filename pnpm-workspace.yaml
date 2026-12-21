@@ -4,6 +4,7 @@ packages:
   - "packages/admin"
   - "packages/db"
   - "packages/redis"
+  - "packages/cli"
 
 # Disable pnpm v11's global virtual store. With it enabled, packages are
 # symlinked from ~/Library/pnpm/store/v11/.../node_modules/next and the

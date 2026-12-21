@@ -5,7 +5,8 @@ export function authReturnPath(raw: string | null | undefined): string {
   if (
     url.origin !== "https://mokara.invalid" ||
     (!/^\/(support|files|tasks|analytics|teams|settings|invitations)(\/|$)/.test(url.pathname) &&
-      url.pathname !== "/mcp/authorize")
+      url.pathname !== "/mcp/authorize" &&
+      url.pathname !== "/mcp/device")
   )
     return "/tasks";
   return `${url.pathname}${url.search}`;

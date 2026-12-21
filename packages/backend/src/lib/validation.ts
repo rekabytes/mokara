@@ -338,6 +338,47 @@ export const createMcpConnectionSchema = z
   })
   .strict();
 
+// Device sign-in: a local setup command asks for one connection per agent.
+export const mcpDeviceStartSchema = z
+  .object({
+    machine: z.string().trim().min(1).max(36),
+    agents: z
+      .array(
+        z
+          .object({
+            id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
+            name: z.string().trim().min(1).max(40),
+          })
+          .strict()
+      )
+      .min(1)
+      .max(12)
+      .refine((agents) => new Set(agents.map((agent) => agent.id)).size === agents.length),
+  })
+  .strict();
+export const mcpDeviceTokenSchema = z
+  .object({
+    device_code: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+    // SHA-256 hashes of tokens this machine held before, revoked on success.
+    replace: z
+      .array(z.string().regex(/^[a-f0-9]{64}$/))
+      .max(24)
+      .default([]),
+  })
+  .strict();
+export const mcpDeviceApproveSchema = z
+  .object({
+    code: z.string().trim().min(1).max(20),
+    approve: z.boolean(),
+    scopes: mcpScopesSchema.default(["mokara:read"]),
+    workspace_ids: z
+      .array(z.uuid())
+      .max(20)
+      .refine((ids) => new Set(ids).size === ids.length)
+      .default([]),
+  })
+  .strict();
+
 // Public MCP clients have no client secret; every authorization requires S256.
 export const mcpOAuthRegisterSchema = z
   .object({

@@ -103,7 +103,7 @@ export function ConsentScreen() {
           Connect your agent
         </h1>
         <p className="mt-3 text-sm leading-6 text-[var(--color-ink-muted)]">
-          Choose what this agent can read. You can remove its access at any time in Settings.
+          Choose what this agent can do. You can remove its access at any time in Settings.
         </p>
         {!request ? (
           <p role="alert">This request is missing. Start a new connection from your agent.</p>

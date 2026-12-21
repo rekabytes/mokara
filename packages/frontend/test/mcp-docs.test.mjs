@@ -29,7 +29,10 @@ test("docs and both client configurations follow backend discovery at request ti
     "https://app.example.invalid/api/mcp",
   ]) {
     const html = renderToStaticMarkup(await McpGuidePage());
-    assert.equal(html.split(resource).length - 1, 3);
+    assert.equal(html.split(resource).length - 1, 6);
+    assert.ok(
+      html.includes(`Set up Mokara: read ${new URL("/setup.md", resource).href} and follow it.`)
+    );
     const skillUrl = new URL("/skills/mokara/SKILL.md", resource).href;
     assert.ok(
       html.includes(
@@ -59,6 +62,7 @@ test("absent backend configuration never inherits a local or production URL", as
   assert.ok(!html.includes("localhost"));
   assert.ok(!html.includes("&quot;url&quot;"));
   assert.ok(!html.includes("npx skills@latest add"));
+  assert.ok(!html.includes("Set up Mokara: read"));
 });
 test("invalid metadata and backend failures return unavailable instead of invented endpoints", async (t) => {
   configureBackend(t);

@@ -72,7 +72,7 @@ const nextConfig = {
         ],
       },
       {
-        source: "/mcp/authorize",
+        source: "/mcp/:page(authorize|device)",
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "Cache-Control", value: "no-store" },

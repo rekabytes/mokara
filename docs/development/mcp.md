@@ -49,6 +49,72 @@ Clients must discover the protected resource at `/.well-known/oauth-protected-re
 
 OAuth endpoints are `/api/mcp/oauth/register`, `/authorize`, `/token`, `/revoke`. Token and revocation requests use URL-encoded forms. Only authorization-code and refresh-token grants are enabled; supported permission scopes are listed above. Refresh can narrow scopes but cannot expand an issued token. Both authorize and token requests must include the exact resource URL. PKCE plain, implicit, password and client-credentials grants are rejected. Discovery, registration, token and revocation support public CORS without cookies; consent uses the Mokara browser session and requires a same-origin POST. The browser-bound consent request expires after ten minutes and is consumed once.
 
+## Set up every agent with one approval
+
+The user pastes one line into any coding agent:
+
+```text
+Set up Mokara: read <origin>/setup.md and follow it.
+```
+
+`/docs/mcp` shows this line with the instance's own origin. `GET /setup.md` returns
+plain Markdown instructions for the agent (`Cache-Control: no-store`,
+`X-Robots-Tag: noindex`). It returns 503 when backend discovery has no public
+endpoint, so the page never guesses a URL. The instructions tell the agent to run
+the `mokara` CLI (`packages/cli`, run as `npx -y mokara@latest`), give the user the
+approval link and code, never print tokens and never edit agent configs by hand.
+
+The CLI has three steps so an agent can run it without a terminal prompt:
+
+1. `mokara setup plan --server <endpoint> --json` lists the agents it found:
+   Claude Code, Codex, OpenCode, Pi, Cursor, VS Code, Windsurf and Gemini CLI.
+2. `mokara setup start` calls `POST /api/mcp/device/start` with the computer name
+   and agent list. It saves the pending request in `~/.mokara/pending.json` and
+   prints the link and code.
+3. `mokara setup finish --wait 120` polls `POST /api/mcp/device/token`. After
+   approval it writes each agent's MCP config, installs the skill with
+   `npx skills@latest add <origin>/skills/mokara/SKILL.md --skill mokara --global --agent <ids>`
+   and checks the connection with `list_workspaces`.
+
+Exit codes: 0 done, 1 error, 2 still waiting, 3 declined, 4 expired. A plain
+`mokara setup` in a terminal runs all three steps. Configs are written atomically.
+New files get mode 0600 and existing files keep their mode. The CLI refuses to
+edit JSON with comments, JSONC-only OpenCode configs and inline Codex
+`mcp_servers` tables, and says so instead.
+
+The user opens `/mcp/device`, signs in, checks that the code matches and sees the
+computer name and agents. They choose an access level (Read only, Tasks, or
+Tasks + GitHub; Tasks is preselected) and the workspaces, then approve or deny.
+One approval creates one manual-style connection per agent, named
+`<agent> on <computer>`, valid for 90 days. Each shows separately in
+**Settings → AI connections** and can be revoked on its own. Running setup again
+sends the SHA-256 hashes of the tokens already in the agent configs; Mokara
+revokes those connections when it issues the new ones.
+
+Endpoints:
+
+- `POST /api/mcp/device/start` (public): `{machine, agents[]}` returns
+  `device_code`, `user_code` (`XXXX-XXXX`, no vowels), `verification_uri`,
+  `verification_uri_complete`, `expires_in` (600) and `interval` (5).
+- `POST /api/mcp/device/token` (public): `{device_code, replace[]}` returns
+  `authorization_pending`, `slow_down`, `access_denied` or `expired_token`, or on
+  approval `{connections[{agent, connection_id, token}], scopes, workspace_ids, expires_at}`.
+  The tokens are returned once.
+- `GET /api/me/mcp-device?code=` and `POST /api/me/mcp-device` (browser session)
+  read the request and record the decision. Approval checks workspace membership,
+  the requested scopes and the credential-creation limit.
+
+Device requests live in Redis for ten minutes (`mcp:device:<hash>` and
+`mcp:device-code:<code>`); no migration is needed. Polling faster than every
+five seconds returns `slow_down`. The token is consumed once. The public
+endpoints share the OAuth peer and global limits and allow origin-less CORS like
+the other machine endpoints. The approval page needs `AUTH_PUBLIC_URL`, as OAuth
+does.
+
+When a tool needs a scope the connection lacks, the error names the access level
+to choose, for example "This connection is read-only. Ask the user to run Mokara
+setup again and choose Tasks, or reconnect and approve the required access."
+
 ## Active GitHub repositories
 
 Mokara checks the user's active GitHub repositories on every repository request.

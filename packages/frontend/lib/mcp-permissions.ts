@@ -66,3 +66,38 @@ export const MCP_PERMISSIONS = [
       "Read issues, publish tasks as issues and link existing issues. Access follows your active repositories, including those you activate later. Linking can change an issue's state.",
   },
 ] satisfies { scope: McpScope; title: string; description: string }[];
+// Presets cover the common cases. Detailed checkboxes stay available below them.
+export const MCP_PRESETS = [
+  {
+    id: "read",
+    title: "Read only",
+    description: "Look up tasks, projects and KPIs. The agent cannot change anything.",
+    scopes: ["mokara:read"],
+  },
+  {
+    id: "tasks",
+    title: "Tasks",
+    description: "Read, create and edit tasks, steps and comments. No deleting.",
+    scopes: ["mokara:read", "mokara:write"],
+  },
+  {
+    id: "tasks-github",
+    title: "Tasks + GitHub",
+    description: "Everything in Tasks, plus issues in your active GitHub repositories.",
+    scopes: ["mokara:read", "mokara:write", "mokara:github"],
+    recommended: true,
+  },
+] satisfies {
+  id: string;
+  title: string;
+  description: string;
+  scopes: McpScope[];
+  recommended?: boolean;
+}[];
+export function matchingPreset(scopes: readonly McpScope[]) {
+  return MCP_PRESETS.find(
+    (preset) =>
+      preset.scopes.length === scopes.length &&
+      preset.scopes.every((scope) => scopes.includes(scope))
+  );
+}

@@ -90,8 +90,10 @@ export function timeAgo(iso: string, now = Date.now()) {
 export function runLabel(run: UatRunSummary) {
   if (run.status === "running") return "Running";
   if (run.status === "passed") return "Passed";
-  if (run.status === "blocked") return `Blocked at step ${run.failed_step ?? "?"}`;
-  return `Failed at step ${run.failed_step ?? "?"}`;
+  const word = run.status === "blocked" ? "Blocked" : "Failed";
+  return run.failed_step == null
+    ? `${word} · no steps reported`
+    : `${word} at step ${run.failed_step}`;
 }
 
 export type DiffPart = { text: string; changed: boolean };

@@ -4,7 +4,7 @@ Mokara exposes a stateless Streamable HTTP MCP endpoint at `/api/mcp`. An agent 
 
 ## Agent task execution
 
-The additive agent execution contract adds 19 tools (72 total across all scopes, including six business-KPI tools).
+The additive agent execution contract adds 19 tools (78 total across all scopes, including six business-KPI and six website UAT tools).
 See [the public client integration guide](../../packages/frontend/public/docs/agent-execution.md)
 for actual tool names, payloads, permissions, transitions and recovery rules, and
 [implementation and QA notes](agent-execution.md) for database ownership and checks.

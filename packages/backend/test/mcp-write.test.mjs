@@ -100,6 +100,7 @@ mock.module("../src/env.ts", {
   namedExports: {
     env: { AUTH_SECRET: "test-secret", MCP_ALLOWED_ORIGINS: "" },
     githubConfigured: false,
+    isHosted: false,
   },
 });
 mock.module("../src/redis.ts", {
@@ -133,6 +134,11 @@ mock.module("../src/lib/storage.ts", {
   namedExports: {
     getObjectChunk: async (_key, offset, length) =>
       new Uint8Array(Buffer.from("abcdef").subarray(offset, offset + length)),
+    // UAT screenshot storage; these tests never reach it.
+    storageReady: () => false,
+    putObject: async () => {},
+    deleteObject: async () => {},
+    getObjectStream: async () => null,
   },
 });
 const { mcpRoutes } = await import("../src/mcp/routes.ts");

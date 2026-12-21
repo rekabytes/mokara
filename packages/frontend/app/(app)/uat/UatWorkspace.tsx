@@ -152,7 +152,7 @@ export function UatWorkspace({
           />
           {selected ? (
             <UatFlowDetailCard
-              key={`${selected.id}:${selected.latest_run?.id ?? "none"}`}
+              key={`${selected.id}:${selected.updated_at}:${selected.latest_run?.id ?? "none"}`}
               teamId={teamId}
               flowId={selected.id}
               onEdit={(flow) => setDialog({ kind: "flow", flow, websiteId: flow.website_id })}

@@ -74,7 +74,7 @@ export function UatConnectDialog({
         </p>
       )}
       <ul className="uat-checklist">
-        <ChecklistItem done={false} index={1}>
+        <ChecklistItem done={latest !== null} index={1}>
           Install the skill with the command above
         </ChecklistItem>
         <ChecklistItem done={latest !== null} index={2}>

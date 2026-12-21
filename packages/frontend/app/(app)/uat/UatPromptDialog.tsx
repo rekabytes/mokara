@@ -27,7 +27,7 @@ export function UatPromptDialog({
         <>
           Mokara can&apos;t start your agent. Paste this into Codex, Claude Code or another agent
           with the <span className="uat-mono">mokara-uat</span> skill. It reads the flow from
-          Mokara, runs it in the agent&apos;s browser and reports each step back here.
+          Mokara, runs it in the agent’s browser and reports each step back here.
         </>
       }
       onClose={onClose}

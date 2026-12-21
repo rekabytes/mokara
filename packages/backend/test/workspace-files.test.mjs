@@ -108,6 +108,7 @@ const db = {
   workspaceFile: table("files"),
   workspaceFolder: table("folders"),
   fileObjectDeletion: table("jobs"),
+  uatStepResult: { aggregate: async () => ({ _sum: { screenshotBytes: 0 } }) },
   teamMember: {
     findUnique: async ({ where }) =>
       where.teamId_userId.teamId === TEAM && state.member

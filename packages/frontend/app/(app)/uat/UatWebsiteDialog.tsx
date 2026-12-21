@@ -58,7 +58,9 @@ export function UatWebsiteDialog({
               disabled={busy}
               onClick={() => act(() => api.deleteUatWebsite(teamId, website.id))}
             >
-              Delete website and {flowCount} {flowCount === 1 ? "flow" : "flows"}
+              {flowCount === 0
+                ? "Delete website"
+                : `Delete website and ${flowCount} ${flowCount === 1 ? "flow" : "flows"}`}
             </button>
           ) : (
             <button

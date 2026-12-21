@@ -86,7 +86,7 @@ mock.module("../src/lib/github-access.ts", {
 });
 mock.module("../src/db.ts", { namedExports: { prisma } });
 mock.module("../src/env.ts", {
-  namedExports: { env, githubConfigured: false, storageConfigured: false },
+  namedExports: { env, githubConfigured: false, storageConfigured: false, isHosted: false },
 });
 mock.module("../src/redis.ts", {
   namedExports: {

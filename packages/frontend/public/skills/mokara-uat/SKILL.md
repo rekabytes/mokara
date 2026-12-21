@@ -2,7 +2,7 @@
 name: mokara-uat
 description: Run a Mokara website test flow (UAT-1, UAT-2, …) in a real browser and report each step, screenshot and outcome back to Mokara. Use when the user asks to run, re-run or check a Mokara UAT flow, for example "Use mokara-uat to run UAT-4".
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Mokara website UAT
@@ -43,7 +43,7 @@ Open the run's `start_url` in your browser, then for each step from `from_step`:
    - `failed`: the site behaved differently. Say what you saw in `note`.
    - `blocked`: you could not do the step (login wall, missing test data, browser error). Say why.
    - `skipped`: only when the user asked you to skip it.
-4. Add `observed_url` and a viewport screenshot as base64 PNG, JPEG or WebP, up to 1 MiB. Always attach one for failed or blocked steps. Lower the size or quality if it is too large.
+4. Add `observed_url` and a viewport screenshot as base64 PNG, JPEG or WebP, up to 1 MiB. Always attach one for failed or blocked steps. Lower the size or quality if it is too large. If the result says `screenshot_saved: false`, the step was recorded but this Mokara has no file storage for images; keep going and describe what you saw in `note`.
 5. Add `box` with the control you acted on, or the area that shows the problem, as fractions (0 to 1) of the screenshot's width and height. Mokara draws an outline there. Leave it out if you are not sure where.
 6. For failed or blocked steps, add `log` with the relevant console errors and failed network requests, one per line, such as `POST /api/upload 503`. Leave out tokens, cookies and other secrets.
 

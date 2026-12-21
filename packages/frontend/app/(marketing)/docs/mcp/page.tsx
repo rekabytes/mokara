@@ -287,7 +287,7 @@ export default async function McpGuidePage() {
         </p>
       </section>
       <section aria-labelledby="access">
-        <h2 id="access">All 72 MCP tools</h2>
+        <h2 id="access">All 78 MCP tools</h2>
         <p>
           Your agent only sees tools allowed by the permissions you approved. The original
           connection offered six read tools; the full catalog below includes all 66 additions.

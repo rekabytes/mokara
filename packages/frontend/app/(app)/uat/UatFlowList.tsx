@@ -78,7 +78,7 @@ export function UatFlowList({
           <p className="uat-muted">
             {searching
               ? `${shownCount} of ${flows.length} flows`
-              : `${flows.length} flows on ${websites.length} ${websites.length === 1 ? "website" : "websites"}${failing ? ` · ${failing} failing` : ""}`}
+              : `${flows.length} ${flows.length === 1 ? "flow" : "flows"} on ${websites.length} ${websites.length === 1 ? "website" : "websites"}${failing ? ` · ${failing} failing` : ""}`}
           </p>
         </div>
         <div className="uat-list-body">

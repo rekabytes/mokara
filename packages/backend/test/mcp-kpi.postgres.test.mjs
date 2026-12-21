@@ -130,7 +130,7 @@ else {
       });
 
       await t.test(
-        "discovery preserves read-only grants and lists the full 72-tool catalog",
+        "discovery preserves read-only grants and lists the full 78-tool catalog",
         async () => {
           const tools = (await rpc(read, "tools/list")).body.result.tools;
           const names = tools.map((tool) => tool.name);
@@ -146,7 +146,7 @@ else {
           assert.ok(tools.every((tool) => tool.annotations.readOnlyHint));
           const all = await connect(owner, [...MCP_SCOPES]);
           const allTools = (await rpc(all, "tools/list")).body.result.tools;
-          assert.equal(allTools.length, 72);
+          assert.equal(allTools.length, 78);
           assert.equal(
             allTools.find((tool) => tool.name === "record_business_kpi_check_in").annotations
               .readOnlyHint,

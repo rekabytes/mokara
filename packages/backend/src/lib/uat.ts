@@ -830,15 +830,12 @@ export async function reportUatStep(
     fail("uat_step_already_reported", "This step already has a result in this run.", 409);
 
   const id = crypto.randomUUID();
-  const shot = input.screenshot ? decodeScreenshot(input.screenshot) : null;
+  const decoded = input.screenshot ? decodeScreenshot(input.screenshot) : null;
+  // Without file storage the step result still counts. The image is dropped
+  // and the response says screenshot_saved: false.
+  const shot = decoded && storageReady() ? decoded : null;
   const key = shot ? `teams/${teamId}/uat/${run.id}/${id}` : null;
   if (shot && key) {
-    if (!storageReady())
-      fail(
-        "storage_unavailable",
-        "File storage is not configured, so screenshots cannot be saved.",
-        503
-      );
     try {
       await putObject({ key, body: shot.bytes, contentType: shot.type });
     } catch {

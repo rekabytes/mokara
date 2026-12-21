@@ -179,6 +179,67 @@ const supportTicket = {
   created_at: "2026-10-17",
   updated_at: "2026-10-17",
 };
+const uatWebsite = {
+  id: "site",
+  name: "Staging",
+  base_url: "https://staging.example.test",
+  environment: "staging",
+  created_at: "2026-12-12T00:00:00.000Z",
+};
+const uatRunSummary = {
+  id: "run",
+  number: 1,
+  status: "failed",
+  from_step: 1,
+  agent: "Claude Code",
+  started_at: "2026-12-12T00:00:00.000Z",
+  finished_at: "2026-12-12T00:01:00.000Z",
+  total: 2,
+  passed: 1,
+  failed: 1,
+  blocked: 0,
+  skipped: 0,
+  failed_step: 2,
+};
+const uatStep = { position: 1, action: "Open the sign-in page", expected: "The form shows" };
+const uatFlow = {
+  id: "flow",
+  number: 1,
+  key: "UAT-1",
+  name: "Sign in",
+  website_id: "site",
+  start_path: "/login",
+  start_url: "https://staging.example.test/login",
+  step_count: 1,
+  github_repository_id: null,
+  auto_file_issues: false,
+  open_issue: null,
+  latest_run: uatRunSummary,
+  updated_at: "2026-12-12T00:00:00.000Z",
+};
+const uatFlowDetail = {
+  flow: { ...uatFlow, website: uatWebsite, steps: [uatStep], runs: [uatRunSummary] },
+};
+const uatIssue = {
+  status: "filed",
+  number: 7,
+  url: "https://github.com/team/repo/issues/7",
+  error: null,
+};
+const uatFlowDraft = {
+  website_id: "site",
+  name: "Sign in",
+  start_path: "/login",
+  steps: [{ action: "Open the sign-in page", expected: "The form shows" }],
+  github_repository_id: null,
+  auto_file_issues: false,
+};
+const uatWebsiteDraft = {
+  name: "Staging",
+  base_url: "https://staging.example.test",
+  environment: "staging",
+};
+
 const cases = [
   ["listKpiGoals", [businessGoal.team_id], businessGoals],
   ["createKpiGoal", [businessGoal.team_id, {}], businessGoalResult],
@@ -292,6 +353,60 @@ const cases = [
   ["updateFolder", ["w", "f", { name: "Project" }], { folder: libraryFolder }],
   ["updateFile", ["w", "file", { name: "Plan.pdf" }], { file: libraryFile }],
   ["manageFileItem", ["w", "files", "file", "trash"], { ok: true }],
+  [
+    "uatOverview",
+    ["w"],
+    {
+      websites: [uatWebsite],
+      flows: [uatFlow],
+      agent_checks: [
+        {
+          connection_id: "c",
+          connection_name: "Claude Code on laptop",
+          mine: true,
+          agent: "Claude Code",
+          browser_tool: "Claude in Chrome",
+          ready: true,
+          detail: "Browser tools found",
+          checked_at: "2026-12-12T00:00:00.000Z",
+        },
+      ],
+    },
+  ],
+  ["createUatWebsite", ["w", uatWebsiteDraft], { website: uatWebsite }],
+  ["updateUatWebsite", ["w", "site", uatWebsiteDraft], { website: uatWebsite }],
+  ["deleteUatWebsite", ["w", "site"], { completed: true }],
+  ["createUatFlow", ["w", uatFlowDraft], uatFlowDetail],
+  ["updateUatFlow", ["w", "flow", uatFlowDraft], uatFlowDetail],
+  ["deleteUatFlow", ["w", "flow"], { completed: true }],
+  ["uatFlow", ["w", "flow"], uatFlowDetail],
+  [
+    "uatRun",
+    ["w", "run"],
+    {
+      run: {
+        ...uatRunSummary,
+        flow_id: "flow",
+        start_url: "https://staging.example.test/login",
+        summary: "Step 2 failed",
+        steps: [uatStep, { position: 2, action: "Sign in", expected: "The board opens" }],
+        results: [
+          {
+            position: 2,
+            status: "failed",
+            note: "An error banner appeared",
+            observed_url: "https://staging.example.test/login",
+            has_screenshot: true,
+            box: { x: 10, y: 20, width: 300, height: 40 },
+            log: ["clicked Sign in"],
+            issue: uatIssue,
+            created_at: "2026-12-12T00:01:00.000Z",
+          },
+        ],
+      },
+    },
+  ],
+  ["fileUatIssue", ["w", "run", 2, { repository_id: "repo", mode: "new" }], { issue: uatIssue }],
   ["listMcpRepositories", [], { repositories: [] }],
   ["listMcpActivity", [], { activity: [] }],
   [
@@ -462,6 +577,7 @@ test("every JSON RPC rejects malformed success bodies and accepts its backend re
     "workspaceFileUrl",
     "attachmentDownloadUrl",
     "teamLogoUrl",
+    "uatScreenshotUrl", // Builds a URL; no request.
     "uploadAttachment",
     "uploadCommentAttachment",
   ]);

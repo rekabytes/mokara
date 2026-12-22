@@ -201,10 +201,9 @@ There are no new environment variables or MCP operations.
 
 ## Phase four: business KPI access through MCP
 
-Six additive MCP tools expose the measured business goals from these phases.
-`list_business_kpis`, `get_business_kpi`, `get_business_kpi_review`,
-`list_business_kpi_history` and `compare_business_kpi_periods` require the existing
-`mokara:read` permission. `record_business_kpi_check_in` requires `mokara:write`
+Three additive MCP tools expose the measured business goals from these phases.
+`list_business_kpis` and `get_business_kpi` (with a `view` for the summary, review,
+history or periods) require the existing `mokara:read` permission. `record_business_kpi_check_in` requires `mokara:write`
 plus current goal-level contribution permission. Legacy weighted-task KPI tools
 remain unchanged; no execution permission is implied by reading or recording data.
 
@@ -233,8 +232,8 @@ needed. A read-only connection must receive user-approved write access before it
 can use the check-in tool.
 
 Full tool schemas, example arguments and recovery rules are documented in
-[mcp.md](mcp.md). Public `/docs/mcp` lists all 78 tools and includes the business
-workflow. Downloadable `/skills/mokara/SKILL.md` version 1.2.0 includes the same
+[mcp.md](mcp.md). Public `/docs/mcp` lists every tool and includes the business
+workflow. Downloadable `/skills/mokara/SKILL.md` includes the same
 source, permission and retry rules. Tools to create goals, edit targets or create
 periods are outside this phase.
 

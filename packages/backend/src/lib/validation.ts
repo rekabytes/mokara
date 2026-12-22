@@ -174,6 +174,7 @@ export const updateTaskSchema = z
     due_date: isoDate,
     project_id: z.uuid().nullish(),
     assignee_id: z.uuid().nullish(),
+    flagged: z.boolean().optional(),
   })
   .strict();
 

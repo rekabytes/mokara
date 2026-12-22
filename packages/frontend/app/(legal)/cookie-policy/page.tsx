@@ -14,5 +14,5 @@ export function generateMetadata(): Metadata {
 // localStorage, sessionStorage, IndexedDB, service worker or third-party script.
 
 export default function CookiePolicyPage() {
-  return <LegalDoc meta={LEGAL_DOCS.cookies} sections={SECTIONS} also={["privacy", "terms"]} />;
+  return <LegalDoc meta={LEGAL_DOCS.cookies} sections={SECTIONS} />;
 }

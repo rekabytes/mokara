@@ -104,28 +104,23 @@ test("public tool catalog covers all permissions and the complete current tool i
   assert.ok(html.includes(`Download Mokara skill · v${version}`));
   assert.ok(html.includes("does not independently verify the figure"));
   assert.ok(html.includes("These check-ins use transactional KPI history"));
-  assert.equal(names.length, 78);
-  assert.equal(new Set(names).size, 78);
+  assert.equal(names.length, 62);
+  assert.equal(new Set(names).size, 62);
   for (const name of [
     "claim_agent_task",
     "read_agent_task_snapshot",
     "list_agent_task_changes",
     "list_drive_items",
-    "search_drive_items",
-    "get_drive_file",
     "read_drive_file",
     "create_drive_folder",
     "upload_drive_file",
     "create_task",
-    "get_task_details",
+    "edit_steps",
     "upload_attachment",
-    "delete_attachment",
-    "get_kpi_progress",
+    "delete_item",
     "list_business_kpis",
     "get_business_kpi",
-    "get_business_kpi_review",
-    "list_business_kpi_history",
-    "compare_business_kpi_periods",
+    "get_business_kpi",
     "record_business_kpi_check_in",
     "publish_github_issue",
     "link_github_issue",

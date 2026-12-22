@@ -53,7 +53,7 @@ export default async function McpGuidePage() {
           the others. Setup connections last 90 days; run setup again to renew them. Restart any
           agent that was open during setup so it loads the new server.
         </p>
-        <div className="docs-note">
+        <div className="site-callout">
           <p>
             The command writes the access tokens straight into each agent’s config file, for example{" "}
             <code>~/.codex/config.toml</code>. Tokens never pass through the chat. Anyone who can
@@ -76,14 +76,14 @@ export default async function McpGuidePage() {
             <code>{endpoint}</code>
           </pre>
         ) : (
-          <div className="docs-note" role="alert">
+          <div className="site-callout" role="alert">
             <p>
               Connection details are temporarily unavailable. Reload this page before setting up
               your agent.
             </p>
           </div>
         )}
-        <div className="docs-table-wrap">
+        <div className="site-table">
           <table>
             <caption>Mokara connection settings</caption>
             <tbody>
@@ -142,7 +142,7 @@ export default async function McpGuidePage() {
         <h3>Manual download</h3>
         <p>
           <a href="/skills/mokara/SKILL.md" download="SKILL.md">
-            Download Mokara skill · v1.2.1
+            Download Mokara skill · v1.3.0
           </a>
         </p>
         <p>
@@ -298,7 +298,7 @@ export default async function McpGuidePage() {
             ask it to create a task, set its fields and add steps or comments.
           </li>
         </ol>
-        <div className="docs-note">
+        <div className="site-callout">
           <p>
             Approve only a connection you started. Choose <strong>Deny</strong> if you don’t
             recognize the client or return address.
@@ -311,7 +311,7 @@ export default async function McpGuidePage() {
       </section>
       <section aria-labelledby="permissions">
         <h2 id="permissions">Choose what your agent can do</h2>
-        <div className="docs-table-wrap">
+        <div className="site-table">
           <table>
             <caption>Connection permissions</caption>
             <thead>
@@ -384,11 +384,11 @@ export default async function McpGuidePage() {
         </p>
       </section>
       <section aria-labelledby="access">
-        <h2 id="access">All 78 MCP tools</h2>
+        <h2 id="access">What each tool does</h2>
         <p>
-          Your agent only sees tools allowed by the permissions you approved. The original
-          connection offered six read tools; the full catalog below includes all 66 additions.
-          Workspace membership, ownership rules and quotas still apply.
+          Your agent only sees tools allowed by the permissions you approved. Workspace membership,
+          ownership rules and quotas still apply. Some tools were merged into the ones below; agents
+          that still call a former name, such as <code>add_step</code>, keep working.
         </p>
         <ToolCatalog />
         <p>
@@ -423,8 +423,8 @@ export default async function McpGuidePage() {
             <code>get_business_kpi</code> to read its revision and permissions.
           </li>
           <li>
-            Review dates and existing results with <code>get_business_kpi_review</code> or{" "}
-            <code>compare_business_kpi_periods</code>.
+            Review dated results or compare periods by calling it again with{" "}
+            <code>view: &quot;review&quot;</code> or <code>view: &quot;periods&quot;</code>.
           </li>
           <li>
             With <code>mokara:write</code> and goal update permission, call{" "}
@@ -432,8 +432,8 @@ export default async function McpGuidePage() {
             date, source, current revision and request UUID.
           </li>
           <li>
-            Retry with exactly the same UUID and arguments. Read the goal and{" "}
-            <code>list_business_kpi_history</code> to confirm the result. These check-ins use
+            Retry with exactly the same UUID and arguments. Read the goal with{" "}
+            <code>view: &quot;history&quot;</code> to confirm the result. These check-ins use
             transactional KPI history and do not appear in <code>list_operations</code>.
           </li>
         </ol>
@@ -508,7 +508,7 @@ export default async function McpGuidePage() {
           the task ID and the follow-up failures. Inspect that task and retry the specific failed
           action instead of creating another task.
         </p>
-        <div className="docs-note">
+        <div className="site-callout">
           <p>
             Ordinary task, GitHub and file writes need a unique request UUID. Agents must reuse that
             UUID and the same arguments when retrying. A pending or uncertain result must be checked
@@ -565,7 +565,7 @@ export default async function McpGuidePage() {
       </section>
       <section aria-labelledby="trouble">
         <h2 id="trouble">If something doesn’t connect</h2>
-        <dl className="docs-faq">
+        <dl>
           <dt>The agent never opens sign-in</dt>
           <dd>
             Check that it supports remote Streamable HTTP and the OAuth features listed above.

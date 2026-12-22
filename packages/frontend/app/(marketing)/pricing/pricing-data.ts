@@ -14,176 +14,167 @@
 // shareable. That trade is why this file names its sources instead of deriving.
 //
 // Pro and Ultra are specced in the PRD but not minted on Stripe, so they are
-// published as the "later" strip with no purchase path — never a CTA.
+// compared in the table with no purchase path — never a CTA.
 
-export type Capacity = { label: string; value: string };
+import type { SiteQuestion } from "@/components/site/SiteSections";
 
 // Display-only estimate, manually maintained; never used by Stripe checkout.
 // BNM USD/MYR display, 14 October 2026: https://www.bnm.gov.my/exchange-rates
 export const MYR_ESTIMATE = { rate: 4.082, asOf: "14 October 2026" };
 
 export function estimatedMyr(monthlyUsd: number): string {
-  return `≈ RM ${new Intl.NumberFormat("en-MY", {
+  if (monthlyUsd === 0) return "RM 0";
+  return `RM ${new Intl.NumberFormat("en-MY", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(monthlyUsd * MYR_ESTIMATE.rate)} / month`;
+  }).format(monthlyUsd * MYR_ESTIMATE.rate)}`;
 }
 
-export type Tier = {
-  id: string;
+export type Plan = {
+  id: "free" | "starter" | "pro" | "ultra";
   name: string;
-  /** The price line. "Free" is a price, not a plan name. */
-  price: string;
-  monthlyUsd: number | null;
-  cadence: string | null;
-  tagline: string;
-  capacity: Capacity[];
-  /** Header for the list below — what this tier adds to the one before it. */
-  addsLabel: string;
-  adds: string[];
-  featured: boolean;
+  monthlyUsd: number;
+  /** Largest team the plan holds; the team-size slider picks the first that fits. */
+  people: number;
+  /** Only open plans get a card and a way to sign up. */
+  open: boolean;
 };
 
-export const TIERS: Tier[] = [
+export const PLANS: Plan[] = [
+  { id: "free", name: "Free", monthlyUsd: 0, people: 3, open: true },
+  { id: "starter", name: "Starter", monthlyUsd: 4, people: 8, open: true },
+  { id: "pro", name: "Pro", monthlyUsd: 15, people: 25, open: false },
+  { id: "ultra", name: "Ultra", monthlyUsd: 29, people: 50, open: false },
+];
+
+export type PlanCard = {
+  id: Plan["id"];
+  tagline: string;
+  capacity: { label: string; value: string }[];
+  /** Header for the list below: what this plan adds to the one before it. */
+  addsLabel: string;
+  adds: string[];
+};
+
+export const PLAN_CARDS: PlanCard[] = [
   {
     id: "free",
-    name: "Free",
-    price: "Free",
-    monthlyUsd: null,
-    cadence: null,
     tagline: "A real workspace for up to three people.",
     capacity: [
-      { label: "Members per team", value: "3" },
-      { label: "Workspaces", value: "personal + 1 team" },
-      { label: "Storage per account", value: "1 GB" },
-      { label: "Per file", value: "25 MB" },
+      { label: "People", value: "3 per workspace" },
+      { label: "Workspaces", value: "Personal + 1 team" },
+      { label: "Storage", value: "1 GB" },
+      { label: "Largest file", value: "25 MB" },
+      { label: "Website testing (UAT)", value: "No run limit" },
     ],
-    addsLabel: "Your core workspace",
+    addsLabel: "The whole workspace",
     adds: [
-      "Subtasks and checklists",
-      "Due-soon reminders, in-app",
-      "File attachments on tasks and comments",
-      "Projects, weighted KPIs, 14-day analytics",
+      "Tasks, steps, comments and files",
+      "Projects, progress and reminders",
+      "Your own AI agent, connected",
+      "A screenshot for every website test step",
     ],
-    featured: false,
   },
   {
     id: "starter",
-    name: "Starter",
-    price: "$4",
-    monthlyUsd: 4,
-    cadence: "/ month",
-    tagline: "Small real teams, with room to grow.",
+    tagline: "For small teams that need more room.",
     capacity: [
-      { label: "People across owned workspaces", value: "8, including you" },
-      { label: "Workspaces", value: "personal + 3" },
-      { label: "Storage per account", value: "10 GB" },
-      { label: "Per file", value: "100 MB" },
+      { label: "People", value: "8, including you" },
+      { label: "Workspaces", value: "Personal + 3 teams" },
+      { label: "Storage", value: "10 GB" },
+      { label: "Largest file", value: "100 MB" },
+      { label: "Website testing (UAT)", value: "No run limit" },
     ],
     addsLabel: "Everything in Free, plus",
     adds: [
-      "Custom workspace logo",
-      "Support tickets: 1 website, 100 new tickets/month shared per owner",
+      "10 times the room for files and test screenshots",
+      "Your own workspace logo",
+      "A support form for 1 website",
+      "100 new support tickets a month",
       "Priority support",
-      "Flat per account — never per seat",
-    ],
-    featured: true,
-  },
-];
-
-/** Specced in PRD-11 §2, not minted on Stripe: shown as the road ahead, with
- *  no way to buy them. The copy stays inside what the PRD actually says. */
-export const LATER_TIERS: {
-  name: string;
-  price: string;
-  monthlyUsd: number;
-  summary: string;
-  cells: string[];
-}[] = [
-  {
-    name: "Pro",
-    price: "$15/mo",
-    monthlyUsd: 15,
-    summary: "For growing companies",
-    cells: [
-      "25 people / account, including you",
-      "personal + 10 team workspaces",
-      "50 GB / account",
-      "250 MB / file",
-      "Support: 3 websites, 500 new tickets/month per owner",
-    ],
-  },
-  {
-    name: "Ultra",
-    price: "$29/mo",
-    monthlyUsd: 29,
-    summary: "For larger teams with more room to collaborate",
-    cells: [
-      "50 people / account, including you",
-      "personal + 20 team workspaces",
-      "200 GB / account",
-      "1 GB / file",
-      "Support: 10 websites, 2,000 new tickets/month per owner",
     ],
   },
 ];
 
-/** §4's baseline promise: nothing existing is ever taken away or gated, so
- *  every one of these ships on the free tier too. */
-export const IN_EVERY_PLAN: [string, string][] = [
-  ["01", "Boards with statuses, priorities, due dates and flags"],
-  ["02", "Threaded comments, one level deep, beside the task they're about"],
-  ["03", "Subtasks and checklists on every task"],
-  ["04", "Projects and personal KPIs, weighted to 100% per task"],
-  ["05", "A 365-day deadline heatmap and cumulative activity lines"],
-  ["06", "Attachments on tasks and comments — capacity is the gate, never the feature"],
-  ["07", "Due-soon reminders, forty-eight hours ahead"],
-  ["08", "A personal workspace that becomes a team on the first accepted invite"],
+type Cells<T> = [T, T, T, T];
+const same = (value: string): Cells<string> => [value, value, value, value];
+
+/** One value per plan, in PLANS order. `true` is a tick, `false` is "Not included". */
+export const COMPARISON: { title?: string; rows: [string, Cells<string | boolean>][] }[] = [
+  {
+    rows: [
+      ["People", ["3 per workspace", "8 in total", "25 in total", "50 in total"]],
+      ["Workspaces", ["Personal + 1", "Personal + 3", "Personal + 10", "Personal + 20"]],
+      ["Storage", ["1 GB", "10 GB", "50 GB", "200 GB"]],
+      ["Largest file", ["25 MB", "100 MB", "250 MB", "1 GB"]],
+      ["Websites with a support form", [false, "1", "3", "10"]],
+      ["New support tickets a month", [false, "100", "500", "2,000"]],
+      ["Tasks, projects and AI agents", [true, true, true, true]],
+    ],
+  },
+  {
+    // packages/backend/src/lib/uat.ts holds the step and screenshot limits.
+    title: "Website testing (UAT)",
+    rows: [
+      ["Websites and test flows", same("No limit")],
+      ["Test runs", same("No limit")],
+      ["Steps in one flow", same("Up to 50")],
+      ["Screenshot size", same("Up to 3 MB")],
+      [
+        "Room for screenshots",
+        ["In your 1 GB", "In your 10 GB", "In your 50 GB", "In your 200 GB"],
+      ],
+    ],
+  },
 ];
 
-export const FAQ: { q: string; a: string }[] = [
+export const PRICING_QUESTIONS: SiteQuestion[] = [
   {
-    q: "Can I receive support tickets from my own website?",
-    a: "Starter includes an embedded ticket form for 1 website and 100 new tickets per month. Pro includes 3 websites and 500 tickets; Ultra includes 10 websites and 2,000 tickets. These allowances are shared across all workspaces owned by the account and reset monthly in UTC. Attachments use the owner's existing shared storage, with up to 3 images or PDFs of 3 MB each per ticket. Reaching a limit does not remove existing tickets or stop replies. Pro and Ultra are not open for signup yet.",
+    question: "How are people counted?",
+    answer:
+      "On paid plans, each person counts once across every workspace you own, and you’re one of them. On Starter, the same eight people can be in all three team workspaces. On Free, the limit is three people in each workspace.",
   },
   {
-    q: "Will these people limits change my existing plan?",
-    a: "Existing accounts keep their legacy per-workspace people allowances. Normal renewals keep those allowances too. New registrations use the new policy, and existing accounts switch to shared people allowances when they buy a new paid subscription or change to another paid tier. Once switched, the shared policy remains in place. Existing members are not removed if usage exceeds the new allowance.",
+    question: "What happens when I hit a limit?",
+    answer:
+      "Nothing is deleted. Uploads stop and nobody new can join until you’re back under the limit. Files you already stored can still be downloaded, and everyone who’s already in stays in.",
   },
   {
-    q: "How are people counted on paid plans?",
-    a: "Under the new policy, Starter includes 8 unique people, Pro 25 and Ultra 50, including the owner, shared across all personal and team workspaces that account owns. The same person in several owned workspaces counts once. Creating another workspace adds no people capacity. Free keeps its 3-member limit per workspace; Pro and Ultra are not open for signup yet.",
+    question: "Is storage shared across my workspaces?",
+    answer:
+      "Yes. You get one pool for your personal workspace and every team workspace you own. Files your team uploads count toward the owner’s storage.",
   },
   {
-    q: "Can the same teammates join more than one workspace?",
-    a: "Yes. On Starter, you and seven teammates can belong to all three team workspaces without using extra places. A different ninth person cannot join until someone leaves every workspace you own or you upgrade. Joining a workspace owned by someone else uses that owner's allowance, not yours.",
+    question: "Does website testing cost extra?",
+    answer:
+      "No. It’s on every plan, with no limit on websites, test flows or runs. Your agent runs the tests in its own browser, and the screenshots count toward your storage. When storage is full, new screenshots can’t be saved until you free some space or upgrade.",
   },
   {
-    q: "What happens if we already exceed the people allowance?",
-    a: "Existing members keep access. New distinct people cannot join while the shared allowance is full or exceeded; existing teammates can still join another owned workspace within your team-workspace allowance. Pending invitations do not reserve places: capacity is checked again when accepted.",
+    question: "Can I cancel whenever I want?",
+    answer:
+      "Yes. You can cancel, change your card and download invoices in Stripe’s customer portal. You don’t need to email us.",
   },
   {
-    q: "Is storage shared across my workspaces?",
-    a: "Yes. Your plan includes one account-wide storage pool shared by your personal workspace and every team workspace you own. Files uploaded by team members count toward the workspace owner’s allowance. Creating another workspace does not add storage.",
+    question: "How do I upgrade?",
+    answer:
+      "Open Settings, then Plan & billing. The workspace leader checks out there, and the plan starts as soon as the payment clears.",
   },
   {
-    q: "What happens when I hit a limit?",
-    a: "Nothing is deleted. Uploads stop and no further members can join until you are back under the cap; files already stored stay downloadable. A team that outgrows its plan by downgrading keeps its people — the freeze is forward-looking, never destructive.",
+    question: "How can I pay, and why in dollars?",
+    answer: `By card or Link. Prices are set in US dollars for everyone. Ringgit amounts are estimates from ${MYR_ESTIMATE.asOf}, and your bank’s rate and fees may differ.`,
   },
   {
-    q: "Can I cancel whenever I want?",
-    a: "Yes. Billing runs through Stripe's hosted customer portal: change the card, download invoices, cancel. No email, no support ticket, no retention call.",
+    question: "Can I receive support tickets from my website?",
+    answer:
+      "Yes, from Starter up. You add a form to your site and requests arrive in Mokara. The monthly allowance is shared by every workspace you own and resets in UTC. Each ticket can carry up to three images or PDFs of 3 MB each. At the limit, existing tickets stay and you can still reply.",
   },
   {
-    q: "How do I upgrade once I have an account?",
-    a: "In Settings, on the Plan & billing card — the workspace leader starts checkout and the plan lands on the account the moment payment clears.",
+    question: "I already have an account. Do the people limits change?",
+    answer:
+      "Not by themselves. Existing accounts keep their per-workspace limits, including through renewals. You move to the shared limit when you buy a new subscription or switch to another paid plan, and nobody is removed if you’re over it.",
   },
   {
-    q: "Which payment methods, and why dollars?",
-    a: "Cards and Link. Prices are set in USD because the ladder is international from day one: US buyers pay exact USD with no conversion anywhere, and everyone else's issuer converts as it already does for any global service.",
-  },
-  {
-    q: "Is there an annual plan?",
-    a: "Not yet. An annual price with two months free is agreed as a later addition — nothing about the monthly tiers depends on it.",
+    question: "Is there an annual plan?",
+    answer: "Not yet. A yearly price with two months free is planned.",
   },
 ];

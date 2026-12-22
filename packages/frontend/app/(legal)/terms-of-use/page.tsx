@@ -15,5 +15,5 @@ export function generateMetadata(): Metadata {
 // with the mandatory-rights carve-outs that make the same text usable abroad.
 
 export default function TermsOfUsePage() {
-  return <LegalDoc meta={LEGAL_DOCS.terms} sections={SECTIONS} also={["privacy", "cookies"]} />;
+  return <LegalDoc meta={LEGAL_DOCS.terms} sections={SECTIONS} />;
 }

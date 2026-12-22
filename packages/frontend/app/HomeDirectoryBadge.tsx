@@ -10,7 +10,7 @@ export function HomeDirectoryBadge() {
 
   return (
     <motion.div
-      className="home-directory public-container"
+      className="site-badges"
       initial={false}
       animate="rest"
       whileInView={reducedMotion ? "rest" : "float"}

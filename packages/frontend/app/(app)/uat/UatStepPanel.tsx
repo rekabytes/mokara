@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { api } from "@/lib/api";
 import type { UatFlowDetail, UatRunDetail, UatStepResult, UatStepStatus } from "@/lib/uat";
 import { diffWords, type DiffPart } from "./uat-model";
@@ -27,6 +28,7 @@ export function UatStepPanel({
   teamId,
   onPrompt,
   onFileIssue,
+  onOpenShot,
 }: {
   view: StepView;
   total: number;
@@ -35,6 +37,7 @@ export function UatStepPanel({
   teamId: string | null;
   onPrompt: (fromStep: number | null) => void;
   onFileIssue: ((position: number) => void) | null;
+  onOpenShot: (position: number) => void;
 }) {
   const result = view.result;
   const problem = result?.status === "failed" || result?.status === "blocked";
@@ -74,19 +77,22 @@ export function UatStepPanel({
       {issue && <IssueNotice issue={issue} />}
 
       {result ? (
-        <Outcome view={view} result={result} />
+        <div className="uat-evidence">
+          <Outcome view={view} result={result} />
+          {result.has_screenshot && run && teamId && (
+            <Stage
+              key={view.position}
+              src={api.uatScreenshotUrl(teamId, run.id, view.position)}
+              url={result.observed_url}
+              box={result.box}
+              tone={result.status}
+              alt={`Screenshot of step ${view.position}: ${view.action}`}
+              onOpen={() => onOpenShot(view.position)}
+            />
+          )}
+        </div>
       ) : (
         <Waiting view={view} hasRun={run !== null} onPrompt={() => onPrompt(null)} />
-      )}
-
-      {result?.has_screenshot && run && teamId && (
-        <Screenshot
-          src={api.uatScreenshotUrl(teamId, run.id, view.position)}
-          url={result.observed_url}
-          box={result.box}
-          tone={result.status}
-          alt={`Screenshot of step ${view.position}: ${view.action}`}
-        />
       )}
       {result && !result.has_screenshot && result.observed_url && (
         <p className="uat-muted">
@@ -251,43 +257,77 @@ function Waiting({
   );
 }
 
-function Screenshot({
+function Stage({
   src,
   url,
   box,
   tone,
   alt,
+  onOpen,
 }: {
   src: string;
   url: string | null;
   box: UatStepResult["box"];
   tone: UatStepStatus;
   alt: string;
+  onOpen: () => void;
 }) {
+  const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
   return (
-    <figure className="uat-shot">
-      <figcaption className="uat-shot-bar">
-        <i />
-        <i />
-        <i />
-        <span>{url ?? "Screenshot"}</span>
+    <figure className="uat-stage">
+      <figcaption className="uat-stage-bar">
+        <span className="uat-stage-url">{url ?? "Screenshot"}</span>
+        <span className="uat-stage-tools">
+          {natural && (
+            <span className="uat-stage-size">
+              {natural.w} × {natural.h}
+            </span>
+          )}
+          <button type="button" className="btn-base btn-ghost btn-small" onClick={onOpen}>
+            View full size
+          </button>
+        </span>
       </figcaption>
-      <div className="uat-shot-frame">
-        <img src={src} alt={alt} />
-        {box && (
-          <span
-            className="uat-outline"
-            data-tone={tone}
-            aria-hidden="true"
-            style={{
-              left: `${box.x * 100}%`,
-              top: `${box.y * 100}%`,
-              width: `${box.width * 100}%`,
-              height: `${box.height * 100}%`,
-            }}
+      <div className="uat-stage-canvas">
+        <button
+          type="button"
+          className="uat-stage-shot"
+          aria-label="View the screenshot at full size"
+          onClick={onOpen}
+          // Never wider than the real image, so the preview is never upscaled.
+          style={natural ? { maxWidth: natural.w } : undefined}
+        >
+          <img
+            src={src}
+            alt={alt}
+            onLoad={(event) =>
+              setNatural({
+                w: event.currentTarget.naturalWidth,
+                h: event.currentTarget.naturalHeight,
+              })
+            }
           />
-        )}
+          <ShotOutline box={box} tone={tone} />
+        </button>
       </div>
     </figure>
+  );
+}
+
+/** The agent's outline around the element it checked, in fractions of the image. */
+export function ShotOutline({ box, tone }: { box: UatStepResult["box"]; tone: UatStepStatus }) {
+  if (!box) return null;
+  return (
+    <span
+      className="uat-outline"
+      data-tone={tone}
+      aria-hidden="true"
+      style={{
+        left: `${box.x * 100}%`,
+        top: `${box.y * 100}%`,
+        width: `${box.width * 100}%`,
+        height: `${box.height * 100}%`,
+      }}
+    />
   );
 }

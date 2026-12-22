@@ -4,6 +4,18 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.24",
+    date: "2026-12-22",
+    title: "Easier to read test screenshots",
+    summary: "Step screenshots are easier to scan, and you can open them full size.",
+    changes: [
+      {
+        title: "Screenshot viewer",
+        body: "Each step in a website test now shows a small preview, and its screenshot sits beside the expected result. Open it full size to zoom in to 100% or 200% and move between steps with the arrow keys.",
+      },
+    ],
+  },
+  {
     version: "0.2.23",
     date: "2026-12-22",
     title: "Sharper website test screenshots",

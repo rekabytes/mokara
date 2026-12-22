@@ -11,5 +11,7 @@ export type ToolRegistrar = <S extends z.ZodRawShape>(
     external?: boolean;
     readOnly?: boolean;
     image?: boolean;
+    /** Callable by its old name, but not listed. */
+    legacy?: boolean;
   }
 ) => void;

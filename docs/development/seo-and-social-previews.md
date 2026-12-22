@@ -2,8 +2,8 @@
 
 Public page metadata, canonical links, Open Graph cards, X/Twitter large-image
 cards and the sitemap share `packages/frontend/lib/seo.server.ts`. The public
-page registry includes the homepage, pricing, documentation, MCP guide and legal
-pages. Authenticated pages, login/signup and MCP consent are not indexable.
+page registry includes the homepage, product, agents, pricing, documentation, MCP
+guide and legal pages. Authenticated pages, login/signup and MCP consent are not indexable.
 
 ## Runtime deployment settings
 

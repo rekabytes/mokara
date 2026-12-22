@@ -1,65 +1,35 @@
 import Link from "next/link";
-import { BrandMark } from "@/components/BrandMark";
+import { SiteHeaderFrame } from "@/components/site/SiteHeaderFrame";
+import { SiteMark } from "@/components/site/SiteMark";
+import { SiteMobileMenu, SiteNavLinks } from "@/components/site/SiteNavLinks";
 import { OPERATOR } from "@/lib/legal.server";
-
-const LINKS = [
-  { href: "/#product", label: "Product" },
-  { href: "/#faq", label: "FAQs" },
-  { href: "/pricing", label: "Pricing" },
-];
+import "@/components/site/site.css";
 
 /** Public navigation; the caller resolves the session, not the browser. */
-export function SiteHeader({ authHref, authLabel }: { authHref: string; authLabel: string }) {
-  const startHref = authHref === "/tasks" ? "/tasks" : "/signup";
-  const startLabel = authHref === "/tasks" ? "Open workspace" : "Start free";
+export function SiteHeader({ hasSession }: { hasSession: boolean }) {
+  const authHref = hasSession ? "/tasks" : "/login";
+  const authLabel = hasSession ? "Open app" : "Log in";
 
   return (
-    <header className="public-header">
-      <div className="public-container public-header-inner">
-        <Link href="/" className="public-brand" aria-label={`${OPERATOR.productName} home`}>
-          <BrandMark />
-          <span>{OPERATOR.productName.toLowerCase()}</span>
+    <SiteHeaderFrame>
+      <div className="site-wrap">
+        <Link href="/" className="site-brand" aria-label={`${OPERATOR.productName} home`}>
+          <SiteMark />
+          {OPERATOR.productName.toLowerCase()}
         </Link>
-        <nav className="public-desktop-nav" aria-label="Main navigation">
-          {LINKS.map((link) => (
-            <Link key={link.href} href={link.href}>
-              {link.label}
-            </Link>
-          ))}
+        <nav aria-label="Main navigation">
+          <SiteNavLinks />
         </nav>
-        <div className="public-header-actions">
-          <Link href={authHref} className="public-login">
-            {authLabel}
+        {!hasSession && (
+          <Link className="site-login" href="/login">
+            Log in
           </Link>
-          <Link
-            href={startHref}
-            className="public-button public-button-primary public-button-small"
-          >
-            {startLabel}
-          </Link>
-          <details className="public-mobile-menu">
-            <summary aria-label="Toggle navigation">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                aria-hidden
-              >
-                <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
-              </svg>
-            </summary>
-            <nav aria-label="Mobile navigation">
-              {LINKS.map((link) => (
-                <Link key={link.href} href={link.href}>
-                  {link.label}
-                </Link>
-              ))}
-              <Link href={authHref}>{authLabel}</Link>
-            </nav>
-          </details>
-        </div>
+        )}
+        <Link className="site-btn site-btn-white" href={hasSession ? "/tasks" : "/signup"}>
+          {hasSession ? "Open workspace" : "Start free"}
+        </Link>
+        <SiteMobileMenu authHref={authHref} authLabel={authLabel} />
       </div>
-    </header>
+    </SiteHeaderFrame>
   );
 }

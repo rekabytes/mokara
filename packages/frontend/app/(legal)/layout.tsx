@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { OPERATOR } from "@/lib/legal.server";
 import { AUTH_COOKIE } from "@/lib/cookies";
+import "@/components/site/reading.css";
 
 // Public document shell: the same header and footer as the landing page, a
 // reading column, and one title template so every document is "X · Mokara".
@@ -21,10 +22,10 @@ export default async function LegalLayout({ children }: { children: React.ReactN
 
   return (
     <div className="public-site flex min-h-dvh flex-col font-body">
-      <SiteHeader
-        authHref={hasSession ? "/tasks" : "/login"}
-        authLabel={hasSession ? "Open app" : "Log in"}
-      />
+      <a className="site-skip" href="#main">
+        Skip to content
+      </a>
+      <SiteHeader hasSession={hasSession} />
       <div className="flex-1">{children}</div>
       <SiteFooter />
     </div>

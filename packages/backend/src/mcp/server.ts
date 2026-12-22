@@ -13,6 +13,7 @@ import { log } from "../lib/logger.ts";
 import { requireScope } from "./access.ts";
 import { registerDriveTools } from "./drive-tools.ts";
 import { registerGitHubTools } from "./github-tools.ts";
+import type { LegacyTools } from "./legacy-calls.ts";
 import { registerWorkspaceTools } from "./write-tools.ts";
 import type { McpScope } from "./permissions.ts";
 import { requireWorkspace, uuid, type McpPrincipal } from "./access.ts";
@@ -88,6 +89,8 @@ export function createMcpServer(principal: McpPrincipal) {
       instructions: `Scoped access to explicitly authorized Mokara workspaces. ${MCP_WORKFLOW_INSTRUCTIONS}`,
     }
   );
+  // Kept callable for older skills and agents, but left out of tools/list.
+  const legacyTools: LegacyTools = new Map();
   function register<S extends z.ZodRawShape>(
     name: string,
     description: string,
@@ -99,11 +102,12 @@ export function createMcpServer(principal: McpPrincipal) {
       external?: boolean;
       readOnly?: boolean;
       image?: boolean;
+      legacy?: boolean;
     } = {}
   ) {
     const scope = options.scope ?? "mokara:read";
     if (!(principal.scopes ?? ["mokara:read"]).includes(scope)) return;
-    server.registerTool(
+    const tool = server.registerTool(
       name,
       {
         description,
@@ -141,6 +145,10 @@ export function createMcpServer(principal: McpPrincipal) {
         }
       }
     );
+    if (options.legacy) {
+      tool.enabled = false;
+      legacyTools.set(name, tool);
+    }
   }
   register(
     "list_workspaces",
@@ -199,32 +207,6 @@ export function createMcpServer(principal: McpPrincipal) {
       });
       const response = page(rows, limit, (row) => row.id);
       return { ...response, items: response.items.map(taskSummary) };
-    }
-  );
-  register(
-    "get_task",
-    "Read a task, including its description and creator/assignee. Use get_task_details for steps, attachment metadata, KPI bindings and GitHub details; list_comments for comments.",
-    z.object({ workspace_id: uuid, task_id: uuid }).strict(),
-    async ({ workspace_id, task_id }) => {
-      await requireWorkspace(principal, workspace_id);
-      const task = await prisma.task.findFirst({
-        where: { id: task_id, teamId: workspace_id },
-        select: {
-          ...taskSelect,
-          description: true,
-          creator: { select: personSelect },
-          assignee: { select: personSelect },
-        },
-      });
-      if (!task) throw new McpFailure("not_found", "Task not found in this workspace.", 404);
-      return {
-        task: {
-          ...taskSummary(task),
-          description: task.description,
-          creator: task.creator ? person(task.creator) : null,
-          assignee: task.assignee ? person(task.assignee) : null,
-        },
-      };
     }
   );
   register(
@@ -314,7 +296,7 @@ export function createMcpServer(principal: McpPrincipal) {
   registerAgentTools(register, principal);
   registerKpiTools(register, principal);
   registerUatTools(register, principal);
-  return server;
+  return { server, legacyTools };
 }
 
 function person(row: { id: string; username: string; displayName: string | null }) {

@@ -58,3 +58,6 @@ Version 0.2.23 (22 December 2026) raises the website UAT screenshot limit to
 3 MiB.
 Version 0.2.24 (22 December 2026) shows website UAT step screenshots on a
 stage with rail thumbnails and a full-size viewer with zoom.
+Version 0.2.25 (23 December 2026) redesigns the public site, docs, legal pages
+and footer, adds the Product and Agents pages, and merges overlapping MCP tools
+from 78 to 62 with former names still callable.

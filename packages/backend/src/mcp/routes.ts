@@ -4,6 +4,7 @@ import { env } from "../env.ts";
 import { handleMcpHttpError } from "./errors.ts";
 import { authenticateAgent } from "./access.ts";
 import { createMcpServer } from "./server.ts";
+import { resolveLegacyCall } from "./legacy-calls.ts";
 import { isAllowedMcpOrigin } from "./origin.ts";
 
 export const mcpRoutes = new Hono();
@@ -23,7 +24,7 @@ mcpRoutes.all("/", async (c) => {
       405
     );
   }
-  const server = createMcpServer(principal);
+  const { server, legacyTools } = createMcpServer(principal);
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
@@ -33,6 +34,9 @@ mcpRoutes.all("/", async (c) => {
   });
   try {
     await server.connect(transport);
+    const receive = transport.onmessage;
+    transport.onmessage = (message, extra) =>
+      receive?.(resolveLegacyCall(message, legacyTools), extra);
     const response = await transport.handleRequest(c.req.raw);
     return c.newResponse(response.body, response);
   } finally {

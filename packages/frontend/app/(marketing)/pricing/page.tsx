@@ -1,261 +1,224 @@
 import { getPublicMetadata } from "@/lib/seo.server";
 import type { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 import { cookies } from "next/headers";
+import { Bars, Status, type SitePriority, type SiteStatus } from "@/components/site/SiteBoard";
+import { SiteIcon } from "@/components/site/SiteIcons";
+import { SiteMark } from "@/components/site/SiteMark";
+import { SiteClose, SiteFaq, SiteHero, SiteIntro } from "@/components/site/SiteSections";
+import { SITE_TEST_RUN } from "@/components/site/site-test-run";
 import { AUTH_COOKIE } from "@/lib/cookies";
+import { PlanFinder } from "./PlanFinder";
 import {
-  FAQ,
-  IN_EVERY_PLAN,
-  LATER_TIERS,
   MYR_ESTIMATE,
-  TIERS,
+  PLANS,
+  PLAN_CARDS,
+  PRICING_QUESTIONS,
   estimatedMyr,
-  type Tier,
+  type PlanCard,
 } from "./pricing-data";
-
 import "./pricing.css";
 
 export function generateMetadata(): Metadata {
   return getPublicMetadata("/pricing");
 }
 
-function Tick() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M4.5 12.5l4.5 4.5L19.5 7"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function Kicker({ index, children }: { index: string; children: React.ReactNode }) {
-  return (
-    <p className="pricing-eyebrow">
-      <span>{index}</span> {children}
-    </p>
-  );
-}
+const EXAMPLE_TASKS: [string, SitePriority, SiteStatus][] = [
+  ["Fix flaky E2E suite on CI", "high", "todo"],
+  ["Audit design tokens", "high", "going"],
+  ["Q3 brand deck for review", "low", "going"],
+  ["Review the welcome screen", "medium", "done"],
+];
 
 export default async function PricingPage() {
   const hasSession = (await cookies()).has(AUTH_COOKIE);
 
   return (
-    <main className="pricing-page" id="main">
-      <section className="pricing-hero public-container" aria-labelledby="pricing-title">
-        <div>
-          <p className="pricing-eyebrow">Pricing · flat per account</p>
-          <h1 id="pricing-title">
+    <main id="main" className="site site-pricing">
+      <SiteHero
+        title={
+          <>
             Pay for capacity.
             <br />
-            <em>Never for features.</em>
-          </h1>
-        </div>
-        <div className="pricing-hero-copy">
-          <p>
-            Everything Mokara does today is on every plan, including the free one. What you buy is
-            room — more members, more workspaces, more storage — and, on the hosted instance,
-            someone else running it for you.
-          </p>
-          <p className="pricing-payment-note">USD · cards &amp; Link · cancel anytime</p>
-          <p className="pricing-payment-note">
-            MYR amounts are estimates as of {MYR_ESTIMATE.asOf}. You’ll be charged in USD; your
-            bank’s exchange rate and fees may vary.
-          </p>
-        </div>
-      </section>
-
-      <section className="pricing-plans public-container" aria-label="Available hosted plans">
-        {TIERS.map((tier) => (
-          <PlanCard
-            key={tier.id}
-            tier={tier}
-            ctaHref={hasSession ? (tier.featured ? "/settings" : "/tasks") : "/signup"}
-            ctaLabel={
-              hasSession
-                ? tier.featured
-                  ? "Upgrade in Settings"
-                  : "Open app"
-                : tier.featured
-                  ? "Start free, then upgrade"
-                  : "Create free account"
-            }
-          />
-        ))}
-      </section>
-
-      <section className="pricing-section public-container" aria-labelledby="included-title">
-        <div className="pricing-section-copy">
-          <Kicker index="01">· Nothing behind the glass</Kicker>
-          <h2 id="included-title">Nothing is ever moved behind a paywall.</h2>
-          <p>
-            Once a feature ships, it belongs to every plan. Tiers differ in capacity and in two
-            Starter-only extras — never in whether you can do the work.
-          </p>
-        </div>
-        <div className="pricing-included">
-          {IN_EVERY_PLAN.map(([n, text]) => (
-            <div key={n}>
-              <span className="pricing-feature-number">{n}</span>
-              <p>{text}</p>
-            </div>
+            Never for features.
+          </>
+        }
+        lede="Tasks, agents and website testing work the same on every plan, including the free one. Pay when you need more people, more workspaces or more storage."
+      >
+        <div className="site-plans">
+          {PLAN_CARDS.map((card) => (
+            <Card key={card.id} card={card} hasSession={hasSession} />
           ))}
         </div>
-      </section>
+        <p className="site-fine">
+          Charged in US dollars by card or Link. Cancel anytime. The ringgit amount is an estimate
+          from {MYR_ESTIMATE.asOf}, and your bank’s rate may differ.
+        </p>
+      </SiteHero>
 
-      <section className="pricing-selfhost" aria-labelledby="selfhost-title">
-        <div className="public-container pricing-section-layout">
-          <div className="pricing-section-copy">
-            <Kicker index="02">· Or take the whole thing home</Kicker>
-            <h2 id="selfhost-title">
-              Self-hosted is free, forever, <em>all of it</em>.
-            </h2>
-          </div>
-          <div className="pricing-selfhost-copy">
-            <p>
-              The same images we run for you are published on every release tag. Point them at your
-              own Postgres, Redis and S3-compatible bucket and every cap is off. No licence key, no
-              phone-home, no feature that only exists on our server.
-            </p>
-            <p className="pricing-payment-note">Docker images · your hardware · your rules</p>
-            <a
-              href="https://github.com/rekabytes/mokara"
-              className="public-button public-button-secondary pricing-repository-link"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Image src="/auth/github.svg" width={18} height={18} alt="" aria-hidden="true" />
-              View on GitHub <span aria-hidden="true">↗</span>
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section className="pricing-section public-container" aria-labelledby="planned-title">
-        <div className="pricing-section-copy">
-          <Kicker index="03">· Further up the road</Kicker>
-          <h2 id="planned-title">Pro and Ultra are planned, not open.</h2>
-          <p>
-            They exist in the plan, not in the checkout. Published here so that when they arrive,
-            nobody has to guess what they cost or what they are for.
+      <section id="compare">
+        <div className="site-wrap">
+          <SiteIntro title="How many of you are there?">
+            Slide to your team’s size and we’ll point at the plan that fits.
+          </SiteIntro>
+          <PlanFinder />
+          <p className="site-fine">
+            Pro and Ultra aren’t open for signup yet. Their prices are here so you know what to
+            expect.
           </p>
         </div>
-        <div className="pricing-later-grid">
-          {LATER_TIERS.map((tier) => (
-            <article key={tier.name} className="pricing-later-plan">
-              <div className="pricing-plan-heading">
-                <h3>{tier.name}</h3>
-                <span>{tier.price}</span>
-              </div>
-              <p className="pricing-payment-note pricing-myr-estimate">
-                {estimatedMyr(tier.monthlyUsd)}
-              </p>
-              <p>{tier.summary}</p>
-              <ul>
-                {tier.cells.map((cell) => (
-                  <li key={cell}>{cell}</li>
+      </section>
+
+      <section className="site-every">
+        <div className="site-wrap">
+          <SiteIntro title="All of this is on Free.">
+            These work the same on every plan, so your team can use them from the first day.
+          </SiteIntro>
+          <div className="site-trio">
+            <article>
+              <div className="site-pic site-pic-task" aria-hidden="true">
+                {EXAMPLE_TASKS.map(([title, priority, status]) => (
+                  <div key={title} className={`site-row${status === "done" ? " site-done" : ""}`}>
+                    <Bars priority={priority} />
+                    <Status value={status} />
+                    <span className="site-t">{title}</span>
+                  </div>
                 ))}
-              </ul>
-              <p className="pricing-payment-note">Not open for signup yet</p>
+              </div>
+              <h3>Tasks and projects</h3>
+              <p>
+                Boards, steps, comments, files, due dates and reminders. Progress and KPIs come from
+                the same tasks.
+              </p>
             </article>
-          ))}
+            <article>
+              <div className="site-pic site-pic-agent" aria-hidden="true">
+                <p className="site-me">What should we focus on this week?</p>
+                <p className="site-it">
+                  <SiteIcon name="tick" weight={2.2} />
+                  Read 7 active tasks
+                </p>
+                <p>Two need attention: the flaky E2E suite and the design token audit.</p>
+              </div>
+              <h3>Your AI agent</h3>
+              <p>Connect the agent you already use and choose what it’s allowed to do.</p>
+            </article>
+            <article>
+              <div className="site-pic site-pic-uat">
+                <div className="site-uat-bar">
+                  <span>reka-bytes.my</span>
+                  <b>Passed</b>
+                </div>
+                <div className="site-uat-img">
+                  <Image
+                    src={SITE_TEST_RUN[0].image}
+                    alt="A real website test screenshot of reka-bytes.my"
+                    sizes="(max-width: 680px) 150vw, 560px"
+                  />
+                </div>
+              </div>
+              <h3>Website testing</h3>
+              <p>
+                Your agent follows your steps on a live site and saves a screenshot of each one.
+              </p>
+            </article>
+          </div>
         </div>
       </section>
 
-      <section className="pricing-section public-container" aria-labelledby="pricing-faq-title">
-        <div className="pricing-section-copy">
-          <Kicker index="04">· Straight answers</Kicker>
-          <h2 id="pricing-faq-title">The awkward questions, first.</h2>
-        </div>
-        <dl className="pricing-faq-list">
-          {FAQ.map((item) => (
-            <div key={item.q}>
-              <dt>{item.q}</dt>
-              <dd>{item.a}</dd>
+      <section className="site-self">
+        <div className="site-wrap">
+          <div className="site-self-in site-on-indigo">
+            <SiteMark />
+            <h2>Run it yourself, and the limits come off.</h2>
+            <div>
+              <p>
+                The Docker images we run for you are published with every release. Bring your own
+                Postgres, Redis and S3-compatible storage. There’s no license key, and nothing
+                reports back to us.
+              </p>
+              <a
+                className="site-btn site-btn-white"
+                href="https://github.com/rekabytes/mokara"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View on GitHub
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
             </div>
-          ))}
-        </dl>
-      </section>
-
-      <section className="pricing-closing public-container" aria-labelledby="pricing-closing-title">
-        <div className="pricing-closing-panel">
-          <div>
-            <h2 id="pricing-closing-title">
-              Three is enough.
-              <br />
-              <em>Until it isn’t.</em>
-            </h2>
-            <p>
-              Start on Free — no card, no trial clock. When the team outgrows it, the upgrade is one
-              click away in Settings.
-            </p>
-          </div>
-          <div className="pricing-closing-action">
-            <Link
-              href={hasSession ? "/settings" : "/signup"}
-              className="public-button public-button-light"
-            >
-              {hasSession ? "Open Plan & billing" : "Get started"} <span aria-hidden>→</span>
-            </Link>
-            <p className="pricing-payment-note">
-              Free · self-hostable
-              <br />
-              Your data, your server
-            </p>
           </div>
         </div>
       </section>
+
+      <SiteFaq title="Before you pay for anything." questions={PRICING_QUESTIONS} />
+
+      <SiteClose
+        title={
+          <>
+            Three is enough.
+            <br />
+            Until it isn’t.
+          </>
+        }
+        actions={
+          <Link className="site-btn site-btn-white" href={hasSession ? "/settings" : "/signup"}>
+            {hasSession ? "Open Plan & billing" : "Create free account"}
+          </Link>
+        }
+        note="Upgrade from Settings when your team grows."
+      />
     </main>
   );
 }
 
-function PlanCard({ tier, ctaHref, ctaLabel }: { tier: Tier; ctaHref: string; ctaLabel: string }) {
+function Card({ card, hasSession }: { card: PlanCard; hasSession: boolean }) {
+  const plan = PLANS.find((item) => item.id === card.id)!;
+  const paid = plan.monthlyUsd > 0;
+  const action = hasSession
+    ? paid
+      ? { href: "/settings", label: "Upgrade in Settings" }
+      : { href: "/tasks", label: "Open app" }
+    : { href: "/signup", label: paid ? "Start free, then upgrade" : "Create free account" };
+
   return (
     <article
-      className={`pricing-plan${tier.featured ? " pricing-plan-featured" : ""}`}
-      aria-labelledby={`plan-${tier.id}`}
+      className={`site-plan${paid ? " site-night" : ""}`}
+      aria-labelledby={`plan-${card.id}`}
     >
-      <div className="pricing-plan-heading">
-        <h2 id={`plan-${tier.id}`}>{tier.name}</h2>
-        {tier.featured && <span className="pricing-recommended">Recommended</span>}
-      </div>
-      <p className="pricing-tagline">{tier.tagline}</p>
-      <div className="pricing-price">
-        <span>{tier.price}</span>
-        {tier.cadence && <small>{tier.cadence}</small>}
-      </div>
-      {tier.monthlyUsd !== null && (
-        <p className="pricing-payment-note pricing-myr-estimate">{estimatedMyr(tier.monthlyUsd)}</p>
-      )}
-      <dl className="pricing-capacity">
-        {tier.capacity.map((row) => (
+      <h2 id={`plan-${card.id}`}>{plan.name}</h2>
+      <p className="site-tag">{card.tagline}</p>
+      <p className="site-price">
+        ${plan.monthlyUsd}
+        {paid && <small>/ month for the whole team</small>}
+      </p>
+      <p className="site-rm">
+        {paid ? `About ${estimatedMyr(plan.monthlyUsd)} a month` : "No card, no trial clock"}
+      </p>
+      <Link
+        className={`site-btn ${paid ? "site-btn-white" : "site-btn-indigo"}`}
+        href={action.href}
+      >
+        {action.label}
+      </Link>
+      <dl>
+        {card.capacity.map((row) => (
           <div key={row.label}>
             <dt>{row.label}</dt>
             <dd>{row.value}</dd>
           </div>
         ))}
       </dl>
-      <p className="pricing-adds-label">{tier.addsLabel}</p>
-      <ul className="pricing-adds">
-        {tier.adds.map((item) => (
+      <h3>{card.addsLabel}</h3>
+      <ul>
+        {card.adds.map((item) => (
           <li key={item}>
-            <Tick />
-            <span>{item}</span>
+            <SiteIcon name="tick" weight={2.2} />
+            {item}
           </li>
         ))}
       </ul>
-      <Link
-        href={ctaHref}
-        className={`pricing-plan-cta public-button ${tier.featured ? "public-button-light" : "public-button-secondary"}`}
-      >
-        {ctaLabel} <span aria-hidden>→</span>
-      </Link>
     </article>
   );
 }

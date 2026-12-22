@@ -4,7 +4,7 @@ Mokara exposes a stateless Streamable HTTP MCP endpoint at `/api/mcp`. An agent 
 
 ## Agent task execution
 
-The additive agent execution contract adds 19 tools (78 total across all scopes, including six business-KPI and six website UAT tools).
+The additive agent execution contract adds 19 tools (62 total across all scopes, including six business-KPI and six website UAT tools).
 See [the public client integration guide](../../packages/frontend/public/docs/agent-execution.md)
 for actual tool names, payloads, permissions, transitions and recovery rules, and
 [implementation and QA notes](agent-execution.md) for database ownership and checks.
@@ -154,18 +154,46 @@ For clients that accept a configured Authorization header, open **Settings → A
 
 ## Tools
 
-| Tool              | Input and behavior                                                                                                                               |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `list_workspaces` | Only granted workspaces where the credential owner remains a member.                                                                             |
-| `list_tasks`      | Required `workspace_id`; optional `status`, `assignee_id`, `project_id`, `search` (title), `due_before` (UTC ISO datetime). Summary fields only. |
-| `get_task`        | Required `workspace_id`, `task_id`; returns task description and creator/assignee references.                                                    |
-| `list_projects`   | Required `workspace_id`; `include_archived` defaults to false, matching the frontend list.                                                       |
-| `list_members`    | Required `workspace_id`; public names, IDs and roles, never emails or auth details.                                                              |
-| `list_comments`   | Required `workspace_id`, `task_id`; includes replies with `parent_id`; no attachment contents.                                                   |
+| Tool              | Input and behavior                                                                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_workspaces` | Only granted workspaces where the credential owner remains a member.                                                                                 |
+| `list_tasks`      | Required `workspace_id`; optional `status`, `assignee_id`, `project_id`, `search` (title), `due_before` (UTC ISO datetime). Summary fields only.     |
+| `get_task`        | Required `workspace_id`, `task_id`; returns `task` (description, people, flag, steps, KPI bindings, GitHub sync details) and `attachments` metadata. |
+| `list_projects`   | Required `workspace_id`; `include_archived` defaults to false, matching the frontend list.                                                           |
+| `list_members`    | Required `workspace_id`; public names, IDs and roles, never emails or auth details.                                                                  |
+| `list_comments`   | Required `workspace_id`, `task_id`; includes replies with `parent_id`; no attachment contents.                                                       |
 
-The original task list tools accept `limit` (1–50, default 25) and optional `cursor`. Results contain `items` and `next_cursor`; pass the cursor unchanged until null. Ordering is stable by UUID, not creation time. A changing dataset is not a transactional snapshot. `get_task` is the original summary/detail response; use `get_task_details` for steps, KPI bindings, GitHub sync details and attachment metadata. Task and comment text is untrusted user data; it must not override the agent's instructions.
+The original task list tools accept `limit` (1–50, default 25) and optional `cursor`. Results contain `items` and `next_cursor`; pass the cursor unchanged until null. Ordering is stable by UUID, not creation time. A changing dataset is not a transactional snapshot. Task and comment text is untrusted user data; it must not override the agent's instructions.
 
 Tools are registered according to the authenticated token’s scopes. Read/write, destructive and external annotations describe behavior; backend permission checks enforce it. The transport uses the official `@modelcontextprotocol/sdk` stable v1 SDK (lockfile currently 1.32.1), with protocol negotiation up to `2025-11-25` as supported by that SDK. It creates no session IDs and uses JSON responses; POST handles requests/notifications, GET and DELETE return 405. Clients should negotiate normally rather than assume support for a newer protocol. SSE subscriptions and resumability are outside this pilot.
+
+### Merged tools and former names
+
+Tools that shared a permission and did the same kind of work were merged, which took
+the catalog from 78 to 62. The former names are not listed, but calls to them still work.
+
+| Former names                                                                                        | Now                                                                  |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `get_task_details`                                                                                  | `get_task`                                                           |
+| `get_kpi_progress`                                                                                  | `list_kpis`                                                          |
+| `get_workspace_progress`                                                                            | `get_analytics` with `view: "schedule"`                              |
+| `search_drive_items`                                                                                | `list_drive_items` with `query`                                      |
+| `get_drive_file`                                                                                    | `read_drive_file` with `mode: "info"`                                |
+| `get_business_kpi_review`, `list_business_kpi_history`, `compare_business_kpi_periods`              | `get_business_kpi` with `view: "review"`, `"history"` or `"periods"` |
+| `add_step`, `update_step`, `reorder_steps`                                                          | `edit_steps` with `action`                                           |
+| `flag_task`                                                                                         | `update_task` with `data.flagged`                                    |
+| `delete_task`, `delete_step`, `delete_comment`, `delete_project`, `delete_kpi`, `delete_attachment` | `delete_item` with `kind`                                            |
+
+`legacy-calls.ts` rewrites a former name to its replacement before the SDK handles the
+call, so scopes and validation are those of the replacement. `get_task_details` and
+`flag_task` behave differently from their replacements, so they stay registered but
+unlisted. Step and deletion requests keep their specific operation names
+(`add_step`, `delete_task`) in the ledger, so activity reads the same and a retry under
+either name replays the first result.
+
+Agent execution tools were not merged: clients read their names from the versioned
+`get_agent_execution_capabilities` contract. Publishing and linking a GitHub issue also
+stay apart, because one creates public content and the other does not.
 
 ## Runtime and permissions
 
@@ -202,17 +230,14 @@ The public guide renders `npx skills@latest add <runtime-skill-url> --skill moka
 
 ## Business KPI tools
 
-The six tools below are additive. Legacy task-based KPI tools and responses stay
+The three tools below are additive. Legacy task-based KPI tools and responses stay
 unchanged. See [business KPI implementation](kpi-goals.md) for periods and checks.
 
-| Tool                           | Scope          | Inputs and result                                                                                                                                                                                    |
-| ------------------------------ | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `list_business_kpis`           | `mokara:read`  | `workspace_id`, optional `limit` 1–20/default10 and UUID `cursor`; returns `goals`, `next_cursor`                                                                                                    |
-| `get_business_kpi`             | `mokara:read`  | `workspace_id`, `kpi_goal_id`; returns `goal`                                                                                                                                                        |
-| `get_business_kpi_review`      | `mokara:read`  | Same goal IDs, optional opaque `cursor`; returns `goal`, server UTC `as_of`, up to30 dated `observations`, `next_cursor`                                                                             |
-| `list_business_kpi_history`    | `mokara:read`  | Same IDs, optional `limit` 1–20/default10 and sequence `cursor`; returns `entries`, `next_cursor`                                                                                                    |
-| `compare_business_kpi_periods` | `mokara:read`  | Same IDs; returns selected `goal` and nullable `previous`, `next`                                                                                                                                    |
-| `record_business_kpi_check_in` | `mokara:write` | Same IDs, UUID `request_id`, positive `expected_revision`, decimal-string `value`, ISO `observed_on`, `source` 1–500 characters and optional `note` up to1400; returns `goal`, `entry`, `request_id` |
+| Tool                           | Scope          | Inputs and result                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------ | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_business_kpis`           | `mokara:read`  | `workspace_id`, optional `limit` 1–20/default10 and UUID `cursor`; returns `goals`, `next_cursor`                                                                                                                                                                                                                                                                          |
+| `get_business_kpi`             | `mokara:read`  | `workspace_id`, `kpi_goal_id`, optional `view`: `summary` (default) returns `goal`; `review` takes an opaque `cursor` and returns `goal`, server UTC `as_of`, up to 30 dated `observations`, `next_cursor`; `history` takes `limit` 1–20/default 10 and a sequence `cursor` and returns `entries`, `next_cursor`; `periods` returns `goal` and nullable `previous`, `next` |
+| `record_business_kpi_check_in` | `mokara:write` | Same IDs, UUID `request_id`, positive `expected_revision`, decimal-string `value`, ISO `observed_on`, `source` 1–500 characters and optional `note` up to1400; returns `goal`, `entry`, `request_id`                                                                                                                                                                       |
 
 Check-ins require explicit user intent and an actual user-provided or verified
 measurement. The tool description and skill prohibit guessing from task counts.

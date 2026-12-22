@@ -25,6 +25,7 @@ else {
           if (redisDown) throw Error("private rate-limit address");
           return [1, 60];
         },
+        publish: async () => 0,
       }),
     },
   });
@@ -130,23 +131,17 @@ else {
       });
 
       await t.test(
-        "discovery preserves read-only grants and lists the full 78-tool catalog",
+        "discovery preserves read-only grants and lists the full 62-tool catalog",
         async () => {
           const tools = (await rpc(read, "tools/list")).body.result.tools;
           const names = tools.map((tool) => tool.name);
-          for (const name of [
-            "list_business_kpis",
-            "get_business_kpi",
-            "get_business_kpi_review",
-            "list_business_kpi_history",
-            "compare_business_kpi_periods",
-          ])
+          for (const name of ["list_business_kpis", "get_business_kpi"])
             assert.ok(names.includes(name));
           assert.ok(!names.includes("record_business_kpi_check_in"));
           assert.ok(tools.every((tool) => tool.annotations.readOnlyHint));
           const all = await connect(owner, [...MCP_SCOPES]);
           const allTools = (await rpc(all, "tools/list")).body.result.tools;
-          assert.equal(allTools.length, 78);
+          assert.equal(allTools.length, 62);
           assert.equal(
             allTools.find((tool) => tool.name === "record_business_kpi_check_in").annotations
               .readOnlyHint,
@@ -269,18 +264,33 @@ else {
           assert.equal(first.entries.length, 1);
           assert.ok(first.next_cursor);
           const second = (
-            await call(read, "list_business_kpi_history", {
+            await call(read, "get_business_kpi", {
               ...args,
+              view: "history",
               limit: 1,
               cursor: first.next_cursor,
             })
           ).structuredContent;
           assert.equal(second.entries.length, 1);
           assert.equal(second.entries[0].kind, "created");
-          const review = (await call(read, "get_business_kpi_review", args)).structuredContent;
+          const review = (await call(read, "get_business_kpi", { ...args, view: "review" }))
+            .structuredContent;
           assert.equal(review.observations.length, 1);
           assert.equal(review.observations[0].value, "5000.1234");
           assert.equal(review.as_of, today);
+          for (const [former, view] of [
+            ["get_business_kpi_review", "review"],
+            ["compare_business_kpi_periods", "periods"],
+          ])
+            assert.deepEqual(
+              (await call(read, former, args)).structuredContent,
+              (await call(read, "get_business_kpi", { ...args, view })).structuredContent
+            );
+          for (const view of ["summary", "periods"])
+            assert.equal(
+              failure(await call(read, "get_business_kpi", { ...args, view, cursor: "1" })).error,
+              "invalid_input"
+            );
         }
       );
       await t.test(
@@ -300,7 +310,11 @@ else {
             })
           );
           const compared = (
-            await call(read, "compare_business_kpi_periods", { ...args, kpi_goal_id: next.goal.id })
+            await call(read, "get_business_kpi", {
+              ...args,
+              kpi_goal_id: next.goal.id,
+              view: "periods",
+            })
           ).structuredContent;
           assert.equal(compared.previous.current_value, "5000.1234");
           assert.equal(compared.previous.target, "20000");
@@ -348,6 +362,56 @@ else {
           assert.equal(await db.kpiGoalEntry.count({ where: { goalId: current.id } }), count);
         }
       );
+      await t.test("merged task tools return full tasks, KPI progress and a set flag", async () => {
+        const task = await db.task.create({
+          data: { teamId: workspace, title: "Task", creatorId: member, status: "in_progress" },
+        });
+        const kpi = await db.kpi.create({
+          data: { teamId: workspace, ownerId: member, name: "Delivery" },
+        });
+        await db.taskKpi.create({ data: { taskId: task.id, kpiId: kpi.id, weight: 40 } });
+        const target = { workspace_id: workspace, task_id: task.id };
+        for (const title of ["One", "Two"]) {
+          const step = { ...target, request_id: randomUUID(), action: "add", title };
+          assert.equal((await call(write, "edit_steps", step)).isError, undefined);
+        }
+        const flag = {
+          workspace_id: workspace,
+          request_id: randomUUID(),
+          item_id: task.id,
+          data: { flagged: true },
+        };
+        assert.equal((await call(write, "update_task", flag)).structuredContent.flagged, true);
+
+        const full = (await call(read, "get_task", target)).structuredContent;
+        assert.equal(full.task.workspace_id, workspace);
+        assert.equal(full.task.creator.id, member);
+        assert.equal(full.task.flagged, true);
+        assert.deepEqual(
+          full.task.subtasks.map((step) => step.title),
+          ["One", "Two"]
+        );
+        assert.equal(full.task.kpis[0].weight, 40);
+        assert.deepEqual(full.attachments, []);
+        const former = (await call(read, "get_task_details", target)).structuredContent;
+        assert.equal(former.title, "Task");
+
+        const order = full.task.subtasks.map((step) => step.id).reverse();
+        const reorder = { ...target, request_id: randomUUID(), data: { ids: order } };
+        assert.equal((await call(write, "reorder_steps", reorder)).isError, undefined);
+        const kpis = (await call(read, "list_kpis", { workspace_id: workspace })).structuredContent
+          .kpis;
+        assert.equal(kpis[0].owner_id, member);
+        assert.equal(kpis[0].weight_sum, 40);
+        assert.ok(kpis[0].progress > 0);
+        const schedule = await call(read, "get_analytics", {
+          workspace_id: workspace,
+          view: "schedule",
+        });
+        assert.deepEqual(schedule.structuredContent.tasks, []);
+        const summary = await call(read, "get_analytics", { workspace_id: workspace });
+        assert.equal(summary.structuredContent.totals.in_progress, 1);
+      });
       await t.test("archived goals and revoked credentials refuse new writes", async () => {
         const archived = await mutateKpiGoal(owner, workspace, current.id, {
           kind: "details_changed",

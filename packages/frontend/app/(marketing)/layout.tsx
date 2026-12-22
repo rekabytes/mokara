@@ -16,11 +16,11 @@ export default async function MarketingLayout({ children }: { children: React.Re
   const hasSession = (await cookies()).has(AUTH_COOKIE);
 
   return (
-    <div className="public-site public-marketing flex min-h-dvh flex-col font-body">
-      <SiteHeader
-        authHref={hasSession ? "/tasks" : "/login"}
-        authLabel={hasSession ? "Open app" : "Log in"}
-      />
+    <div className="public-site flex min-h-dvh flex-col font-body">
+      <a className="site-skip" href="#main">
+        Skip to content
+      </a>
+      <SiteHeader hasSession={hasSession} />
       <div className="flex-1">{children}</div>
       <SiteFooter />
     </div>

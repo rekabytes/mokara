@@ -81,6 +81,16 @@ const prisma = {
     ],
   },
 };
+// Task detail comes from the domain routes; workspace checks still run on Prisma.
+mock.module("../src/mcp/internal-api.ts", {
+  namedExports: {
+    domainResponse: async () => new Response(null, { status: 204 }),
+    domainJson: async (_principal, path) =>
+      path.endsWith("/attachments")
+        ? { attachments: [] }
+        : { id: taskId, description: "Untrusted content", creator: null, assignee: null },
+  },
+});
 mock.module("../src/lib/github-access.ts", {
   namedExports: { ensureGitHubAccess: async () => {} },
 });
@@ -198,21 +208,15 @@ test("stateless transport lists read tools but hides all writes from legacy conn
   assert.equal(init.headers.get("cache-control"), "no-store");
   const tools = (await (await rpc("tools/list")).json()).result.tools;
   assert.deepEqual(tools.map((tool) => tool.name).sort(), [
-    "compare_business_kpi_periods",
     "get_agent_execution_capabilities",
     "get_agent_task",
     "get_analytics",
     "get_business_kpi",
-    "get_business_kpi_review",
-    "get_kpi_progress",
     "get_project",
     "get_task",
-    "get_task_details",
-    "get_workspace_progress",
     "list_agent_execution_history",
     "list_agent_task_changes",
     "list_attachments",
-    "list_business_kpi_history",
     "list_business_kpis",
     "list_comments",
     "list_kpis",
@@ -274,6 +278,9 @@ test("task and comment reads constrain IDs to authorized workspaces", async () =
   const response = await call("get_task", { workspace_id: workspace, task_id: taskId });
   assert.equal(response.structuredContent.task.description, "Untrusted content");
   assert.equal(response.structuredContent.task.creator, null);
+  assert.equal(response.structuredContent.task.workspace_id, workspace);
+  assert.equal(response.structuredContent.task.assignee_id, null);
+  assert.deepEqual(response.structuredContent.attachments, []);
 });
 test("bounded pagination retains filters; public lists omit account credentials", async () => {
   tasks = [taskRow(taskId), taskRow(other)];

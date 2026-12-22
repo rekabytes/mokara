@@ -1,15 +1,13 @@
 # mDrive through MCP
 
-Six tools extend the existing authenticated MCP server:
+Four tools extend the existing authenticated MCP server:
 
-| Tool                  | Required scope        | Behavior                                                                   |
-| --------------------- | --------------------- | -------------------------------------------------------------------------- |
-| `list_drive_items`    | `mokara:drive:read`   | Browse active folder/file metadata; separate file and folder pagination    |
-| `search_drive_items`  | `mokara:drive:read`   | Search names across the authorized workspace, optionally by image/PDF type |
-| `get_drive_file`      | `mokara:drive:read`   | Read file metadata, with no bucket keys or public download links           |
-| `read_drive_file`     | `mokara:drive:read`   | PDF page text, native MCP image content, or bounded base64 byte chunks     |
-| `create_drive_folder` | `mokara:drive:upload` | Create a folder, optionally nested, using existing folder limits           |
-| `upload_drive_file`   | `mokara:drive:upload` | Upload actual PNG/JPEG/GIF/WebP/PDF bytes via the normal mDrive route      |
+| Tool                  | Required scope        | Behavior                                                                                                |
+| --------------------- | --------------------- | ------------------------------------------------------------------------------------------------------- |
+| `list_drive_items`    | `mokara:drive:read`   | Browse folder/file metadata with separate pagination, or search names across the workspace with `query` |
+| `read_drive_file`     | `mokara:drive:read`   | PDF page text, native MCP image content, bounded base64 byte chunks, or metadata only with `mode=info`  |
+| `create_drive_folder` | `mokara:drive:upload` | Create a folder, optionally nested, using existing folder limits                                        |
+| `upload_drive_file`   | `mokara:drive:upload` | Upload actual PNG/JPEG/GIF/WebP/PDF bytes via the normal mDrive route                                   |
 
 All tools require the existing base `mokara:read` connection scope. Drive permissions are separate from task-write/deletion/GitHub permissions and from each other. Existing grants are unchanged; reconnect with explicit approval or create a new scoped manual connection. OAuth access/refresh tokens cannot widen approved grants. Settings and consent expose the new permission descriptions. Workspace allow-lists and current membership apply on every call; Trash is excluded. There are no mDrive move/delete tools in this release.
 
@@ -30,6 +28,6 @@ Writes use the existing durable MCP operation ledger and `request_id` rules. Sam
 
 Migration `20261014100000_mcp_drive_permissions` expands allowed scope constraints on connections and OAuth tokens without changing existing rows/default grants. Apply through the normal backend startup migration pipeline. Deploy backend/frontend together; no new environment variables or bucket are needed. Backend adds the locked `pdf-parse` dependency and its transitive PDF.js/native canvas packages; CI owns container/build verification on Node24 Alpine. Local parser tests do not establish that container runtime acceptance.
 
-Public `/docs/mcp` lists all47tools and the content limits. Downloadable Mokara skill is updated to1.1.0; users with a previously installed copy must update it themselves. The MCP connection does not silently install the skill.
+Public `/docs/mcp` lists every tool and the content limits. Users with a previously installed copy must update it themselves. The MCP connection does not silently install the skill.
 
 Acceptance: reconnect with each drive scope separately and together; list/search nested folders, read a multipage/long-text/scanned PDF, view an image on a vision-capable client, read a larger file in chunks, upload to root/nested folders, replay one request ID, reject a changed payload, and verify revoked membership/unauthorized workspace/Trash denial and owner storage accounting.

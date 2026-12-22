@@ -54,7 +54,7 @@ export default function SupportIntegrationGuide() {
           not install the form. Turn off <strong>Accept new tickets</strong> to pause new
           submissions.
         </p>
-        <div className="docs-note">
+        <div className="site-callout">
           <p>
             Use the snippet copied from your own workspace. It contains your website’s form URL for
             the current Mokara deployment. No API key, account password or private ticket link
@@ -105,7 +105,7 @@ export default function SupportIntegrationGuide() {
       </section>
       <section aria-labelledby="domains">
         <h2 id="domains">3. Check domain and browser settings</h2>
-        <div className="docs-table-wrap">
+        <div className="site-table">
           <table>
             <caption>Settings for the iframe integration</caption>
             <thead>
@@ -190,7 +190,7 @@ export default function SupportIntegrationGuide() {
       </section>
       <section aria-labelledby="plans">
         <h2 id="plans">Allowances and attachments</h2>
-        <div className="docs-table-wrap">
+        <div className="site-table">
           <table>
             <caption>Shared support allowances per workspace owner</caption>
             <thead>

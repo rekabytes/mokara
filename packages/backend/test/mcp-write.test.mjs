@@ -193,8 +193,8 @@ test("full grants expose task workflows but never account, billing, admin or gen
   for (const name of [
     "create_task",
     "update_task",
-    "delete_task",
-    "add_step",
+    "delete_item",
+    "edit_steps",
     "add_comment",
     "create_project",
     "create_kpi",
@@ -211,7 +211,7 @@ test("full grants expose task workflows but never account, billing, admin or gen
     assert.ok(names.includes(name), name);
   assert.ok(!names.some((name) => /billing|admin|password|api_request/.test(name)));
   assert.equal(tools.find((tool) => tool.name === "create_task").annotations.readOnlyHint, false);
-  assert.equal(tools.find((tool) => tool.name === "delete_task").annotations.destructiveHint, true);
+  assert.equal(tools.find((tool) => tool.name === "delete_item").annotations.destructiveHint, true);
   assert.equal(
     tools.find((tool) => tool.name === "list_github_issues").annotations.readOnlyHint,
     true
@@ -225,7 +225,8 @@ test("read-only grants cannot discover or invoke writes and deleting needs its s
   connection.scopes.push("mokara:write");
   assert.equal(
     (
-      await tool("delete_task", {
+      await tool("delete_item", {
+        kind: "task",
         workspace_id: workspace,
         item_id: taskId,
         request_id: randomUUID(),
@@ -429,11 +430,16 @@ test("ownership denials are preserved, recorded and cannot be retried as a fresh
   assert.equal(calls.length, 1);
 });
 test("deletion requires a true confirmation field and is idempotent with that request UUID", async () => {
-  const input = { workspace_id: workspace, request_id: randomUUID(), item_id: taskId };
-  assert.equal((await tool("delete_task", input)).isError, true);
+  const input = {
+    workspace_id: workspace,
+    request_id: randomUUID(),
+    kind: "task",
+    item_id: taskId,
+  };
+  assert.equal((await tool("delete_item", input)).isError, true);
   assert.equal(calls.length, 0);
-  assert.ok(!(await tool("delete_task", { ...input, confirm: true })).isError);
-  await tool("delete_task", { ...input, confirm: true });
+  assert.ok(!(await tool("delete_item", { ...input, confirm: true })).isError);
+  await tool("delete_item", { ...input, confirm: true });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].method, "DELETE");
 });
@@ -523,16 +529,11 @@ test("mDrive tools require explicit scopes and return native MCP image content",
   const listed = (await rpc("tools/list")).result.tools;
   assert.equal(
     listed.filter((t) =>
-      [
-        "list_drive_items",
-        "search_drive_items",
-        "get_drive_file",
-        "read_drive_file",
-        "create_drive_folder",
-        "upload_drive_file",
-      ].includes(t.name)
+      ["list_drive_items", "read_drive_file", "create_drive_folder", "upload_drive_file"].includes(
+        t.name
+      )
     ).length,
-    6
+    4
   );
   assert.equal(listed.find((t) => t.name === "read_drive_file").annotations.readOnlyHint, true);
   assert.equal(listed.find((t) => t.name === "upload_drive_file").annotations.readOnlyHint, false);
@@ -543,4 +544,110 @@ test("mDrive tools require explicit scopes and return native MCP image content",
   assert.equal(result.content[1].data, Buffer.from("abcdef").toString("base64"));
   assert.equal(result.structuredContent.image, undefined);
   assert.equal(JSON.stringify(result).includes("private-key"), false);
+});
+
+test("one steps tool adds, updates and reorders, and rejects fields from another action", async () => {
+  const base = () => ({ workspace_id: workspace, request_id: randomUUID() });
+  assert.ok(
+    !(await tool("edit_steps", { ...base(), action: "add", task_id: taskId, title: "One" })).isError
+  );
+  assert.ok(
+    !(await tool("edit_steps", { ...base(), action: "update", step_id: taskId, done: true }))
+      .isError
+  );
+  assert.ok(
+    !(
+      await tool("edit_steps", {
+        ...base(),
+        action: "reorder",
+        task_id: taskId,
+        step_ids: [taskId, other],
+      })
+    ).isError
+  );
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    { path: `/tasks/${taskId}/subtasks`, method: "POST", body: { title: "One" } },
+    { path: `/subtasks/${taskId}`, method: "PATCH", body: { done: true } },
+    { path: `/tasks/${taskId}/subtasks/order`, method: "PUT", body: { ids: [taskId, other] } },
+  ]);
+  for (const fields of [
+    { action: "add", title: "No task" },
+    { action: "add", task_id: taskId, title: "One", done: true },
+    { action: "update", step_id: taskId },
+    { action: "reorder", task_id: taskId },
+  ])
+    assert.equal(errorCode(await tool("edit_steps", { ...base(), ...fields })), "invalid_input");
+  assert.equal(calls.length, 3);
+});
+
+test("former tool names are unlisted but still run, under the same permissions", async () => {
+  const names = (await rpc("tools/list")).result.tools.map((entry) => entry.name);
+  const write = () => ({ workspace_id: workspace, request_id: randomUUID() });
+  const cases = [
+    [
+      "add_step",
+      { ...write(), task_id: taskId, data: { title: "One" } },
+      `/tasks/${taskId}/subtasks`,
+    ],
+    ["update_step", { ...write(), item_id: taskId, data: { done: true } }, `/subtasks/${taskId}`],
+    [
+      "reorder_steps",
+      { ...write(), task_id: taskId, data: { ids: [taskId] } },
+      `/tasks/${taskId}/subtasks/order`,
+    ],
+    ["flag_task", { ...write(), task_id: taskId }, `/tasks/${taskId}/flag`],
+    ["get_workspace_progress", { workspace_id: workspace }, `/teams/${workspace}/progress`],
+    ...["task", "step", "comment", "project", "kpi", "attachment"].map((kind) => [
+      `delete_${kind}`,
+      { ...write(), item_id: taskId, confirm: true },
+      `/${kind === "step" ? "subtask" : kind}s/${taskId}`,
+    ]),
+  ];
+  for (const [name, args, path] of cases) {
+    assert.ok(!names.includes(name), name);
+    calls = [];
+    const response = await tool(name, args);
+    assert.ok(!response.isError, `${name}: ${JSON.stringify(response)}`);
+    assert.equal(calls[0].path, path);
+  }
+  // Activity keeps the specific names people already see in Settings.
+  assert.deepEqual(
+    [...operations.values()].map((row) => row.operation),
+    cases.map(([name]) => name).filter((name) => name !== "get_workspace_progress")
+  );
+  const details = await tool("get_task_details", { workspace_id: workspace, task_id: taskId });
+  assert.equal(details.structuredContent.id, taskId);
+  assert.equal(details.structuredContent.task, undefined);
+
+  connection.scopes = ["mokara:read"];
+  calls = [];
+  for (const name of ["add_step", "flag_task", "delete_task"])
+    assert.equal(
+      (await tool(name, cases.find(([entry]) => entry === name)[1])).isError,
+      true,
+      name
+    );
+  assert.equal(calls.length, 0);
+});
+
+test("a retry sent under the former name replays the request made with the new one", async () => {
+  const request = { workspace_id: workspace, request_id: randomUUID() };
+  await tool("edit_steps", { ...request, action: "add", task_id: taskId, title: "One" });
+  const retry = await tool("add_step", { ...request, task_id: taskId, data: { title: "One" } });
+  assert.equal(retry.structuredContent.replayed, true);
+  assert.equal(calls.length, 1);
+});
+
+test("update_task sets the flag to a chosen value instead of toggling it", async () => {
+  await tool("update_task", {
+    workspace_id: workspace,
+    request_id: randomUUID(),
+    item_id: taskId,
+    data: { flagged: true },
+  });
+  assert.deepEqual(calls[0], {
+    path: `/tasks/${taskId}`,
+    method: "PATCH",
+    body: { flagged: true },
+  });
 });

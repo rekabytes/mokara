@@ -15,6 +15,16 @@ export const SOCIAL_IMAGE = {
 // Keep the sitemap and each page's canonical/share metadata on the same registry.
 export const PUBLIC_PAGES = {
   "/": { title: "Mokara — good work, less busywork", description: SITE_DESCRIPTION },
+  "/product": {
+    title: "Product · Mokara",
+    description:
+      "Tasks, files, customer requests and website tests in one shared workspace. See how small teams follow work in Mokara from first idea to finished.",
+  },
+  "/agents": {
+    title: "AI agents · Mokara",
+    description:
+      "Connect the coding agent you already use to Mokara. It can read your work, move tasks along and test your website, within the limits you set.",
+  },
   "/pricing": {
     title: "Pricing · Mokara",
     description:

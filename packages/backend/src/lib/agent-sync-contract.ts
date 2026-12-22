@@ -107,5 +107,5 @@ export const agentCapabilities = {
   initial_sync:
     "Read list_agent_task_changes without a cursor, upsert tasks by ID and revision, and continue using next_cursor. Only claim tasks explicitly marked ready.",
   task_snapshot_tool: "read_agent_task_snapshot",
-  attachment_tools: ["list_attachments", "read_attachment", "get_task_details"],
+  attachment_tools: ["list_attachments", "read_attachment", "get_task"],
 };

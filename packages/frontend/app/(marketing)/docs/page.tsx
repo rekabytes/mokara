@@ -10,7 +10,7 @@ export default function DocumentationPage() {
   return (
     <DocPage
       current="/docs"
-      title="A little guidance."
+      title="Documentation"
       description="Practical guides for connecting your tools and keeping control of your workspace."
     >
       <section aria-labelledby="start">
@@ -20,36 +20,27 @@ export default function DocumentationPage() {
           tasks, projects, members and comments, then create or update work when you grant write
           access. You choose the permissions and workspaces.
         </p>
-        <div className="docs-guide-list">
-          <Link href="/docs/support" className="docs-guide">
-            <span className="docs-label">For website owners</span>
-            <h3>
-              Embed support tickets <span aria-hidden="true">↗</span>
-            </h3>
+        <div className="site-guides">
+          <Link href="/docs/support" className="site-guide">
+            <h3>Embed support tickets</h3>
             <p>Add a ticket form to your Help page and manage customer requests in Mokara.</p>
-            <span className="docs-guide-action">Read the integration guide →</span>
+            <span>Read the integration guide</span>
           </Link>
-          <Link href="/docs/mcp" className="docs-guide">
-            <span className="docs-label">01 · For workspace members</span>
-            <h3>
-              Connect an AI agent <span aria-hidden="true">↗</span>
-            </h3>
+          <Link href="/docs/mcp" className="site-guide">
+            <h3>Connect an AI agent</h3>
             <p>
               Sign in with Mokara, approve specific workspaces and remove access when you’re
               finished.
             </p>
-            <span className="docs-guide-action">Read the connection guide →</span>
+            <span>Read the connection guide</span>
           </Link>
-          <Link href="/docs/mcp#revoke" className="docs-guide">
-            <span className="docs-label">02 · Stay in control</span>
-            <h3>
-              Manage agent access <span aria-hidden="true">↗</span>
-            </h3>
+          <Link href="/docs/mcp#revoke" className="site-guide">
+            <h3>Manage agent access</h3>
             <p>
               Understand connection expiry and remove an agent’s workspace access whenever you need
               to.
             </p>
-            <span className="docs-guide-action">Learn about expiry and revocation →</span>
+            <span>Learn about expiry and revocation</span>
           </Link>
         </div>
       </section>

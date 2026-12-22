@@ -15,5 +15,5 @@ export function generateMetadata(): Metadata {
 // third-party scripts, no client-side storage).
 
 export default function PrivacyPolicyPage() {
-  return <LegalDoc meta={LEGAL_DOCS.privacy} sections={SECTIONS} also={["terms", "cookies"]} />;
+  return <LegalDoc meta={LEGAL_DOCS.privacy} sections={SECTIONS} />;
 }

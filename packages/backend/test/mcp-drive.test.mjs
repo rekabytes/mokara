@@ -106,7 +106,7 @@ test("drive scopes remain separate and existing task grants do not grant drive a
 });
 test("reads enforce current membership, workspace scope and exclude Trash", async () => {
   await assert.rejects(
-    call("get_drive_file", { file_id: fileId, workspace_id: randomUUID() }),
+    call("read_drive_file", { file_id: fileId, mode: "info", workspace_id: randomUUID() }),
     (e) => e.code === "mcp_workspace_forbidden"
   );
   member = false;
@@ -116,12 +116,19 @@ test("reads enforce current membership, workspace scope and exclude Trash", asyn
   );
   member = true;
   trashed = true;
-  await assert.rejects(call("get_drive_file", { file_id: fileId }), (e) => e.code === "not_found");
+  await assert.rejects(
+    call("read_drive_file", { file_id: fileId, mode: "info" }),
+    (e) => e.code === "not_found"
+  );
 });
 test("images return native-ready content; metadata hides bucket keys; chunks reconstruct exact bytes", async () => {
   const result = await call("read_drive_file", { file_id: fileId });
   assert.equal(result.image.data, bytes.toString("base64"));
   assert.equal(result.file.storage_key, undefined);
+  const info = await call("read_drive_file", { file_id: fileId, mode: "info" });
+  assert.deepEqual(Object.keys(info), ["file"]);
+  assert.equal(info.file.id, fileId);
+  assert.equal(info.file.storage_key, undefined);
   const first = await call("read_drive_file", { file_id: fileId, mode: "bytes", length: 3 });
   const second = await call("read_drive_file", {
     file_id: fileId,
@@ -165,7 +172,7 @@ test("upload/folder writes reuse durable request IDs and domain API quotas/valid
   assert.equal(calls[1].body.parent_id, null);
 });
 test("directory tools send constrained filters and name searches through mDrive routes", async () => {
-  const result = await call("search_drive_items", { query: "Proposal", file_type: "pdf" });
+  const result = await call("list_drive_items", { query: "Proposal", file_type: "pdf" });
   assert.equal(result.files.length, 1);
   assert.ok(calls[0].path.includes("q=Proposal"));
   assert.ok(calls[0].path.includes("type=pdf"));

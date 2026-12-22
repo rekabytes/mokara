@@ -1,9 +1,8 @@
 import Image from "next/image";
 
-export function HomeProductHuntBadge({ className }: { className?: string }) {
+export function HomeProductHuntBadge() {
   return (
     <a
-      className={className}
       href="https://www.producthunt.com/products/mokara?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-mokara"
       target="_blank"
       rel="noopener noreferrer"

@@ -286,6 +286,7 @@ taskRoutes.patch("/tasks/:id", validate("json", updateTaskSchema), async (c) => 
   if (patch.description !== undefined) data.description = patch.description;
   if (patch.status !== undefined) data.status = patch.status;
   if (patch.priority !== undefined) data.priority = patch.priority;
+  if (patch.flagged !== undefined) data.flagged = patch.flagged;
   if (patch.due_date !== undefined) {
     data.dueDate = patch.due_date ? new Date(patch.due_date) : null;
   }

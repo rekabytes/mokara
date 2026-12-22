@@ -1,0 +1,252 @@
+<template>
+  <style>
+    #root {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .board-container {
+      position: absolute;
+      width: 1920px;
+      height: 1080px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 60px;
+      scale: 0.9;
+    }
+
+    .task-card {
+      width: 480px;
+      height: 380px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      padding: 32px;
+      flex-shrink: 0;
+    }
+
+    .card-header {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .title-field {
+      width: calc(100% - 40px);
+      height: 48px;
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      padding: 0 16px;
+      color: #0f172a;
+      background: white;
+      line-height: 48px;
+    }
+
+    .priority-dot {
+      position: absolute;
+      top: 4px;
+      right: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 16px;
+      border-radius: 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: white;
+      margin-top: 12px;
+    }
+
+    .description-field {
+      width: 100%;
+      height: 60px;
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      padding: 12px 16px;
+      margin-top: 16px;
+      color: #64748b;
+      resize: none;
+    }
+
+    .team-section {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      align-items: center;
+    }
+
+    .team-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .checkmark-container {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+    }
+
+    .checkmark {
+      width: 100%;
+      height: 100%;
+    }
+
+    .checkmark-path {
+      fill: none;
+      stroke: #22c55e;
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 300;
+      stroke-dashoffset: 300;
+    }
+
+    .checkmark-circle {
+      fill: #22c55e;
+      opacity: 0;
+    }
+  </style>
+
+  <div data-hf-id="hf-hrzg" id="root" data-composition-id="07-victory-moment">
+    <div data-hf-id="hf-3ab3" id="board-container" class="board-container clip" data-start="0" data-duration="35" data-track-index="1">
+      <!-- Card 1: Done (will be focused) -->
+      <div data-hf-id="hf-hk5s" id="card-1" class="task-card">
+        <div data-hf-id="hf-89q4" class="card-header">
+          <div data-hf-id="hf-4p8d" class="title-field">Launch new website</div>
+          <div data-hf-id="hf-uuex" class="priority-dot" style="background: #ef4444;"></div>
+        </div>
+        <div data-hf-id="hf-xgz6" class="status-badge" style="background: #22c55e;">Done</div>
+        <textarea data-hf-id="hf-w5ql" class="description-field" readonly></textarea>
+        <div data-hf-id="hf-x741" class="team-section">
+          <div data-hf-id="hf-h9zw" class="team-avatar" style="background: #8b5cf6;">S</div>
+          <div data-hf-id="hf-pmww" class="team-avatar" style="background: #3b82f6;">J</div>
+        </div>
+
+        <!-- Checkmark overlay -->
+        <div data-hf-id="hf-8xx8" id="checkmark-container" class="checkmark-container">
+          <svg data-hf-id="hf-0n91" class="checkmark" viewBox="0 0 100 100">
+            <circle data-hf-id="hf-tdl2" id="checkmark-circle" class="checkmark-circle" cx="50" cy="50" r="45"/>
+            <path data-hf-id="hf-sdsy" id="checkmark-path" class="checkmark-path" d="M 25 50 L 42 67 L 75 34"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Card 2: In Progress (will fade) -->
+      <div data-hf-id="hf-q81n" id="card-2" class="task-card">
+        <div data-hf-id="hf-1tbo" class="card-header">
+          <div data-hf-id="hf-be4z" class="title-field">Design mockups</div>
+          <div data-hf-id="hf-wzmr" class="priority-dot" style="background: #f59e0b;"></div>
+        </div>
+        <div data-hf-id="hf-wh5j" class="status-badge" style="background: #3b82f6;">In Progress</div>
+        <textarea data-hf-id="hf-viv5" class="description-field" readonly></textarea>
+        <div data-hf-id="hf-fwb9" class="team-section">
+          <div data-hf-id="hf-4kte" class="team-avatar" style="background: #ec4899;">A</div>
+        </div>
+      </div>
+
+      <!-- Card 3: To Do (will fade) -->
+      <div data-hf-id="hf-m9xm" id="card-3" class="task-card">
+        <div data-hf-id="hf-0mel" class="card-header">
+          <div data-hf-id="hf-7a4a" class="title-field">Write documentation</div>
+          <div data-hf-id="hf-96bt" class="priority-dot" style="background: #94a3b8;"></div>
+        </div>
+        <div data-hf-id="hf-j0xz" class="status-badge" style="background: #94a3b8;">To Do</div>
+        <textarea data-hf-id="hf-wps8" class="description-field" readonly></textarea>
+        <div data-hf-id="hf-h38c" class="team-section">
+          <div data-hf-id="hf-lhed" class="team-avatar" style="background: #10b981;">M</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    // Set initial positions from previous frame
+    tl.set('#card-1', { x: -540, scale: 0.85 }, 0);
+    tl.set('#card-2', { scale: 0.85 }, 0);
+    tl.set('#card-3', { x: 540, scale: 0.85 }, 0);
+
+    // Push into done card (card-1)
+    tl.to('#card-1', {
+      scale: 1.1,
+      x: 0,
+      duration: 0.8,
+      ease: 'power2.inOut'
+    }, 0);
+
+    tl.to('#board-container', {
+      scale: 1,
+      duration: 0.8,
+      ease: 'power2.inOut'
+    }, 0);
+
+    // Fade other cards
+    tl.to('#card-2', {
+      opacity: 0.3,
+      duration: 0.6
+    }, 0.2);
+
+    tl.to('#card-3', {
+      opacity: 0.3,
+      duration: 0.6
+    }, 0.2);
+
+    // Show checkmark container
+    tl.to('#checkmark-container', {
+      opacity: 1,
+      duration: 0.3
+    }, 0.8);
+
+    // Draw checkmark stroke
+    tl.to('#checkmark-path', {
+      strokeDashoffset: 0,
+      duration: 0.6,
+      ease: 'power1.inOut'
+    }, 1.0);
+
+    // Fill checkmark circle
+    tl.to('#checkmark-circle', {
+      opacity: 0.2,
+      duration: 0.4,
+      ease: 'power2.out'
+    }, 1.6);
+
+    // Subtle scale celebration
+    tl.to('#checkmark-container', {
+      scale: 1.1,
+      duration: 0.3,
+      ease: 'back.out(2)'
+    }, 2.0);
+
+    window.__timelines['07-victory-moment'] = tl;
+  </script>
+</template>

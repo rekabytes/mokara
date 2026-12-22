@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-light: #F2EFE9;
+      --bg-dark: #141413;
+      --text: #15140F;
+      --violet: #6C63FF;
+    }
+
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg-light);
+      font-family: 'Geist', sans-serif;
+    }
+
+    #root {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: var(--bg-light);
+    }
+
+    .headline {
+      font-family: 'Instrument Serif', serif;
+      font-size: 84px;
+      line-height: 1.15;
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    .body-text {
+      font-family: 'Geist', sans-serif;
+      font-size: 20px;
+      color: var(--text);
+    }
+
+    .mono-label {
+      font-family: 'Geist Mono', monospace;
+      font-size: 13px;
+      color: var(--text);
+      opacity: 0.6;
+      letter-spacing: 0.05em;
+    }
+
+    /* The Continuous Violet Line - Always Visible */
+    #violet-line-master {
+      position: absolute;
+      width: 1920px;
+      height: 1080px;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .violet-path {
+      stroke: var(--violet);
+      fill: none;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* App Components */
+    .app-window {
+      position: absolute;
+      background: white;
+      border-radius: 12px;
+      border: 1px solid rgba(21, 20, 15, 0.08);
+      box-shadow: 0 16px 48px rgba(21, 20, 15, 0.08);
+      transform-style: preserve-3d;
+    }
+
+    .task-row {
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(21, 20, 15, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .task-title {
+      font-family: 'Geist', sans-serif;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .status-pill {
+      padding: 6px 16px;
+      border-radius: 14px;
+      font-family: 'Geist', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .status-todo { background: rgba(21, 20, 15, 0.06); color: var(--text); }
+    .status-progress { background: rgba(108, 99, 255, 0.16); color: rgb(93,85,220); }
+    .status-done { background: var(--violet); color: white; }
+
+    .priority-high {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--violet);
+      flex-shrink: 0;
+    }
+
+    .detail-row {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      padding: 0 24px;
+      margin-bottom: 16px;
+    }
+
+    .detail-row .mono-label {
+      width: 80px;
+      text-align: right;
+    }
+
+    /* Dark scene glow */
+    .glow {
+      filter: drop-shadow(0 0 60px rgba(108, 99, 255, 0.5));
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="main"
+    data-start="0"
+    data-duration="20"
+    data-width="1920"
+    data-height="1080"
+  >
+    <!-- CONTINUOUS VIOLET LINE - NEVER LEAVES SCREEN -->
+    <svg id="violet-line-master">
+      <!-- Single morphing path that transforms through entire video -->
+      <path id="morph-line" class="violet-path" d="M 400 200 L 600 250"/>
+    </svg>
+
+    <!-- Scene Content -->
+    <div id="scene-container" style="position: absolute; width: 100%; height: 100%;">
+
+      <!-- Hook Text -->
+      <div id="hook-text" class="headline clip" data-start="0" data-duration="3.5" data-track-index="1" data-layout-allow-overlap
+           style="position: absolute; left: 300px; top: 350px; opacity: 0;">
+        A lot to do.<br/>A clearer way through.
+      </div>
+
+      <!-- Capture Text -->
+      <div id="capture-text" class="headline clip" data-start="3" data-duration="4.5" data-track-index="1" data-layout-allow-overlap
+           style="position: absolute; left: 300px; top: 300px; opacity: 0;">
+        Get it out<br/>of your head.
+      </div>
+
+      <!-- Task Card (Capture/Organize) -->
+      <div id="task-card" class="app-window clip" data-start="4" data-duration="8.5" data-track-index="2"
+           style="left: 750px; top: 420px; width: 700px; opacity: 0;">
+        <div class="task-row" style="border-bottom: 1px solid rgba(21,20,15,0.06);">
+          <div class="priority-high"></div>
+          <div class="task-title">Launch the new website</div>
+          <div id="status-badge" class="status-pill status-progress">In progress</div>
+        </div>
+        <div id="task-details" style="padding: 24px 0 20px; opacity: 0;">
+          <div class="detail-row">
+            <span class="mono-label">PROJECT</span>
+            <span class="body-text" style="font-size: 17px;">Website launch</span>
+          </div>
+          <div class="detail-row">
+            <span class="mono-label">ASSIGNEE</span>
+            <span class="body-text" style="font-size: 17px;">Aina</span>
+          </div>
+          <div class="detail-row" style="margin-bottom: 0;">
+            <span class="mono-label">DUE</span>
+            <span class="body-text" style="font-size: 17px;">Friday</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Organize Text -->
+      <div id="organize-text" class="headline clip" data-start="7" data-duration="5.5" data-track-index="1" data-layout-allow-overlap
+           style="position: absolute; left: 300px; top: 300px; opacity: 0;">
+        Give every task<br/>a next step.
+      </div>
+
+      <!-- Track Text -->
+      <div id="track-text" class="headline clip" data-start="12" data-duration="5.5" data-track-index="1"
+           style="position: absolute; left: 300px; top: 280px; opacity: 0;">
+        See your work<br/>move forward.
+      </div>
+
+      <!-- Analytics Panel -->
+      <div id="analytics-panel" class="app-window clip" data-start="13" data-duration="4.5" data-track-index="2"
+           style="left: 700px; top: 340px; width: 760px; opacity: 0;">
+        <div style="padding: 40px;">
+          <div class="mono-label" style="margin-bottom: 32px;">PROGRESS</div>
+
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-bottom: 40px;">
+            <div>
+              <div style="font-size: 64px; font-weight: 600; color: var(--violet); line-height: 1;" id="completed-num">8</div>
+              <div class="mono-label" style="margin-top: 8px;">COMPLETED</div>
+            </div>
+            <div>
+              <div style="font-size: 64px; font-weight: 600; color: var(--text); line-height: 1;" id="progress-num">3</div>
+              <div class="mono-label" style="margin-top: 8px;">IN PROGRESS</div>
+            </div>
+            <div>
+              <div style="font-size: 64px; font-weight: 600; color: var(--text); line-height: 1;">1</div>
+              <div class="mono-label" style="margin-top: 8px;">OPEN</div>
+            </div>
+          </div>
+
+          <div style="position: relative; height: 10px; background: rgba(21,20,15,0.06); border-radius: 5px; overflow: hidden;">
+            <div id="progress-fill" style="position: absolute; left: 0; top: 0; height: 100%; width: 67%; background: var(--violet); border-radius: 5px;"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-top: 12px;">
+            <span class="mono-label"><span id="completion-pct">67</span>% COMPLETE</span>
+            <span class="mono-label">OF 12 TASKS</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- End Card Elements -->
+      <div id="end-card" class="clip" data-start="17" data-duration="3" data-track-index="3"
+           style="position: absolute; width: 100%; height: 100%; opacity: 0;">
+        <!-- Circle brand mark -->
+        <svg style="position: absolute; left: 760px; top: 420px;">
+          <circle id="brand-circle" class="violet-path glow" cx="70" cy="70" r="58"
+                  style="fill: none; stroke-width: 4;"/>
+        </svg>
+
+        <!-- Wordmark -->
+        <div id="wordmark" style="position: absolute; left: 900px; top: 450px;">
+          <div style="font-family: 'Geist', sans-serif; font-size: 76px; font-weight: 600; color: white; letter-spacing: -0.02em;">mokara</div>
+        </div>
+
+        <!-- Tagline -->
+        <div id="tagline" style="position: absolute; left: 900px; top: 560px;">
+          <div style="font-family: 'Geist', sans-serif; font-size: 26px; color: rgba(255,255,255,0.75);">Make progress clear.</div>
+        </div>
+
+        <!-- Availability -->
+        <div id="availability" style="position: absolute; left: 900px; top: 626px;" data-layout-ignore>
+          <div class="mono-label" style="color: rgba(255,255,255,0.5); font-size: 12px;">AVAILABLE NOW · MOKARA.MY</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Main Timeline
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    // Helper: morphing violet line through states
+    const morphLine = gsap.timeline({ paused: true });
+    const line = document.getElementById('morph-line');
+
+    // Define line states (will morph between these)
+    const lineStates = {
+      scattered1: 'M 400 200 L 600 250',
+      scattered2: 'M 400 200 L 600 250 M 1200 400 L 1400 380',
+      scattered3: 'M 400 200 L 600 250 M 1200 400 L 1400 380 M 800 600 L 1000 650',
+      scattered4: 'M 400 200 L 600 250 M 1200 400 L 1400 380 M 800 600 L 1000 650 M 1520 720 L 1620 740',
+      converging: 'M 750 420 L 1450 420 M 750 540 L 1450 540 M 750 420 L 750 540 M 1450 420 L 1450 540',
+      taskBorder: 'M 750 420 L 1450 420 L 1450 540 L 750 540 Z',
+      taskExpanded: 'M 750 370 L 1450 370 L 1450 630 L 750 630 Z',
+      connectingLines: 'M 750 370 L 1450 370 L 1450 630 L 750 630 Z M 780 490 L 780 510 M 780 550 L 780 570',
+      progressBar: 'M 740 680 L 1460 680',
+      // Circle: approximate with cubic bezier (r=58, center at 830,490)
+      circle: 'M 830 432 C 862 432 888 458 888 490 C 888 522 862 548 830 548 C 798 548 772 522 772 490 C 772 458 798 432 830 432 Z'
+    };
+
+    // SCENE 1: Hook (0-3s) - Scattered lines appear
+    tl.to('#hook-text', {
+      opacity: 1,
+      y: -30,
+      duration: 0.9,
+      ease: 'power2.out'
+    }, 0.4);
+
+    // Violet lines build up (morphing through states)
+    tl.to(line, {
+      duration: 0.01,
+      attr: { d: lineStates.scattered1 }
+    }, 0.8);
+
+    tl.to(line, {
+      duration: 0.6,
+      attr: { d: lineStates.scattered2 },
+      ease: 'power2.out'
+    }, 1.2);
+
+    tl.to(line, {
+      duration: 0.6,
+      attr: { d: lineStates.scattered3 },
+      ease: 'power2.out'
+    }, 1.8);
+
+    tl.to(line, {
+      duration: 0.6,
+      attr: { d: lineStates.scattered4 },
+      ease: 'power2.out'
+    }, 2.4);
+
+    // SCENE 2: Capture (3-7s) - Lines converge into task
+    // Hook text scales down and moves
+    tl.to('#hook-text', {
+      scale: 0.95,
+      y: -80,
+      opacity: 0,
+      duration: 0.6,
+      ease: 'power2.in'
+    }, 3.0);
+
+    // Capture text appears
+    tl.to('#capture-text', {
+      opacity: 1,
+      y: -30,
+      duration: 0.7,
+      ease: 'power2.out'
+    }, 3.3);
+
+    // Lines converge toward task position
+    tl.to(line, {
+      duration: 1.2,
+      attr: { d: lineStates.converging },
+      ease: 'power2.inOut'
+    }, 3.8);
+
+    // Task card appears with lines becoming its border
+    tl.to('#task-card', {
+      opacity: 1,
+      scale: 1,
+      rotateX: 2,
+      duration: 0.8,
+      ease: 'back.out(1.3)'
+    }, 4.5);
+
+    tl.to(line, {
+      duration: 0.8,
+      attr: { d: lineStates.taskBorder },
+      ease: 'power2.inOut',
+      overwrite: 'auto'
+    }, 4.5);
+
+    // SCENE 3: Organize (7-12s) - Task expands, details appear
+    // Capture text transforms
+    tl.to('#capture-text', {
+      scale: 0.95,
+      y: -80,
+      opacity: 0,
+      duration: 0.6,
+      ease: 'power2.in'
+    }, 7.0);
+
+    // Organize text appears
+    tl.to('#organize-text', {
+      opacity: 1,
+      y: -30,
+      duration: 0.7,
+      ease: 'power2.out'
+    }, 7.3);
+
+    // Task expands - line grows with it
+    tl.to('#task-card', {
+      height: 310,
+      rotateX: 3,
+      duration: 0.8,
+      ease: 'power2.inOut'
+    }, 7.8);
+
+    tl.to(line, {
+      duration: 0.8,
+      attr: { d: lineStates.taskExpanded },
+      ease: 'power2.inOut'
+    }, 7.8);
+
+    // Details appear
+    tl.to('#task-details', {
+      opacity: 1,
+      duration: 0.6,
+      ease: 'power2.out'
+    }, 8.2);
+
+    // Connecting lines appear
+    tl.to(line, {
+      duration: 0.8,
+      attr: { d: lineStates.connectingLines },
+      ease: 'power2.out'
+    }, 9.0);
+
+    // Status changes to completed
+    tl.to('#status-badge', {
+      duration: 1.0,
+      backgroundColor: 'var(--violet)',
+      color: 'white',
+      ease: 'power2.inOut',
+      onStart: () => {
+        document.getElementById('status-badge').textContent = 'Completed';
+      }
+    }, 10.2);
+
+    // SCENE 4: Track (12-17s) - Transform to analytics
+    // Organize text out
+    tl.to('#organize-text', {
+      scale: 0.95,
+      y: -80,
+      opacity: 0,
+      duration: 0.6,
+      ease: 'power2.in'
+    }, 12.0);
+
+    // Task card morphs/moves to analytics
+    tl.to('#task-card', {
+      opacity: 0,
+      scale: 0.96,
+      duration: 0.7,
+      ease: 'power2.in'
+    }, 12.3);
+
+    // Track text appears
+    tl.to('#track-text', {
+      opacity: 1,
+      y: -30,
+      duration: 0.7,
+      ease: 'power2.out'
+    }, 12.5);
+
+    // Line becomes progress bar
+    tl.to(line, {
+      duration: 1.0,
+      attr: { d: lineStates.progressBar },
+      strokeWidth: 4,
+      ease: 'power2.inOut'
+    }, 12.8);
+
+    // Analytics panel appears
+    tl.to('#analytics-panel', {
+      opacity: 1,
+      scale: 1,
+      rotateX: 2,
+      duration: 0.9,
+      ease: 'back.out(1.2)'
+    }, 13.3);
+
+    // Numbers update
+    tl.to('#completed-num', {
+      innerHTML: 9,
+      duration: 0.8,
+      ease: 'power2.out',
+      snap: { innerHTML: 1 }
+    }, 14.2);
+
+    tl.to('#progress-num', {
+      innerHTML: 2,
+      duration: 0.8,
+      ease: 'power2.out',
+      snap: { innerHTML: 1 }
+    }, 14.2);
+
+    tl.to('#progress-fill', {
+      width: '75%',
+      duration: 1.0,
+      ease: 'power2.inOut'
+    }, 14.4);
+
+    tl.to('#completion-pct', {
+      innerHTML: 75,
+      duration: 1.0,
+      ease: 'power2.out',
+      snap: { innerHTML: 1 }
+    }, 14.4);
+
+    // SCENE 5: End (17-20s) - Transform to logo
+    // Everything fades as background darkens
+    tl.to('#track-text', {
+      opacity: 0,
+      scale: 0.95,
+      duration: 0.7,
+      ease: 'power2.in'
+    }, 17.0);
+
+    tl.to('#analytics-panel', {
+      opacity: 0,
+      scale: 0.96,
+      duration: 0.7,
+      ease: 'power2.in'
+    }, 17.0);
+
+    // Background darkens via expanding circle
+    tl.to('#root', {
+      background: 'var(--bg-dark)',
+      duration: 1.0,
+      ease: 'power2.inOut'
+    }, 17.2);
+
+    // Progress line transforms to circle
+    tl.to(line, {
+      duration: 1.0,
+      attr: { d: lineStates.circle },
+      ease: 'power2.inOut'
+    }, 17.5);
+
+    // End card appears
+    tl.to('#end-card', {
+      opacity: 1,
+      duration: 0.8,
+      ease: 'power2.out'
+    }, 17.8);
+
+    // Wordmark appears
+    tl.to('#wordmark', {
+      opacity: 1,
+      x: -40,
+      duration: 0.9,
+      ease: 'power3.out'
+    }, 18.0);
+
+    // Tagline
+    tl.to('#tagline', {
+      opacity: 1,
+      x: -40,
+      duration: 0.7,
+      ease: 'power3.out'
+    }, 18.5);
+
+    // Availability
+    tl.to('#availability', {
+      opacity: 1,
+      duration: 0.6,
+      ease: 'power2.out'
+    }, 19.0);
+
+    // Subtle camera movement through end
+    tl.to('#root', {
+      scale: 1.015,
+      duration: 1.0,
+      ease: 'none'
+    }, 19.0);
+
+    window.__timelines['main'] = tl;
+    tl.seek(0);
+  </script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<template>
+  <style>
+    #root {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .task-card {
+      position: absolute;
+      width: 480px;
+      height: 340px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      left: 660px;
+      top: 370px;
+      padding: 32px;
+    }
+
+    .card-header {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .title-field {
+      width: calc(100% - 40px);
+      height: 48px;
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      font-weight: 500;
+      padding: 0 16px;
+      color: #0f172a;
+      background: white;
+      line-height: 48px;
+    }
+
+    .priority-dot {
+      position: absolute;
+      top: 4px;
+      right: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 16px;
+      border-radius: 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: white;
+      background: #22c55e;
+      margin-top: 12px;
+    }
+
+    .description-field {
+      width: 100%;
+      height: 80px;
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      padding: 12px 16px;
+      margin-top: 16px;
+      color: #64748b;
+      resize: none;
+    }
+
+    .team-section {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      align-items: center;
+      opacity: 0;
+    }
+
+    .team-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .cursor {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    }
+
+    .cursor-shape {
+      fill: white;
+      stroke: black;
+      stroke-width: 1.5;
+    }
+  </style>
+
+  <div data-hf-id="hf-pphf" id="root" data-composition-id="05-team-join">
+    <!-- Task Card -->
+    <div data-hf-id="hf-qv0v" id="task-card" class="task-card clip" data-start="0" data-duration="35" data-track-index="1">
+      <div data-hf-id="hf-89q4" class="card-header">
+        <div data-hf-id="hf-4p8d" class="title-field">Launch new website</div>
+        <div data-hf-id="hf-qswu" class="priority-dot"></div>
+      </div>
+      <div data-hf-id="hf-nai0" class="status-badge">Done</div>
+      <textarea data-hf-id="hf-wmwa" class="description-field" placeholder="Add description..." readonly></textarea>
+      <div data-hf-id="hf-j15y" id="team-section" class="team-section">
+        <div data-hf-id="hf-t4cx" id="avatar-1" class="team-avatar" style="background: #8b5cf6; opacity: 0;">S</div>
+        <div data-hf-id="hf-0ejq" id="avatar-2" class="team-avatar" style="background: #3b82f6; opacity: 0;">J</div>
+      </div>
+    </div>
+
+    <!-- Cursor -->
+    <div data-hf-id="hf-fi0e" id="cursor" class="cursor clip" data-start="0" data-duration="35" data-track-index="2">
+      <svg data-hf-id="hf-uwgg" viewBox="0 0 24 36" width="48" height="72">
+        <path data-hf-id="hf-xtmp" class="cursor-shape" d="M2 2 L2 28 L8 22 L12 32 L16 30 L12 20 L20 20 Z"/>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    // Cursor positioned from previous frame
+    tl.set('#cursor', { x: 820, y: 425 }, 0);
+
+    // Team section becomes visible
+    tl.to('#team-section', {
+      opacity: 1,
+      duration: 0.01
+    }, 0);
+
+    // First avatar flies in from top-right
+    tl.fromTo('#avatar-1',
+      { x: 400, y: -200, opacity: 0, scale: 0.5 },
+      { x: 0, y: 0, opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.5)' },
+      0.4
+    );
+
+    // Second avatar follows
+    tl.fromTo('#avatar-2',
+      { x: 420, y: -220, opacity: 0, scale: 0.5 },
+      { x: 0, y: 0, opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.5)' },
+      1.0
+    );
+
+    // Card expands height to accommodate team
+    tl.to('#task-card', {
+      height: 380,
+      duration: 0.5,
+      ease: 'power2.inOut'
+    }, 1.5);
+
+    window.__timelines['05-team-join'] = tl;
+  </script>
+</template>

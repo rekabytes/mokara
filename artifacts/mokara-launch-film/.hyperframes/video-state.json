@@ -1,0 +1,1971 @@
+{
+  "version": 1,
+  "historyId": "602081ea-cf68-4aae-acb6-fd97a625b8bd",
+  "currentRevision": "1e3332b2-491e-46be-ada5-1e81d7ea8b92",
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "1b36171117cb7c18f4100a0db6a3782ff2e096115995733200445cc2e80a4060",
+      "content": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/1b/1b36171117cb7c18f4100a0db6a3782ff2e096115995733200445cc2e80a4060"
+    },
+    "CLAUDE.md": {
+      "hash": "1b36171117cb7c18f4100a0db6a3782ff2e096115995733200445cc2e80a4060",
+      "content": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/1b/1b36171117cb7c18f4100a0db6a3782ff2e096115995733200445cc2e80a4060"
+    },
+    "REVIEW_LOG.md": {
+      "hash": "07d65dcbe83daf43936466379f348c90e721dff006f690d23b96fe6349358b1f",
+      "content": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/07/07d65dcbe83daf43936466379f348c90e721dff006f690d23b96fe6349358b1f"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/53/53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "1784405dff96689fc42faa6a46de17c0153d46f0f5742861cbc8c5f4073cbff7",
+      "content": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/17/1784405dff96689fc42faa6a46de17c0153d46f0f5742861cbc8c5f4073cbff7"
+    },
+    "meta.json": {
+      "hash": "af633d5c5adc20645bceb73c6a5bcdbc6f179db1db0af19d20dfb346492657b6",
+      "content": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/af/af633d5c5adc20645bceb73c6a5bcdbc6f179db1db0af19d20dfb346492657b6"
+    },
+    "package.json": {
+      "hash": "5e2198206b1c7e8ec515b228f1cd6c7d57c7567eedc63309f18c0a4394268f47",
+      "content": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/5e/5e2198206b1c7e8ec515b228f1cd6c7d57c7567eedc63309f18c0a4394268f47"
+    },
+    "index-v1-backup.html.bak": {
+      "hash": "34e0a414d81ef5acb56af465637c2f20edc32b16bf86a36f9bb52dc616b990ad",
+      "content": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/34/34e0a414d81ef5acb56af465637c2f20edc32b16bf86a36f9bb52dc616b990ad"
+    },
+    "render-round2.log": {
+      "hash": "57a2acd4b48468a662d47b21d8b8d7658e9ecd68450ff43328a9da81ad902b14",
+      "content": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/57/57a2acd4b48468a662d47b21d8b8d7658e9ecd68450ff43328a9da81ad902b14"
+    }
+  },
+  "revisions": {
+    "0e0e5303-7703-48bc-a37f-230e0298ad20": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1793269232729,
+      "endedAt": 1793269232731,
+      "files": {
+        "index-v1-backup.html": {
+          "before": null,
+          "after": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/34/34e0a414d81ef5acb56af465637c2f20edc32b16bf86a36f9bb52dc616b990ad"
+        },
+        "index.html": {
+          "before": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/34/34e0a414d81ef5acb56af465637c2f20edc32b16bf86a36f9bb52dc616b990ad",
+          "after": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/f7/f702e6b09fca6169b2755ae297aeb546dbd126eefe856b0b02a8d65bbb5843fd"
+        },
+        "REVIEW_LOG.md": {
+          "before": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/d3/d3c3e65afbad1ca8ce98654fb090760865672be455dee9a517080a7a8b3b7d2c",
+          "after": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/07/07d65dcbe83daf43936466379f348c90e721dff006f690d23b96fe6349358b1f"
+        }
+      }
+    },
+    "60e3058b-b094-4676-b156-3fcaf8f7e862": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1793269275277,
+      "endedAt": 1793269275279,
+      "files": {
+        "index-v1-backup.html": {
+          "before": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/34/34e0a414d81ef5acb56af465637c2f20edc32b16bf86a36f9bb52dc616b990ad",
+          "after": null
+        },
+        "index-v1-backup.html.bak": {
+          "before": null,
+          "after": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/34/34e0a414d81ef5acb56af465637c2f20edc32b16bf86a36f9bb52dc616b990ad"
+        },
+        "index.html": {
+          "before": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/f7/f702e6b09fca6169b2755ae297aeb546dbd126eefe856b0b02a8d65bbb5843fd",
+          "after": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/34/344ed982c11237d204224eb9be263b3f704fdbc93ee3282c1e7ea0345d9072d9"
+        }
+      }
+    },
+    "6a874fdd-facc-4804-a018-c74dd635ed32": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1793269358992,
+      "endedAt": 1793269358993,
+      "files": {
+        "index.html": {
+          "before": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/34/344ed982c11237d204224eb9be263b3f704fdbc93ee3282c1e7ea0345d9072d9",
+          "after": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/13/13fbdcb4384abe1eac123aed60f103a796f5b9801e83aef9c927c1dfcdcf5173"
+        }
+      }
+    },
+    "011ba83e-a1d1-4a61-81f7-dc5301881a46": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1793269422484,
+      "endedAt": 1793269422484,
+      "files": {
+        "index.html": {
+          "before": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/13/13fbdcb4384abe1eac123aed60f103a796f5b9801e83aef9c927c1dfcdcf5173",
+          "after": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/17/1784405dff96689fc42faa6a46de17c0153d46f0f5742861cbc8c5f4073cbff7"
+        }
+      }
+    },
+    "d374c68e-ec31-490b-8463-f443caf1b437": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1793269461700,
+      "endedAt": 1793269461701,
+      "files": {
+        "render-round2.log": {
+          "before": null,
+          "after": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/ca/ca8c9a0fa794756b22a458c82a9ef31db3ee313ea381267c630a44d028bb4270"
+        }
+      }
+    },
+    "1e3332b2-491e-46be-ada5-1e81d7ea8b92": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1793269554949,
+      "endedAt": 1793269554949,
+      "files": {
+        "render-round2.log": {
+          "before": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/ca/ca8c9a0fa794756b22a458c82a9ef31db3ee313ea381267c630a44d028bb4270",
+          "after": "/Volumes/Dev/users/Dev/.cache/hyperframes/history/602081ea-cf68-4aae-acb6-fd97a625b8bd/blobs/57/57a2acd4b48468a662d47b21d8b8d7658e9ecd68450ff43328a9da81ad902b14"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "75f2910c-6061-466c-92e9-ac170d1476c6"
+    },
+    "revisions": {
+      "0e0e5303-7703-48bc-a37f-230e0298ad20": [
+        {
+          "id": "2d71d543-2048-4055-b2f5-b6558bf4c975",
+          "scope": "project",
+          "metadata": {
+            "ok": false,
+            "browserSkipped": true,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 10000,
+              "contrast": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto"
+            }
+          },
+          "createdAt": 1793269232762,
+          "contentHash": "e57777373fe27745a484c413a5bfe25bfa9a8ba28b076bbd73c3bc0151adbd71",
+          "revision": "0e0e5303-7703-48bc-a37f-230e0298ad20",
+          "inputFingerprint": "00be9b970d587af4a88229ed4dcb85d067e9d8683c17787d395e55a9bee1e557",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "557b3fcf-ad3a-447c-9bac-5fe4fbac40fe"
+        }
+      ],
+      "60e3058b-b094-4676-b156-3fcaf8f7e862": [
+        {
+          "id": "f0f2d3cf-c619-491f-bf24-25970decf12d",
+          "scope": "project",
+          "metadata": {
+            "ok": false,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 10000,
+              "contrast": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto"
+            }
+          },
+          "createdAt": 1793269289939,
+          "contentHash": "9f2aaa2b67c0791b0941a39f8ec9b3bfffd925cd5708cbe16267cd4bcd7bb86a",
+          "revision": "60e3058b-b094-4676-b156-3fcaf8f7e862",
+          "inputFingerprint": "a31550a5382055e487616133abeadd78cb773a12caebd762c81ec0a4dd2a96c5",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "557b3fcf-ad3a-447c-9bac-5fe4fbac40fe"
+        }
+      ],
+      "6a874fdd-facc-4804-a018-c74dd635ed32": [
+        {
+          "id": "c16b9b23-bf7f-48bd-8abf-e3fabe57af44",
+          "scope": "project",
+          "metadata": {
+            "ok": false,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 10000,
+              "contrast": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto"
+            }
+          },
+          "createdAt": 1793269360880,
+          "contentHash": "9577bb547f764e51f83dd216233ca2c1be8a29abc8b5eedca07e8f48e64fa9ff",
+          "revision": "6a874fdd-facc-4804-a018-c74dd635ed32",
+          "inputFingerprint": "abbc5ebf91bc7def5d287bcee88d2d91d9d33bde48c8ce6d1124bcf0353fa0ae",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "557b3fcf-ad3a-447c-9bac-5fe4fbac40fe"
+        }
+      ],
+      "011ba83e-a1d1-4a61-81f7-dc5301881a46": [
+        {
+          "id": "487494a4-e561-404e-8ac9-05a73cef5ad3",
+          "scope": "project",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 10000,
+              "contrast": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto"
+            }
+          },
+          "createdAt": 1793269426154,
+          "contentHash": "be565e3aea70e16b29afb249c14369754048af17d655be6aade401ad96a0403f",
+          "revision": "011ba83e-a1d1-4a61-81f7-dc5301881a46",
+          "inputFingerprint": "bae4a1867b1eab52286cc8bf7392da96186f3c00f33c8b76be722df83f605c1a",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "557b3fcf-ad3a-447c-9bac-5fe4fbac40fe"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "75f2910c-6061-466c-92e9-ac170d1476c6",
+        "scope": "project",
+        "report": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/checks/75f2910c-6061-466c-92e9-ac170d1476c6.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 10000,
+            "contrast": true,
+            "strict": false,
+            "snapshots": false,
+            "browserGpuMode": "auto"
+          }
+        },
+        "createdAt": 1793268765593,
+        "contentHash": "95f19fb908c56a86ea1434cb250bbbcd5657e8eec69c1255af7de03335c9e4a2",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": null,
+      "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-40"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-0",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-00-at-0.5s.png",
+        "time": 0.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "2936f6a8eb3181881b049f8e466ff57125b2f986ba4657a5cc2b64ba7d9fee84",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-1",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-01-at-1s.png",
+        "time": 1,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "9720367e7a625b662f6dec2ae633fe2870509440bcab7b797efeb8f6f607b50d",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-2",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-02-at-1.5s.png",
+        "time": 1.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "03ab62b18e5d8c0b39fd31da6fdcfd900db51717f4432d02d94a4f38c068f5b9",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-3",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-03-at-2s.png",
+        "time": 2,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "7135123981cb813da53ae7d480cf37a3ef8971fb12d35e4a617da691e24eaabc",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-4",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-04-at-2.5s.png",
+        "time": 2.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "16551e372de077906e7eda36da34639348498d02595a1429d672d5239972d940",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-5",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-05-at-3s.png",
+        "time": 3,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "f8463cf0e7d430d7cbc1a0f8c268413f36e79f48852336820a133566c7371fe6",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-6",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-06-at-3.5s.png",
+        "time": 3.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "6421f5d283d33229733833a54a5e90909f7dc1f393acf5c29049a55f9ba19ea7",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-7",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-07-at-4s.png",
+        "time": 4,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "52a5d281394838a16e3b6526c0174ba0eb94df5ad7237f275b56ec0e6a5e649b",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-8",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-08-at-4.5s.png",
+        "time": 4.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "095ef51dbe1f5e96e2f2e63e8ea8104dbf90c851e15b56e9277890ebda2add89",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-9",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-09-at-5s.png",
+        "time": 5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "c370c9d336534807385552bda07307f4dfc33928161c74ebd77191ca45060696",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-10",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-10-at-5.5s.png",
+        "time": 5.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "a7a3b32ad0eea947db2732ab3d38800f0fa33589c6ab043c0a3abe8950420a70",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-11",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-11-at-6s.png",
+        "time": 6,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "e54ec25ecaa9d2a8a0f6232dfdc0d6b4175ec2186c53b9a2f87a945f5c4af6fb",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-12",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-12-at-6.5s.png",
+        "time": 6.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "e54ec25ecaa9d2a8a0f6232dfdc0d6b4175ec2186c53b9a2f87a945f5c4af6fb",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-13",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-13-at-7s.png",
+        "time": 7,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "f8463cf0e7d430d7cbc1a0f8c268413f36e79f48852336820a133566c7371fe6",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-14",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-14-at-7.5s.png",
+        "time": 7.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "d94229e1df3049f563c918bf4897f18ca65ae822e47d1c1d35b71f96950fe877",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-15",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-15-at-8s.png",
+        "time": 8,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "ea65d08e4e6da3aa681a0da2aeef086f97a7ad9c06cac4e07c2a79e107ac7a72",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-16",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-16-at-8.5s.png",
+        "time": 8.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "cdeeefc4c1189ec8484dbe91d320d1add2083ae05a24b31c8b0e96a772018402",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-17",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-17-at-9s.png",
+        "time": 9,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "ded10a008379e35ff647d06ceb83dca4ec5a0801cdbdf7a9e358578eca704dd4",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-18",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-18-at-9.5s.png",
+        "time": 9.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "b215357e07e31ca1b817f237459c41d0f960e988c91de5172f13136e9f433b29",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-19",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-19-at-10s.png",
+        "time": 10,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "b215357e07e31ca1b817f237459c41d0f960e988c91de5172f13136e9f433b29",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-20",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-20-at-10.5s.png",
+        "time": 10.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "0ce4caa4bdffeddc8f61d6386926e7397d0c57bee1cf8f918ffe9ce440335785",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-21",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-21-at-11s.png",
+        "time": 11,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "0ce4caa4bdffeddc8f61d6386926e7397d0c57bee1cf8f918ffe9ce440335785",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-22",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-22-at-11.5s.png",
+        "time": 11.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "0ce4caa4bdffeddc8f61d6386926e7397d0c57bee1cf8f918ffe9ce440335785",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-23",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-23-at-12s.png",
+        "time": 12,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "f8463cf0e7d430d7cbc1a0f8c268413f36e79f48852336820a133566c7371fe6",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-24",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-24-at-12.5s.png",
+        "time": 12.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "a9a0019b3fde4f58b3b26ed7e2b516e07de14f8f55b3d77bf13eaa2e1f5a9b81",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-25",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-25-at-13s.png",
+        "time": 13,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955143,
+        "contentHash": "bc464a06eb470143c4eaec6294d07f6cf35a6427a9f6004b5c76dc4d1da22cce",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-26",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-26-at-13.5s.png",
+        "time": 13.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955144,
+        "contentHash": "f84eaf5665f574aa32480a8ade77acd5c41d2ee43d36d4f523437f6c99d5c020",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-27",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-27-at-14s.png",
+        "time": 14,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955144,
+        "contentHash": "2df15b428932d373f9ee417c155f58239f8f5d767287bc971a228a37daa64823",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-28",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-28-at-14.5s.png",
+        "time": 14.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955144,
+        "contentHash": "cc5d5329039ee953cce49a0228c756a76fd8be566909e05b551ef92107a1413c",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-29",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-29-at-15s.png",
+        "time": 15,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955144,
+        "contentHash": "4c1c766f7d3130e99c43a054a31c3d4330266f669c59d443f058fd900988c90f",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-30",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-30-at-15.5s.png",
+        "time": 15.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955144,
+        "contentHash": "4c1c766f7d3130e99c43a054a31c3d4330266f669c59d443f058fd900988c90f",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-31",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-31-at-16s.png",
+        "time": 16,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955144,
+        "contentHash": "4c1c766f7d3130e99c43a054a31c3d4330266f669c59d443f058fd900988c90f",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-32",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-32-at-16.5s.png",
+        "time": 16.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955144,
+        "contentHash": "4c1c766f7d3130e99c43a054a31c3d4330266f669c59d443f058fd900988c90f",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-33",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-33-at-17s.png",
+        "time": 17,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955144,
+        "contentHash": "f8463cf0e7d430d7cbc1a0f8c268413f36e79f48852336820a133566c7371fe6",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-34",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-34-at-17.5s.png",
+        "time": 17.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955144,
+        "contentHash": "b180aa1314f788164a5fb9b05fdbff045c8992cf15d6e3306f654ea27d6aedcc",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-35",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-35-at-18s.png",
+        "time": 18,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955144,
+        "contentHash": "0e57eabb9c2e73d08bdf41421f34ffa1739eff1853ac76bb21bc59625a71e906",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-36",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-36-at-18.5s.png",
+        "time": 18.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955144,
+        "contentHash": "1a4d9ca5b77d48224000374aedf07920a4ef501eace74f7d5fb63cb8f04434b4",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-37",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-37-at-19s.png",
+        "time": 19,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955144,
+        "contentHash": "dde13b40621b9d48ea970cb0299cbec509b6457731aa4f9b511602b1ddca49ec",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-38",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-38-at-19.5s.png",
+        "time": 19.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955144,
+        "contentHash": "56c481a80ede1827c96b9a00c8e98e1b9608a87da99fb02f06f641e8a6cd0406",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-39",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-39-at-19.983s.png",
+        "time": 19.983,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955144,
+        "contentHash": "09a004d33084d16ed851898a89b4996f49618422fad9c681c0a7729b8a13d8a2",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "ddc1fdb7-8d26-45c3-bcff-6be5021e7a5c-40",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/.hyperframes/artifacts/snapshots/dbd031a8-fc58-4823-a7a0-019cb2dc2c3d/frame-40-at-19.75s.png",
+        "time": 19.75,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793268955144,
+        "contentHash": "61ff47e94c927c125e852f5638e0e203b1aab4505a21f3d08fc0b4a3475fac2f",
+        "revision": null,
+        "inputFingerprint": "04ed1cbfdd65bc23c4f84dace255c67beb0a87a2d3675d6fe80819b8f6824611",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-0",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-00-at-0s.png",
+        "time": 0,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599589,
+        "contentHash": "6df0eaa7ad5f704f3fa9c9a99d4ce5d0a8fe58ad2684cfafa0731e14a578a09b",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-1",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-01-at-0.5s.png",
+        "time": 0.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599589,
+        "contentHash": "cd30f3783db640a1e984999a7f4ce009d0c3173820c96c583e77658f5220b742",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-2",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-02-at-1s.png",
+        "time": 1,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599589,
+        "contentHash": "eae50c774ee243c4024742f248ee4bc2fcc28bd74485165221187407bd5726f8",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-3",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-03-at-1.5s.png",
+        "time": 1.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599589,
+        "contentHash": "e56c7dd5cef4125789292844528ca69ed839757b85fd613607974b94535d56bb",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-4",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-04-at-2s.png",
+        "time": 2,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599589,
+        "contentHash": "6a45b2f39b37ccb38bd6dcad8be51959c5c73d64264f9b880887a335f143f7a1",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-5",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-05-at-2.5s.png",
+        "time": 2.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599589,
+        "contentHash": "5f5d82fae37882b35f4e60a4ac10c5319db301f58230f33c43cb113aadda99a0",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-6",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-06-at-3s.png",
+        "time": 3,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599589,
+        "contentHash": "f22b301f49ed80dff66555e8cfad529dff4714693d78752159bfd019853927e8",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-7",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-07-at-3.5s.png",
+        "time": 3.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599589,
+        "contentHash": "432abf3df870bf45c5895a4021d4a618568877849eb6b98f0bb13c6b4aab0256",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-8",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-08-at-4s.png",
+        "time": 4,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599589,
+        "contentHash": "d9430c53c306ee9337240227a10c8c25fd756b21e04f7f8d4535f2ff4eee311a",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-9",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-09-at-4.5s.png",
+        "time": 4.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599589,
+        "contentHash": "079ddae0a7c56f2249af991ff90772d9ef0089728f9ba83fcc2cde24f149c349",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-10",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-10-at-5s.png",
+        "time": 5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599589,
+        "contentHash": "4dbd3d327446145c8bdb90bce6203086b0c71aa4d66afa97c9e00fa5f5e8a8f1",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-11",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-11-at-5.5s.png",
+        "time": 5.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599589,
+        "contentHash": "a1b95095e80768e05793dde5f53606fcbb575f36249dac5e9432166ade375819",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-12",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-12-at-6s.png",
+        "time": 6,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "a1b95095e80768e05793dde5f53606fcbb575f36249dac5e9432166ade375819",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-13",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-13-at-6.5s.png",
+        "time": 6.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "a1b95095e80768e05793dde5f53606fcbb575f36249dac5e9432166ade375819",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-14",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-14-at-7s.png",
+        "time": 7,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "a1b95095e80768e05793dde5f53606fcbb575f36249dac5e9432166ade375819",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-15",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-15-at-7.5s.png",
+        "time": 7.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "0f7ca0fc5a1a911b8c0cdc76f07848be4384746702ad9823dddb83631ecd1971",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-16",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-16-at-8s.png",
+        "time": 8,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "6f733e6e683738465efd40d84ef35713770f3718f9f68d16890c6ccc1db7f1e0",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-17",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-17-at-8.5s.png",
+        "time": 8.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "8c4932ee0955d03e4b9ceffef777d3cabd0bf6922146af0b1f56f49044c35f75",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-18",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-18-at-9s.png",
+        "time": 9,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "e4e9ed93ec5b74960ec1c5ee2f7ce4c38ac32199d6ad99a11b9e2e578ada5227",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-19",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-19-at-9.5s.png",
+        "time": 9.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "9d775ce8ba278268b5e86b368b7a009e3a7803fe41ff2f0dc766ccbaf33ffe64",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-20",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-20-at-10s.png",
+        "time": 10,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "95794dda054e0f2c281255e73c115c7390379b9888e9984584e156902deb4e4b",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-21",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-21-at-10.5s.png",
+        "time": 10.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "89d5327277a2d8c2fc32332d7e27c4a2b483267649068b32f594f0f056097b78",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-22",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-22-at-11s.png",
+        "time": 11,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "14564a58b06088e0f47445d3eab28c20a0f6030474af9bef1dc0613f4a5da6c6",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-23",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-23-at-11.5s.png",
+        "time": 11.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "a16c9ca6cd0dd8e3c43adc9068f192ce9429e249da50f72e366cd03c7c0f9adf",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-24",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-24-at-12s.png",
+        "time": 12,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "a16c9ca6cd0dd8e3c43adc9068f192ce9429e249da50f72e366cd03c7c0f9adf",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-25",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-25-at-12.5s.png",
+        "time": 12.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "ea1860cad9fbd82f992fd8ff205bb6af1e196565394cf51d5cc5bc54642f7175",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-26",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-26-at-13s.png",
+        "time": 13,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "e7d2f48d8beda63eb6fff4bda67da131fcb5a087b95483cf5c328e1e9426158a",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-27",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-27-at-13.5s.png",
+        "time": 13.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "be607589f5df3d5eda9f756ff387896a21ff375c642a4dd998007102a0472e36",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-28",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-28-at-14s.png",
+        "time": 14,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "11451d3989a725775a7156d9864682e91d0b2bcff519cd8bf84daeb8cebe93a9",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-29",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-29-at-14.5s.png",
+        "time": 14.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "40fe1b7fe4298ee104388c58447987b0f5a473fd706fa23253fcd257d93d0354",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-30",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-30-at-15s.png",
+        "time": 15,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599590,
+        "contentHash": "6cbf7516cf85fca53d4cb68bad19527ee7c7a7ff4f57b4bfd147da2c790b5cfe",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-31",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-31-at-15.5s.png",
+        "time": 15.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599591,
+        "contentHash": "5ff80f661c0be59bac33714444ddefcb8d4a5a4aa3979e64b2c430048f840761",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-32",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-32-at-16s.png",
+        "time": 16,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599591,
+        "contentHash": "5ff80f661c0be59bac33714444ddefcb8d4a5a4aa3979e64b2c430048f840761",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-33",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-33-at-16.5s.png",
+        "time": 16.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599591,
+        "contentHash": "5ff80f661c0be59bac33714444ddefcb8d4a5a4aa3979e64b2c430048f840761",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-34",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-34-at-17s.png",
+        "time": 17,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599591,
+        "contentHash": "5ff80f661c0be59bac33714444ddefcb8d4a5a4aa3979e64b2c430048f840761",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-35",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-35-at-17.5s.png",
+        "time": 17.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599591,
+        "contentHash": "69ef318ebb33c0f6f889b6d3539e0a2b70a8dfb3852524e93c460bc3cc8f67ef",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-36",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-36-at-18s.png",
+        "time": 18,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599591,
+        "contentHash": "2600f937a65e9f400a901fea44398163def77175ac88a4fe58d45e650c6483b5",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-37",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-37-at-18.5s.png",
+        "time": 18.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599591,
+        "contentHash": "43792cf35b7188cce0b89f50787bec3096f321f406195c54c7ed0b8c561d814a",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-38",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-38-at-19s.png",
+        "time": 19,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599591,
+        "contentHash": "469063ee9f8d5515089673fef4c283aba846246d8204b74431b34820a5506043",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-39",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-39-at-19.5s.png",
+        "time": 19.5,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599591,
+        "contentHash": "8d30687f1e1f8397ad1ccf67dabe5f6c4830e9fa0aed79dc99f56f9fb6270264",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9a321428-0fd0-42bd-94a9-defb7c5c5735-40",
+        "image": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/snapshots/round2/frame-40-at-19.75s.png",
+        "time": 19.75,
+        "metadata": {
+          "width": 1920,
+          "height": 1080,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1793269599591,
+        "contentHash": "ba6f643af2f74148231ea6a0efba4acaa8b831d785f33638e8fc23acbbe28923",
+        "revision": null,
+        "inputFingerprint": "4319e7ba2f1aafb5b7b2337e62cb8fb4250aab2a4b28ab585de01e8efa230b31",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      }
+    ]
+  },
+  "renders": {
+    "latest": {
+      "id": "557b3fcf-ad3a-447c-9bac-5fe4fbac40fe",
+      "completedAt": 1793269568786,
+      "output": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/renders/mokara-launch-v2-60fps.mp4",
+      "status": "completed",
+      "revision": "1e3332b2-491e-46be-ada5-1e81d7ea8b92"
+    },
+    "retainedRevisions": [
+      "1e3332b2-491e-46be-ada5-1e81d7ea8b92"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

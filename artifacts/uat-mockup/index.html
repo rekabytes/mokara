@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mokara · UAT mockup</title>
+<style>
+  /* Tokens copied from packages/frontend/app/globals.css (@theme). */
+  :root {
+    --color-surface: rgba(255,255,255,0.72);
+    --color-surface-2: rgba(255,255,255,0.55);
+    --color-surface-solid: #ffffff;
+    --color-border-soft: rgba(15,23,42,0.07);
+    --color-border-strong: rgba(15,23,42,0.13);
+    --color-ink: #0f172a;
+    --color-ink-muted: #64748b;
+    --color-ink-faint: #94a3b8;
+    --color-accent: #6366f1;
+    --color-accent-hover: #5457e5;
+    --color-accent-soft: rgba(99,102,241,0.12);
+    --color-danger: #ef4444;
+    --color-danger-soft: rgba(239,68,68,0.1);
+    --color-danger-border: rgba(239,68,68,0.2);
+    --color-danger-ink: #b91c1c;
+    --color-success: #15803d;
+    --color-success-soft: rgba(34,197,94,0.14);
+    --color-warning: #a16207;
+    --color-warning-soft: rgba(234,179,8,0.16);
+    --color-pill-bg: rgba(148,163,184,0.16);
+    --radius-card: 18px;
+    --radius-btn: 11px;
+    --radius-icon: 10px;
+    --shadow-xs: 0 1px 2px rgba(15,23,42,0.04);
+    --shadow-card: 0 1px 3px rgba(15,23,42,0.05), 0 10px 30px rgba(15,23,42,0.06);
+    --shadow-lift: 0 4px 12px rgba(15,23,42,0.06), 0 24px 48px rgba(15,23,42,0.1);
+    --shadow-accent: 0 4px 14px rgba(99,102,241,0.32);
+    --shadow-toggle: 0 1px 3px rgba(15,23,42,0.1);
+    --blur-glass: saturate(180%) blur(22px);
+    --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1200px 600px at 0% 0%, rgba(99,102,241,0.08), transparent 60%),
+      radial-gradient(900px 500px at 100% 100%, rgba(236,72,153,0.06), transparent 60%),
+      linear-gradient(180deg, #f6f7fb 0%, #eef0f7 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  p { margin: 0; }
+  :is(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  /* ---------- App shell (AppShell.tsx) ---------- */
+  .app-shell { display: grid; grid-template-columns: 260px minmax(0,1fr); min-height: 100dvh; }
+  aside.sidebar {
+    position: sticky; top: 0; align-self: start; height: 100dvh;
+    display: flex; flex-direction: column;
+    padding: 20px 16px 20px 20px;
+    border-right: 1px solid var(--color-border-soft);
+    backdrop-filter: var(--blur-glass); -webkit-backdrop-filter: var(--blur-glass);
+  }
+  .brand { display: inline-flex; align-items: center; gap: .55rem; padding: .4rem .7rem; margin-bottom: 12px; }
+  .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 4px var(--color-accent-soft); }
+  .brand-word { font-size: .82rem; font-weight: 700; letter-spacing: .06em; }
+  .switcher { display: flex; align-items: center; gap: 8px; padding: .5rem .65rem; border-radius: 10px; font-size: .88rem; font-weight: 600; margin-bottom: 12px; width: 100%; text-align: left; }
+  .switcher:hover { background: var(--color-surface-2); }
+  .ws-icon { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: .7rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, #6366f1, #a855f7); }
+  .switcher .chev-s { margin-left: auto; color: var(--color-ink-faint); }
+  .primary-nav { margin-bottom: auto; display: flex; flex-direction: column; gap: 4px; }
+  .nav-leaf {
+    position: relative; display: flex; align-items: center; gap: .7rem;
+    padding: .55rem .7rem; border-radius: 10px;
+    font-size: .92rem; font-weight: 500; color: var(--color-ink-muted); text-decoration: none;
+    transition: background .16s var(--ease-snap), color .16s var(--ease-snap);
+  }
+  .nav-leaf:hover { background: var(--color-surface-2); color: var(--color-ink); }
+  .nav-leaf svg { color: var(--color-ink-faint); flex: none; }
+  .nav-leaf.active { color: var(--color-ink); background: var(--color-surface-solid); box-shadow: 0 1px 2px rgba(15,23,42,0.06), 0 0 0 1px var(--color-border-soft); }
+  .nav-leaf.active svg { color: var(--color-accent); }
+  .nav-leaf .badge { margin-left: auto; }
+  .nav-sep { border-top: 1px solid var(--color-border-soft); margin: 8px 0 6px; }
+  .side-foot { display: flex; flex-direction: column; gap: .6rem; border-top: 1px solid var(--color-border-soft); padding-top: .85rem; }
+  .me { display: flex; align-items: center; gap: .65rem; padding: .45rem .5rem; border-radius: 11px; }
+  .me:hover { background: var(--color-surface-2); }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--color-accent); color: #fff; display: grid; place-items: center; font-size: .85rem; font-weight: 600; flex: none; }
+  .me b { display: block; font-size: .9rem; }
+  .me span { font-size: .76rem; color: var(--color-ink-faint); }
+
+  main { min-width: 0; padding: 16px clamp(1.5rem,4vw,3rem) 64px; }
+
+  /* ---------- PageHeader.tsx ---------- */
+  .page-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--color-border-soft); }
+  .crumbs { display: flex; align-items: center; gap: .4rem; font-size: .92rem; font-weight: 600; }
+  .crumbs .muted { font-size: .92rem; }
+  .crumbs .sep { color: var(--color-ink-faint); }
+  .icon-btn { width: 32px; height: 32px; border-radius: var(--radius-icon); display: grid; place-items: center; color: var(--color-ink-muted); flex: none; }
+  .icon-btn:hover { background: var(--color-surface-2); color: var(--color-ink); }
+  .icon-btn.sm { width: 26px; height: 26px; border-radius: 8px; }
+  .star { width: 24px; height: 24px; color: var(--color-ink-faint); }
+
+  /* ---------- Shared recipes (globals.css @utility) ---------- */
+  .card {
+    background: var(--color-surface); border: 1px solid var(--color-border-soft);
+    border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+    backdrop-filter: var(--blur-glass); -webkit-backdrop-filter: var(--blur-glass);
+    min-width: 0;
+  }
+  .btn-base {
+    font-weight: 600; border: 1px solid transparent; border-radius: var(--radius-btn);
+    padding: .7rem 1.1rem; display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+    font-size: .875rem; white-space: nowrap;
+    transition: transform .16s var(--ease-snap), background .16s var(--ease-snap), border-color .16s var(--ease-snap), color .16s var(--ease-snap), opacity .16s;
+  }
+  .btn-base:disabled { opacity: .45; transform: none; box-shadow: none; }
+  .btn-primary { background: var(--color-accent); color: #fff; box-shadow: var(--shadow-accent); }
+  .btn-primary:hover:not(:disabled) { background: var(--color-accent-hover); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--color-ink-muted); border-color: var(--color-border-strong); }
+  .btn-ghost:hover:not(:disabled) { background: var(--color-surface-2); color: var(--color-ink); }
+  .btn-small { padding: .45rem .75rem; font-size: .82rem; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: .15rem .6rem; border-radius: 999px; font-weight: 600; letter-spacing: .02em;
+    font-size: .76rem; background: var(--color-pill-bg); color: var(--color-ink-muted); white-space: nowrap;
+  }
+  .pill.passed { background: var(--color-success-soft); color: var(--color-success); }
+  .pill.failed { background: var(--color-danger-soft); color: var(--color-danger-ink); }
+  .pill.blocked { background: var(--color-warning-soft); color: var(--color-warning); }
+  .pill.running, .pill.queued, .pill.prod { background: var(--color-accent-soft); color: var(--color-accent); }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill.running .dot { animation: pulse 1s ease-in-out infinite; }
+  .badge { font-size: .68rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--color-accent-soft); color: var(--color-accent); }
+  .field {
+    width: 100%; padding: .55rem .75rem; font: inherit; font-size: .875rem; color: var(--color-ink);
+    background: var(--color-surface-solid); border: 1px solid var(--color-border-soft); border-radius: 10px;
+  }
+  .field:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 4px var(--color-accent-soft); }
+  .field[aria-invalid="true"] { border-color: var(--color-danger-border); box-shadow: 0 0 0 4px var(--color-danger-soft); }
+  .label { display: flex; flex-direction: column; gap: 7px; font-size: .8rem; font-weight: 500; color: var(--color-ink); }
+  .hint { font-size: .74rem; color: var(--color-ink-faint); font-weight: 400; }
+  .muted { color: var(--color-ink-muted); font-size: .8rem; }
+  .eyebrow { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--color-ink-faint); margin-bottom: 10px; }
+  .mono { font-family: var(--mono); }
+  .error-banner { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--color-danger-border); background: var(--color-danger-soft); color: var(--color-danger-ink); font-size: .82rem; }
+
+  /* Segmented control */
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-btn); background: var(--color-pill-bg); }
+  .seg button { padding: .35rem .75rem; border-radius: 8px; font-size: .8rem; font-weight: 600; color: var(--color-ink-muted); transition: background .16s var(--ease-snap), color .16s var(--ease-snap); }
+  .seg button:hover { color: var(--color-ink); }
+  .seg button.active { background: var(--color-surface-solid); color: var(--color-ink); box-shadow: var(--shadow-toggle); }
+
+  /* ---------- UAT page ---------- */
+  .uat { font-size: .875rem; margin-top: 28px; }
+  .intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .intro h1 { font-size: 1.7rem; font-weight: 600; letter-spacing: -0.04em; margin: 2px 0 6px; }
+  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .intro-side { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+
+  /* Agent chips */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: .4rem .7rem .4rem .45rem; border-radius: 999px; border: 1px solid var(--color-border-soft); background: var(--color-surface-solid); box-shadow: var(--shadow-xs); font-size: .82rem; font-weight: 600; }
+  .chip:hover { border-color: var(--color-border-strong); }
+  .chip-logo { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .62rem; font-weight: 700; }
+  .chip-logo.codex { background: var(--color-ink); color: #fff; }
+  .chip-logo.claude { background: #f4ebe4; color: #b4532a; }
+  .chip-status { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; color: var(--color-ink-muted); }
+  .chip-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .chip-status.ok { color: var(--color-success); }
+  .chip-status.warn { color: var(--color-warning); }
+  .chip-status.busy { color: var(--color-accent); }
+  .chip-status.busy::before { animation: pulse 1s ease-in-out infinite; }
+
+  /* Two panes, equal height */
+  .shell { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: stretch; }
+  .list-card { position: relative; min-height: 560px; }
+  .list-inner { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: inherit; }
+  .list-head { padding: 20px; display: grid; gap: 12px; border-bottom: 1px solid var(--color-border-soft); }
+  .list-body { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+
+  /* Website groups */
+  .group-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 10px 12px 10px 14px; background: rgba(248,249,252,0.94); border-bottom: 1px solid var(--color-border-soft); }
+  .group-toggle { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; text-align: left; }
+  .chev { color: var(--color-ink-faint); transition: transform .16s var(--ease-snap); flex: none; }
+  .chev.closed { transform: rotate(-90deg); }
+  .site-fav { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: .7rem; font-weight: 700; background: var(--color-accent-soft); color: var(--color-accent); flex: none; }
+  .group-name { min-width: 0; }
+  .group-name b { display: block; font-size: .84rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .group-name span { display: block; font-size: .7rem; color: var(--color-ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .group-count { font-size: .72rem; color: var(--color-ink-faint); font-weight: 600; margin-right: 2px; }
+  .empty-row { padding: 14px 20px; border-bottom: 1px solid var(--color-border-soft); }
+  .empty-row button { color: var(--color-accent); font-weight: 600; }
+
+  /* Flow rows */
+  .flow { display: block; width: 100%; text-align: left; padding: 14px 20px 14px 22px; border-bottom: 1px solid var(--color-border-soft); transition: background .16s var(--ease-snap); }
+  .flow:hover { background: var(--color-surface-2); }
+  .flow[data-selected="true"] { background: var(--color-accent-soft); box-shadow: inset 3px 0 0 var(--color-accent); }
+  .flow-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .flow-name { font-weight: 600; margin: 5px 0 3px; }
+  .flow-url { font-family: var(--mono); font-size: .72rem; color: var(--color-ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .runs { display: flex; gap: 3px; margin-top: 10px; }
+  .runs i { flex: 1; height: 6px; border-radius: 3px; background: rgba(148,163,184,0.18); }
+  .runs i.p { background: rgba(34,197,94,0.4); }
+  .runs i.f { background: rgba(239,68,68,0.55); }
+  .runs i.b { background: rgba(234,179,8,0.55); }
+  .runs i.r { background: var(--color-accent); animation: pulse 1s ease-in-out infinite; }
+  .no-results { padding: 32px 20px; text-align: center; }
+
+  /* Detail card */
+  .detail { display: flex; flex-direction: column; overflow: hidden; min-height: 560px; }
+  .run-head { padding: 20px 24px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-bottom: 1px solid var(--color-border-soft); }
+  .run-head h2 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .meta { display: flex; gap: 6px 14px; flex-wrap: wrap; color: var(--color-ink-muted); font-size: .8rem; align-items: center; }
+  .meta b { color: var(--color-ink); font-weight: 600; }
+  .meta a { color: var(--color-ink-muted); text-decoration: none; font-family: var(--mono); font-size: .74rem; }
+  .meta a:hover { color: var(--color-accent); }
+  .run-stats { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .run-stats select { width: auto; margin-left: 4px; }
+
+  .body-grid { flex: 1; display: grid; grid-template-columns: 240px minmax(0,1fr); }
+
+  /* Steps rail */
+  .steps { padding: 20px 12px; border-right: 1px solid var(--color-border-soft); background: rgba(255,255,255,0.35); }
+  .steps .eyebrow { padding: 0 12px; }
+  .step { display: flex; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; position: relative; transition: background .16s var(--ease-snap); }
+  .step:hover { background: var(--color-surface-2); }
+  .step[data-selected="true"] { background: var(--color-surface-solid); box-shadow: 0 1px 2px rgba(15,23,42,0.06), 0 0 0 1px var(--color-border-soft); }
+  .step::before { content: ""; position: absolute; left: 22px; top: 34px; bottom: -6px; width: 1.5px; background: var(--color-border-soft); }
+  .step:last-child::before { display: none; }
+  .step-dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .68rem; font-weight: 700; flex: none; position: relative; z-index: 1; }
+  .step-dot.passed { background: var(--color-success-soft); color: var(--color-success); }
+  .step-dot.failed { background: var(--color-danger); color: #fff; box-shadow: 0 0 0 4px var(--color-danger-soft); }
+  .step-dot.blocked { background: var(--color-warning-soft); color: var(--color-warning); box-shadow: 0 0 0 4px rgba(234,179,8,0.1); }
+  .step-dot.skipped, .step-dot.queued, .step-dot.pending { background: var(--color-surface-solid); color: var(--color-ink-faint); border: 1.5px solid var(--color-border-strong); }
+  .step-dot.queued, .step-dot.pending { border-style: dashed; }
+  .step-dot.running { background: var(--color-accent-soft); }
+  .step-dot.running::after { content: ""; width: 11px; height: 11px; border: 2px solid var(--color-accent); border-top-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+  .step-text { font-size: .85rem; font-weight: 500; line-height: 1.35; }
+  .step-text small { display: block; font-size: .74rem; color: var(--color-ink-faint); font-weight: 500; margin-top: 2px; }
+  .step-text small.failed { color: var(--color-danger-ink); }
+  .step-text small.blocked { color: var(--color-warning); }
+  .step-text small.running { color: var(--color-accent); }
+  .step.skipped .step-text, .step.queued .step-text, .step.pending .step-text { color: var(--color-ink-faint); }
+
+  /* Step content */
+  .panel { padding: 24px; min-width: 0; }
+  .panel-inner { display: grid; gap: 24px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .panel-head h2 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .section-head .eyebrow { margin: 0; }
+
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .compare.single { grid-template-columns: 1fr; }
+  .compare-box { border-radius: 12px; padding: 14px 16px; background: var(--color-surface-solid); border: 1px solid var(--color-border-soft); }
+  .compare-box .k { display: flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 8px; }
+  .compare-box.expected .k { color: var(--color-success); }
+  .compare-box.observed .k { color: var(--color-danger-ink); }
+  .compare-box.observed { border-color: var(--color-danger-border); }
+  .compare-box.observed.blocked { border-color: rgba(234,179,8,0.35); }
+  .compare-box.observed.blocked .k { color: var(--color-warning); }
+  .compare-box p { font-size: .875rem; line-height: 1.65; }
+  mark { border-radius: 4px; padding: 1px 4px; font-weight: 600; }
+  mark.add { background: var(--color-success-soft); color: var(--color-success); }
+  mark.del { background: var(--color-danger-soft); color: var(--color-danger-ink); }
+
+  .notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--color-accent-soft); color: var(--color-ink); font-size: .82rem; }
+  .notice svg { color: var(--color-accent); flex: none; margin-top: 1px; }
+  .notice a { color: var(--color-accent); font-weight: 600; text-decoration: none; }
+
+  .state-box { border: 1px dashed var(--color-border-strong); border-radius: 14px; padding: 36px 24px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+  .state-box h3 { margin: 0; font-size: 1rem; font-weight: 600; }
+  .state-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--color-accent-soft); color: var(--color-accent); }
+
+  /* Fake screenshot */
+  .shot { border-radius: 12px; overflow: hidden; border: 1px solid var(--color-border-strong); background: #fff; position: relative; }
+  .shot-bar { height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #f4f5f9; border-bottom: 1px solid var(--color-border-soft); }
+  .shot-bar i { width: 9px; height: 9px; border-radius: 50%; background: #dde1ea; }
+  .shot-bar span { margin-left: 8px; font-family: var(--mono); font-size: .7rem; color: var(--color-ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .site { padding: 20px 24px 32px; position: relative; min-height: 280px; }
+  .pair .site { padding: 16px 16px 24px; }
+  .site-nav { display: flex; justify-content: space-between; margin-bottom: 26px; }
+  .site-nav .logo { width: 80px; height: 12px; border-radius: 4px; background: #e2e8f0; }
+  .site-nav .links { display: flex; gap: 10px; }
+  .site-nav .links i { width: 40px; height: 9px; border-radius: 4px; background: #eef1f6; }
+  .form { max-width: 340px; margin: 0 auto; display: grid; gap: 9px; }
+  .form h4 { margin: 0 0 6px; font-size: .95rem; }
+  .in { position: relative; height: 32px; border: 1px solid #e2e6ee; border-radius: 8px; padding: 0 10px; display: flex; align-items: center; font-size: .78rem; color: #64748b; }
+  .in.drop { height: 70px; border-style: dashed; justify-content: center; }
+  .submit { position: relative; height: 34px; border-radius: 8px; display: grid; place-items: center; font-size: .8rem; font-weight: 600; color: #fff; background: #6366f1; }
+  .submit.off { background: #cdd1e4; }
+  .err { font-size: .74rem; color: #b91c1c; position: relative; }
+  .ok-msg { font-size: .74rem; color: #15803d; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 560px; margin: 0 auto; }
+  .plan { position: relative; border: 1px solid #e2e6ee; border-radius: 10px; padding: 14px; display: grid; gap: 6px; }
+  .plan b { font-size: .8rem; }
+  .plan .price { font-size: 1.1rem; font-weight: 700; }
+  .plan .submit { height: 28px; font-size: .72rem; margin-top: 6px; }
+  .hero { text-align: center; padding: 26px 0 10px; display: grid; justify-items: center; gap: 10px; }
+  .hero h3 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+  .hero p { color: #64748b; font-size: .82rem; }
+  .hero .submit { padding: 0 18px; }
+  .errpage { text-align: center; padding: 40px 0; display: grid; gap: 6px; justify-items: center; }
+  .errpage b { font-size: 2.6rem; letter-spacing: -0.04em; color: #cbd5e1; }
+  .errpage span { font-size: .85rem; color: #64748b; }
+  .sysdialog { position: absolute; inset: 0; background: rgba(15,23,42,0.28); display: grid; place-items: center; }
+  .sysdialog div { position: relative; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px 20px; font-size: .78rem; color: #334155; box-shadow: var(--shadow-lift); min-width: 220px; }
+  .sysdialog div b { display: block; margin-bottom: 6px; }
+  /* Outline drawn by Mokara from the agent's box, anchored to the element. */
+  .hl { position: absolute; inset: -6px; border: 2px solid var(--color-danger); border-radius: 12px; box-shadow: 0 0 0 4px var(--color-danger-soft); pointer-events: none; z-index: 1; }
+  .hl.accent { border-color: var(--color-accent); box-shadow: 0 0 0 4px var(--color-accent-soft); }
+  .hl.warn { border-color: #d97706; box-shadow: 0 0 0 4px var(--color-warning-soft); }
+  .hl::after { content: attr(data-label); position: absolute; right: -2px; top: calc(100% + 6px); font-size: .68rem; font-weight: 700; color: #fff; background: var(--color-danger); padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+  .hl.accent::after { background: var(--color-accent); }
+  .hl.warn::after { background: #d97706; }
+  /* Pixel diff: fade every element except the changed ones. */
+  .pix [data-el]:not(.changed) { opacity: .18; filter: grayscale(1); }
+  .pix .changed { box-shadow: 0 0 0 3px rgba(239,68,68,0.5); background-color: rgba(239,68,68,0.35) !important; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cap { display: flex; justify-content: space-between; font-size: .76rem; color: var(--color-ink-muted); margin-bottom: 8px; }
+  .cap b { color: var(--color-ink); }
+  .slider { position: relative; }
+  .slider .top { position: absolute; inset: 0; overflow: hidden; width: 50%; }
+  .slider .handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--color-accent); transform: translateX(-1px); pointer-events: none; }
+  .slider .handle::after { content: "⇆"; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 28px; height: 28px; border-radius: 50%; background: var(--color-accent); color: #fff; display: grid; place-items: center; font-size: .8rem; box-shadow: var(--shadow-accent); }
+  input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--color-accent); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: .76rem; color: var(--color-ink-muted); align-items: center; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  .log { font: .75rem/1.8 var(--mono); background: var(--color-surface-2); border: 1px solid var(--color-border-soft); padding: 12px 14px; border-radius: 10px; overflow-x: auto; white-space: pre; }
+  .log .t { color: var(--color-ink-faint); }
+  .log .e { color: var(--color-danger-ink); }
+  .log .w { color: var(--color-warning); }
+  .log .i { color: var(--color-ink-muted); }
+
+  /* Overlays */
+  .scrim { position: fixed; inset: 0; background: rgba(15,23,42,0.3); opacity: 0; pointer-events: none; transition: opacity .2s var(--ease-snap); z-index: 40; }
+  body[data-overlay] .scrim { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; top: 0; right: 0; height: 100dvh; width: min(520px, 100vw); background: var(--color-surface-solid); box-shadow: var(--shadow-lift); transform: translateX(100%); transition: transform .25s var(--ease-snap); z-index: 41; display: flex; flex-direction: column; }
+  body[data-overlay="issue"] .drawer { transform: none; }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--color-border-soft); }
+  .drawer-head h2 { font-size: 1.05rem; font-weight: 600; margin: 0; }
+  .drawer-body { padding: 20px 22px; display: grid; gap: 18px; overflow: auto; flex: 1; align-content: start; }
+  .drawer-foot { padding: 16px 22px; border-top: 1px solid var(--color-border-soft); display: flex; gap: 10px; justify-content: flex-end; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: .85rem; }
+  .check input { margin-top: 3px; accent-color: var(--color-accent); }
+  .check small { display: block; color: var(--color-ink-faint); font-size: .76rem; }
+  .preview { font: .75rem/1.7 var(--mono); background: var(--color-surface-2); border: 1px solid var(--color-border-soft); border-radius: 10px; padding: 14px; white-space: pre-wrap; color: var(--color-ink-muted); font-weight: 400; }
+  .preview b { color: var(--color-ink); }
+
+  .modal-wrap { position: fixed; inset: 0; display: grid; place-items: center; z-index: 41; opacity: 0; pointer-events: none; transition: opacity .2s var(--ease-snap); padding: 20px; }
+  body[data-overlay="connect"] #connectModal, body[data-overlay="newflow"] #flowModal, body[data-overlay="run"] #runModal { opacity: 1; pointer-events: auto; }
+  .modal { width: min(540px, 100%); max-height: calc(100dvh - 40px); background: var(--color-surface-solid); border-radius: var(--radius-card); box-shadow: var(--shadow-lift); display: flex; flex-direction: column; overflow: hidden; }
+  .modal.wide { width: min(680px, 100%); }
+  .modal-head { padding: 22px 24px 0; }
+  .modal-head h2 { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .modal-body { padding: 18px 24px; display: grid; gap: 16px; overflow: auto; }
+  .modal-foot { padding: 16px 24px; border-top: 1px solid var(--color-border-soft); display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
+  .modal-foot .grow { flex: 1; }
+  .cmd { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 10px; background: var(--color-surface-2); border: 1px solid var(--color-border-soft); }
+  .cmd code { flex: 1; font: .74rem var(--mono); overflow-x: auto; white-space: nowrap; }
+  .checklist { display: grid; gap: 10px; list-style: none; margin: 0; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--color-border-soft); }
+  .checklist li { display: flex; gap: 10px; align-items: center; font-size: .85rem; }
+  .tick { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: .68rem; font-weight: 700; flex: none; }
+  .tick.done { background: var(--color-success-soft); color: var(--color-success); }
+  .tick.wait { border: 1.5px dashed var(--color-border-strong); color: var(--color-ink-faint); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .url-field { display: flex; align-items: stretch; }
+  .url-field span { display: flex; align-items: center; padding: 0 10px; font: .78rem var(--mono); color: var(--color-ink-faint); background: var(--color-surface-2); border: 1px solid var(--color-border-soft); border-right: 0; border-radius: 10px 0 0 10px; white-space: nowrap; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
+  .url-field span { flex: none; }
+  .url-field .field { flex: 1; min-width: 60px; width: auto; border-radius: 0 10px 10px 0; font-family: var(--mono); font-size: .8rem; }
+  .new-site { display: grid; gap: 12px; padding: 14px; border-radius: 12px; background: var(--color-accent-soft); }
+  .new-site[hidden] { display: none; }
+  .steps-edit { display: grid; gap: 8px; }
+  .steps-edit-head, .step-row { display: grid; grid-template-columns: 22px 1fr 1fr 28px; gap: 8px; align-items: center; }
+  .steps-edit-head { font-size: .72rem; font-weight: 600; color: var(--color-ink-faint); text-transform: uppercase; letter-spacing: .06em; }
+  .step-row .n { font-size: .74rem; font-weight: 700; color: var(--color-ink-faint); text-align: center; }
+  .waiting { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--color-border-strong); font-size: .84rem; color: var(--color-ink-muted); }
+  .waiting .spin { width: 14px; height: 14px; border: 2px solid var(--color-accent); border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
+  .waiting.idle .spin { animation: none; border-color: var(--color-border-strong); }
+  .saved-note { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--color-success-soft); color: var(--color-success); font-size: .82rem; font-weight: 600; }
+  .saved-note[hidden] { display: none; }
+  .demo-link { color: var(--color-ink-faint); font-size: .76rem; text-decoration: underline; text-underline-offset: 2px; }
+  .demo-link:hover { color: var(--color-accent); }
+  .add-step { justify-self: start; color: var(--color-accent); font-weight: 600; font-size: .82rem; padding: 4px 0; }
+
+  .toasts { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); display: grid; gap: 8px; z-index: 60; justify-items: center; pointer-events: none; }
+  .toast { background: var(--color-ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: .84rem; box-shadow: var(--shadow-lift); animation: toast-in .25s var(--ease-snap); display: flex; gap: 8px; align-items: center; }
+  .toast .dot { width: 7px; height: 7px; border-radius: 50%; background: #a5b4fc; }
+  .toast.passed .dot { background: #4ade80; }
+  .toast.failed .dot { background: #f87171; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 50% { opacity: .35; } }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+  @media (max-width: 1280px) { .body-grid { grid-template-columns: 1fr; } .steps { display: flex; gap: 4px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--color-border-soft); } .steps .eyebrow { display: none; } .step { min-width: 190px; } .step::before { display: none; } }
+  @media (max-width: 1080px) { .shell { grid-template-columns: 1fr; } .list-card { min-height: 0; } .list-inner { position: static; } .list-body { max-height: 380px; } .intro-side { align-items: flex-start; } }
+  @media (max-width: 800px) { .app-shell { grid-template-columns: 1fr; } aside.sidebar { display: none; } .compare, .pair, .grid-2 { grid-template-columns: 1fr; } .plans { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-dot"></span><span class="brand-word">MOKARA</span></div>
+    <button class="switcher"><span class="ws-icon">R</span>Rekabytes
+      <svg class="chev-s" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <nav class="primary-nav" aria-label="Primary">
+      <a class="nav-leaf" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 12.5l2.5 2.5L16 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Tasks</a>
+      <a class="nav-leaf" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9H3Z" stroke-linejoin="round"/></svg>mDrive</a>
+      <a class="nav-leaf" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M9 9h6M9 13h4"/></svg>Support</a>
+      <a class="nav-leaf" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>Analytics</a>
+      <a class="nav-leaf active" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18"/><path d="m9 13 2 2 4-4"/><path d="M8 21h8"/></svg>UAT<span class="badge">New</span></a>
+      <div class="nav-sep" role="separator"></div>
+      <a class="nav-leaf" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.8" cy="9.2" r="2.6"/><path d="M16 14.5c2.4.2 4.1 1.7 4.6 4"/></svg>Team</a>
+    </nav>
+    <div class="side-foot">
+      <div class="me"><div class="avatar">R</div><div><b>Rekabytes</b><span>@rekabytes</span></div></div>
+      <button class="btn-base btn-ghost" style="width:100%"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Log out</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="page-header">
+      <div class="crumbs">
+        <span class="muted">Mokara</span><span class="sep">›</span><span>UAT</span>
+        <button class="star icon-btn" aria-label="Star"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg></button>
+      </div>
+      <button class="icon-btn" aria-label="Notifications"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
+    </div>
+
+    <div class="uat">
+      <div class="intro">
+        <div>
+          <p class="muted">Rekabytes</p>
+          <h1>Website testing</h1>
+          <p class="muted">Your agent runs each test in its own browser. Results, screenshots and issues land here.</p>
+        </div>
+        <div class="intro-side">
+          <div class="actions">
+            <button class="btn-base btn-ghost" data-open="connect">Connect an agent</button>
+            <button class="btn-base btn-primary" data-new-flow="">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New test flow</button>
+          </div>
+          <div class="chips" id="chips" aria-label="Connected agents"></div>
+        </div>
+      </div>
+
+      <div class="shell">
+        <section class="card list-card">
+          <div class="list-inner">
+            <div class="list-head">
+              <input class="field" id="search" placeholder="Search flows or URLs" aria-label="Search flows" />
+              <div class="seg" id="filters" role="tablist" aria-label="Filter">
+                <button class="active" data-filter="all">All</button>
+                <button data-filter="failing">Failing</button>
+                <button data-filter="passing">Passing</button>
+                <button data-filter="never">Not run</button>
+              </div>
+              <p class="muted" id="listSummary"></p>
+            </div>
+            <div class="list-body" id="list"></div>
+          </div>
+        </section>
+
+        <section class="card detail" id="detail"></section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Overlays -->
+<div class="scrim" data-close></div>
+
+<aside class="drawer" aria-label="File GitHub issue" id="drawer"></aside>
+
+<div class="modal-wrap" id="connectModal" data-backdrop>
+  <div class="modal" role="dialog" aria-label="Connect an agent">
+    <div class="modal-head">
+      <h2>Connect an agent</h2>
+      <p class="muted">Run this in your terminal. It installs the testing skill and links the agent to Rekabytes.</p>
+    </div>
+    <div class="modal-body">
+      <div class="seg" role="tablist" aria-label="Agent">
+        <button class="active" data-agent-tab="codex">Codex</button>
+        <button data-agent-tab="claude-code">Claude Code</button>
+        <button data-agent-tab="universal">Other</button>
+      </div>
+      <div class="cmd"><code id="cmd">npx skills@latest add rekabytes/mokara --skill mokara-uat --agent codex --yes</code><button class="btn-base btn-ghost btn-small" data-copy>Copy</button></div>
+      <ul class="checklist" id="connectChecklist"></ul>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-base btn-ghost" data-close>Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap" id="flowModal" data-backdrop>
+  <form class="modal wide" role="dialog" aria-label="New test flow" id="flowForm" novalidate>
+    <div class="modal-head">
+      <h2>New test flow</h2>
+      <p class="muted">Pick a website, then write the steps the way you'd explain them to a teammate. Your agent runs it later.</p>
+    </div>
+    <div class="modal-body">
+      <label class="label">Website
+        <select class="field" id="fSite"></select>
+      </label>
+      <div class="new-site" id="fNewSite" hidden>
+        <div class="grid-2">
+          <label class="label">Website name<input class="field" id="fSiteName" placeholder="Customer portal" /></label>
+          <label class="label">Environment
+            <select class="field" id="fSiteEnv"><option>Staging</option><option>Production</option></select>
+          </label>
+        </div>
+        <label class="label">Base URL<input class="field mono" id="fSiteUrl" placeholder="https://portal.example.com" />
+          <span class="hint">Only test sites you own or are allowed to test. The agent won't submit real payments.</span></label>
+      </div>
+      <div class="grid-2">
+        <label class="label">Flow name<input class="field" id="fName" placeholder="Book a demo" /></label>
+        <label class="label">Start page
+          <div class="url-field"><span id="fHost">staging.mokara.app</span><input class="field" id="fPath" value="/" /></div>
+        </label>
+      </div>
+      <div class="steps-edit">
+        <div class="label" style="margin-bottom:2px">Steps</div>
+        <div class="steps-edit-head"><span></span><span>Do this</span><span>Expect this</span><span></span></div>
+        <div id="fSteps" class="steps-edit"></div>
+        <button type="button" class="add-step" data-add-step>+ Add step</button>
+      </div>
+      <div class="grid-2">
+        <label class="label">When it fails
+          <select class="field" id="fOnFail"><option>Let me review before filing</option><option>File a GitHub issue automatically</option></select>
+        </label>
+      </div>
+      <div class="error-banner" id="fError" hidden></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-base btn-ghost" data-close>Cancel</button>
+      <span class="grow"></span>
+      <button type="submit" class="btn-base btn-primary">Save flow</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal-wrap" id="runModal" data-backdrop>
+  <div class="modal" role="dialog" aria-label="Run in your agent">
+    <div class="modal-head">
+      <h2 id="runTitle">Run in your agent</h2>
+      <p class="muted">Mokara can’t start your agent. Paste this into Codex or Claude Code. The <span class="mono">mokara-uat</span> skill reads the flow from Mokara, runs it in the agent’s browser and reports each step back here.</p>
+    </div>
+    <div class="modal-body">
+      <div class="saved-note" id="runSaved" hidden>✓ <span id="runSavedText">Flow saved</span></div>
+      <div class="cmd"><code id="runPrompt">Use mokara-uat to run UAT-4</code><button class="btn-base btn-primary btn-small" data-copy-prompt>Copy</button></div>
+      <div class="waiting idle" id="runWaiting"><span class="spin"></span><span id="runWaitingText">Results show up on this page as soon as the agent starts.</span></div>
+    </div>
+    <div class="modal-foot">
+      <button class="demo-link" data-simulate title="Mockup only">Mockup: pretend the agent picked it up</button>
+      <span class="grow"></span>
+      <button class="btn-base btn-ghost" data-close>Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* ------------------------------------------------------------------ data */
+const AGENTS = {
+  Codex: { logo: 'Cx', cls: 'codex', status: 'ok', label: 'Ready' },
+  'Claude Code': { logo: 'Cl', cls: 'claude', status: 'warn', label: 'Needs browser check' },
+};
+
+const sites = [
+  { id: 'stg', name: 'Mokara app', host: 'staging.mokara.app', env: 'Staging' },
+  { id: 'prod', name: 'Marketing site', host: 'mokara.app', env: 'Production' },
+  { id: 'docs', name: 'Docs', host: 'docs.mokara.app', env: 'Production' },
+];
+
+const PAGES = {
+  signup: { kind: 'form', title: 'Create your account', fields: ['Aina Rahman', 'aina@example.com', '••••••••••••'], button: 'Create account', badError: 'Password must include a symbol', badButtonOff: true, okMsg: 'Welcome to Mokara' },
+  reset: { kind: 'form', title: 'Reset your password', fields: ['aina@example.com'], button: 'Send reset link', okMsg: 'Check your inbox for a reset link.' },
+  task: { kind: 'form', title: 'New task', fields: ['Write release notes', 'Due Friday · High priority'], button: 'Add task', okMsg: 'Task added to Todo.' },
+  upload: { kind: 'form', title: 'Upload files', fields: ['Drop files here or browse'], drop: true, button: 'Upload', okMsg: 'launch-banner.png uploaded' },
+  pricing: { kind: 'plans', plans: [['Free', '$0'], ['Team', '$8'], ['Business', '$16']] },
+  home: { kind: 'hero', title: 'Plan your team’s work', sub: 'Tasks, files and support in one place.', button: 'Start free' },
+  docs: { kind: 'form', title: 'Search the docs', fields: ['mcp setup'], button: 'Search', okMsg: '12 results for “mcp setup”' },
+};
+
+const dur = i => (1.1 + ((i * 0.9) % 2.6)).toFixed(1) + 's';
+
+function mkRun(n, flow, outcome, when, agent = 'Codex', total = '41s') {
+  const results = flow.steps.map((s, i) => {
+    if (outcome === 'passed' || i < outcome.step) return { s: 'passed', d: dur(i) };
+    if (i === outcome.step) return { ...outcome, s: outcome.status, d: outcome.d || '15s' };
+    return { s: 'skipped' };
+  });
+  return { n, agent, when, dur: total, results, status: outcome === 'passed' ? 'passed' : outcome.status };
+}
+
+const SIGNUP_FAIL = {
+  status: 'failed', step: 3, d: '15s', target: 'button', label: 'Stayed disabled', issue: 91,
+  expHtml: 'The button is <mark class="add">enabled</mark>. Clicking it shows <mark class="add">Welcome to Mokara</mark> within 5 seconds.',
+  obsHtml: 'The button stays <mark class="del">disabled</mark>. The form says <mark class="del">Password must include a symbol</mark>, but the password has <code>!</code>.',
+  obs: 'Button stays disabled. Form says "Password must include a symbol".',
+  logs: [['10:14:31', 'e', 'POST /api/auth/validate-password  422'], ['10:14:31', 'e', 'rule "symbol" rejected "!" (allowed: @#$%^&*)'], ['10:14:46', 'w', '"Create account" stayed disabled for 15s']],
+};
+
+const flows = [
+  { id: 'UAT-4', siteId: 'stg', name: 'Sign up with email', path: '/signup', page: 'signup', history: 'pppbpp',
+    steps: [
+      ['Open the sign-up page', 'The sign-up form loads.', null],
+      ['Enter name and work email', 'Both fields accept the values.', 'field:1'],
+      ['Enter a strong password', 'No password error shows.', 'field:2'],
+      ['Click "Create account"', 'The button is enabled. Clicking it shows "Welcome to Mokara" within 5 seconds.', 'button'],
+      ['See the welcome screen', '"Welcome to Mokara" heading is visible.', null],
+      ['Workspace shows in switcher', 'The new workspace is listed.', null],
+    ] },
+  { id: 'UAT-6', siteId: 'stg', name: 'Reset password', path: '/forgot', page: 'reset', history: 'ppppp',
+    steps: [['Open the reset page', 'The reset form loads.', null], ['Enter account email', 'The email field accepts it.', 'field:0'], ['Click "Send reset link"', 'A confirmation message shows.', 'button']] },
+  { id: 'UAT-3', siteId: 'stg', name: 'Upload to mDrive', path: '/files', page: 'upload', history: 'ppfpp',
+    steps: [['Open mDrive', 'The file list loads.', null], ['Choose a 2 MB image', 'The file shows in the upload list.', 'field:0'], ['Click "Upload"', 'The image appears in the folder.', 'button']] },
+  { id: 'UAT-2', siteId: 'stg', name: 'Create a task', path: '/tasks', page: 'task', history: 'pppppp',
+    steps: [['Open Tasks', 'The task list loads.', null], ['Type a title and due date', 'Both fields accept the values.', 'field:0'], ['Click "Add task"', 'The task shows under Todo.', 'button']] },
+  { id: 'UAT-5', siteId: 'prod', name: 'Start free from homepage', path: '/', page: 'home', history: 'ppppp',
+    steps: [['Open the homepage', 'The hero loads.', null], ['Click "Start free"', 'The sign-up page opens.', 'button']] },
+  { id: 'UAT-1', siteId: 'prod', name: 'Pricing page links', path: '/pricing', page: 'pricing', history: 'ppppppp',
+    steps: [['Open the pricing page', 'Three plans are listed.', null], ['Click "Choose Team"', 'The Team checkout opens.', 'card:1']] },
+  { id: 'UAT-7', siteId: 'docs', name: 'Search the docs', path: '/', page: 'docs', history: 'pp',
+    steps: [['Open the docs home', 'The search box is visible.', null], ['Search for "mcp setup"', 'At least one result shows.', 'field:0']] },
+];
+
+const F = id => flows.find(f => f.id === id);
+F('UAT-4').runs = [
+  mkRun(42, F('UAT-4'), SIGNUP_FAIL, '13 Dec, 10:14', 'Codex', '48s'),
+  mkRun(41, F('UAT-4'), 'passed', '12 Dec, 18:02', 'Codex', '39s'),
+  mkRun(40, F('UAT-4'), 'passed', '12 Dec, 09:30', 'Claude Code', '44s'),
+  mkRun(39, F('UAT-4'), { status: 'blocked', step: 0, d: '30s', target: null, shot: 'error503',
+    expHtml: 'The sign-up form loads.', obsHtml: 'Staging returned <mark class="del">503 Service unavailable</mark>. The agent stopped.',
+    obs: 'Staging returned 503 Service unavailable.', logs: [['08:01:12', 'e', 'GET /signup  503']] }, '11 Dec, 08:01', 'Codex', '30s'),
+];
+F('UAT-6').runs = [mkRun(18, F('UAT-6'), 'passed', '13 Dec, 09:58', 'Codex', '22s')];
+F('UAT-3').runs = [
+  mkRun(27, F('UAT-3'), { status: 'blocked', step: 1, d: '20s', target: 'field:0', label: 'Native dialog', shot: 'dialog',
+    expHtml: 'The file shows in the upload list.', obsHtml: 'A <mark class="del">system file picker</mark> opened. The agent can’t control it, so it stopped.',
+    obs: 'System file picker opened; agent cannot control native dialogs.', logs: [['09:40:03', 'w', 'input[type=file] opened a native dialog'], ['09:40:23', 'w', 'Step timed out after 20s']] }, '13 Dec, 09:40', 'Codex', '26s'),
+  mkRun(26, F('UAT-3'), 'passed', '12 Dec, 17:10', 'Codex', '31s'),
+];
+F('UAT-2').runs = [mkRun(55, F('UAT-2'), 'passed', '13 Dec, 10:02', 'Codex', '19s')];
+F('UAT-5').runs = [mkRun(12, F('UAT-5'), 'passed', '13 Dec, 07:45', 'Claude Code', '12s')];
+F('UAT-1').runs = [mkRun(33, F('UAT-1'), 'passed', '13 Dec, 07:44', 'Codex', '14s')];
+F('UAT-7').runs = [mkRun(4, F('UAT-7'), 'passed', '12 Dec, 16:20', 'Codex', '9s')];
+
+let nextFlowNo = 8;
+let nextIssue = 92;
+
+/* ----------------------------------------------------------------- state */
+const state = { flowId: 'UAT-4', runIdx: 0, step: null, view: 'current', filter: 'all', query: '', collapsed: {}, running: null, sliderPos: 50, agentTab: 'codex', flowDraftSite: 'stg', draftSteps: [] };
+
+/* --------------------------------------------------------------- helpers */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const site = id => sites.find(s => s.id === id);
+const flow = () => flows.find(f => f.id === state.flowId);
+const run = (f = flow()) => f && f.runs[state.runIdx];
+const statusOf = f => f.runs[0] ? f.runs[0].status : 'never';
+const STATUS_LABEL = { passed: 'Passed', failed: 'Failed', blocked: 'Blocked', running: 'Running', queued: 'Queued', never: 'Not run', skipped: 'Skipped', pending: 'Not run' };
+const pill = (s, text) => `<span class="pill ${s === 'never' || s === 'pending' || s === 'skipped' ? '' : s}"><span class="dot"></span>${text || STATUS_LABEL[s]}</span>`;
+
+function defaultStep(r, f) {
+  if (!r) return 0;
+  const i = r.results.findIndex(x => ['failed', 'blocked', 'running'].includes(x.s));
+  return i >= 0 ? i : f.steps.length - 1;
+}
+
+function toast(msg, tone = '') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + tone;
+  t.innerHTML = `<span class="dot"></span>${msg}`;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+const ICON = {
+  chev: closed => `<svg class="chev${closed ? ' closed' : ''}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>`,
+  plus: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  copy: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  play: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  link: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+  close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  monitor: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18"/><path d="M8 21h8"/></svg>',
+};
+
+/* ------------------------------------------------------ fake screenshots */
+function renderPage(f, opts = {}) {
+  const spec = PAGES[f.page] || PAGES.task;
+  const { bad = false, target = null, tone = null, label = '', pix = false, shot = null, after = false } = opts;
+  const el = (key, cls, inner) => {
+    const changed = pix && key === target ? ' changed' : '';
+    const hl = !pix && tone && key === target ? `<span class="hl ${tone}" data-label="${esc(label)}"></span>` : '';
+    return `<div class="${cls}${changed}" data-el>${inner}${hl}</div>`;
+  };
+  const nav = `<div class="site-nav"><div class="logo" data-el></div><div class="links" data-el><i></i><i></i><i></i></div></div>`;
+  if (shot === 'error503') return nav + `<div class="errpage" data-el><b>503</b><span>Service unavailable</span></div>`;
+  let body = '';
+  if (spec.kind === 'form') {
+    body = `<div class="form"><h4 data-el>${esc(spec.title)}</h4>` +
+      spec.fields.map((v, i) => el('field:' + i, 'in' + (spec.drop && i === 0 ? ' drop' : ''), esc(v))).join('') +
+      el('button', 'submit' + (bad && spec.badButtonOff ? ' off' : ''), esc(spec.button)) +
+      (bad && spec.badError ? el('error', 'err', esc(spec.badError)) : '') +
+      (!bad && after && spec.okMsg ? `<div class="ok-msg" data-el>✓ ${esc(spec.okMsg)}</div>` : '') + '</div>';
+  } else if (spec.kind === 'plans') {
+    body = `<div class="plans">` + spec.plans.map(([n, p], i) =>
+      el('card:' + i, 'plan', `<b>${n}</b><span class="price">${p}<small style="font-size:.7rem;color:#94a3b8">/user</small></span><div class="submit">Choose ${n}</div>`)).join('') + '</div>';
+  } else if (spec.kind === 'hero') {
+    body = `<div class="hero"><h3 data-el>${esc(spec.title)}</h3><p data-el>${esc(spec.sub)}</p>${el('button', 'submit', esc(spec.button))}</div>`;
+  }
+  const dialog = shot === 'dialog' ? `<div class="sysdialog"><div><b>Open file</b>System dialog · Desktop › Pictures<br><br><span style="color:#94a3b8">Agent can’t click here</span></div></div>` : '';
+  return nav + body + dialog;
+}
+
+function shotFrame(f, inner, { bar = true, pix = false, id = '' } = {}) {
+  const host = site(f.siteId).host + f.path;
+  return `<div class="shot${pix ? ' pix' : ''}" ${id ? `id="${id}"` : ''}>${bar ? `<div class="shot-bar"><i></i><i></i><i></i><span>${esc(pix ? 'Changed pixels vs last passing run · 2.8%' : host)}</span></div>` : ''}<div class="site">${inner}</div></div>`;
+}
+
+/* -------------------------------------------------------------- renders */
+function renderChips() {
+  $('#chips').innerHTML = Object.entries(AGENTS).map(([name, a]) => {
+    const busy = state.running && state.running.agent === name;
+    return `<button class="chip" data-open="connect"><span class="chip-logo ${a.cls}">${a.logo}</span>${name}<span class="chip-status ${busy ? 'busy' : a.status}">${busy ? 'Running ' + state.running.flowId : a.label}</span></button>`;
+  }).join('');
+}
+
+function matches(f) {
+  const q = state.query.trim().toLowerCase();
+  const s = statusOf(f);
+  const okFilter = state.filter === 'all' || (state.filter === 'failing' && ['failed', 'blocked'].includes(s)) ||
+    (state.filter === 'passing' && s === 'passed') || (state.filter === 'never' && s === 'never');
+  const hay = (f.name + ' ' + f.id + ' ' + site(f.siteId).host + f.path + ' ' + site(f.siteId).name).toLowerCase();
+  return okFilter && (!q || hay.includes(q));
+}
+
+function runBar(f) {
+  const old = f.history.split('');
+  const recent = f.runs.slice().reverse().map(r => ({ passed: 'p', failed: 'f', blocked: 'b', running: 'r' }[r.status]));
+  const all = old.concat(recent).slice(-8);
+  while (all.length < 8) all.unshift('');
+  return `<div class="runs">${all.map(c => `<i class="${c}"></i>`).join('')}</div>`;
+}
+
+function renderList() {
+  const failing = flows.filter(f => ['failed', 'blocked'].includes(statusOf(f))).length;
+  $('#listSummary').textContent = `${flows.length} flows on ${sites.length} websites · ${failing} failing`;
+  const narrowed = state.query || state.filter !== 'all';
+  const html = sites.map(s => {
+    const fl = flows.filter(f => f.siteId === s.id && matches(f));
+    if (!fl.length && narrowed) return '';
+    const collapsed = state.collapsed[s.id] && !narrowed;
+    const rows = fl.map(f => `
+      <button class="flow" data-flow="${f.id}" data-selected="${f.id === state.flowId}">
+        <div class="flow-top"><span class="muted mono">${f.id}</span>${pill(statusOf(f))}</div>
+        <p class="flow-name">${esc(f.name)}</p>
+        <p class="flow-url">${esc(f.path)}</p>
+        ${runBar(f)}
+      </button>`).join('');
+    return `<div class="group">
+      <div class="group-head">
+        <button class="group-toggle" data-toggle-site="${s.id}" aria-expanded="${!collapsed}">
+          ${ICON.chev(collapsed)}
+          <span class="site-fav">${esc(s.name[0])}</span>
+          <span class="group-name"><b>${esc(s.name)}</b><span class="mono">${esc(s.host)}</span></span>
+        </button>
+        <span class="group-count">${fl.length}</span>
+        <span class="pill ${s.env === 'Production' ? 'prod' : ''}">${s.env}</span>
+        <button class="icon-btn sm" data-new-flow="${s.id}" aria-label="Add a flow to ${esc(s.name)}" title="Add a flow">${ICON.plus}</button>
+      </div>
+      ${collapsed ? '' : (rows || `<p class="muted empty-row">No flows yet. <button data-new-flow="${s.id}">Add the first one</button></p>`)}
+    </div>`;
+  }).join('');
+  $('#list').innerHTML = html || `<div class="no-results"><p class="muted">No flows match.</p></div>`;
+}
+
+function renderDetail() {
+  const f = flow();
+  if (!f) { $('#detail').innerHTML = `<div class="panel"><div class="state-box"><h3>Pick a flow</h3></div></div>`; return; }
+  const s = site(f.siteId);
+  const r = run(f);
+  if (state.step === null) state.step = defaultStep(r, f);
+  const isRunning = state.running && state.running.flowId === f.id;
+  const counts = r ? ['passed', 'failed', 'blocked', 'skipped'].map(k => [k, r.results.filter(x => x.s === k).length]).filter(([, n]) => n) : [];
+
+  const head = `
+    <div class="run-head">
+      <div>
+        <h2>${esc(f.name)}</h2>
+        <div class="meta">
+          <a href="#" title="Open the page">${esc(s.host + f.path)} ↗</a>
+          ${r ? `<span>Run <b>#${r.n}</b></span><span>by <b>${r.agent}</b></span><span>${r.when}</span><span><b>${r.status === 'running' ? 'running…' : r.dur}</b></span>` : '<span>No runs yet</span>'}
+        </div>
+      </div>
+      <div class="run-stats">
+        ${counts.map(([k, n]) => `<span class="pill ${k === 'skipped' ? '' : k}">${n} ${k}</span>`).join('')}
+        ${f.runs.length ? `<select class="field" id="runSelect" aria-label="Run history" ${isRunning ? 'disabled' : ''}>${f.runs.map((x, i) => `<option value="${i}" ${i === state.runIdx ? 'selected' : ''}>Run #${x.n} · ${STATUS_LABEL[x.status]}</option>`).join('')}</select>` : ''}
+        ${isRunning ? `<span class="pill running"><span class="dot"></span>${state.running.agent} is reporting</span>` : `<button class="btn-base btn-primary btn-small" data-run-prompt="0">${ICON.copy}Copy run prompt</button>`}
+      </div>
+    </div>`;
+
+  const results = r ? r.results : f.steps.map(() => ({ s: 'pending' }));
+  const rail = `<nav class="steps" aria-label="Steps"><p class="eyebrow">Steps</p>` + f.steps.map(([t], i) => {
+    const x = results[i];
+    const sub = { passed: x.d, failed: 'Failed after ' + x.d, blocked: 'Blocked after ' + x.d, skipped: 'Skipped', running: 'Running…', queued: 'Waiting', pending: 'Not run yet' }[x.s];
+    const glyph = { passed: '✓', failed: '!', blocked: '‖', running: '' }[x.s] ?? (i + 1);
+    return `<button class="step ${x.s}" data-step="${i}" data-selected="${i === state.step}"><span class="step-dot ${x.s}">${glyph}</span><span class="step-text">${esc(t)}<small class="${x.s}">${sub}</small></span></button>`;
+  }).join('') + `</nav>`;
+
+  $('#detail').innerHTML = head + `<div class="body-grid">${rail}<div class="panel"><div class="panel-inner" id="panel">${renderPanel(f, r)}</div></div></div>`;
+  syncSlider();
+}
+
+function renderPanel(f, r) {
+  const i = state.step;
+  const [title, expected, focus] = f.steps[i];
+  const x = r ? r.results[i] : { s: 'pending' };
+  const n = f.steps.length;
+  const dis = state.running ? 'disabled' : '';
+  const headActions = {
+    failed: `<button class="btn-base btn-ghost btn-small" data-run-prompt="${i}" ${dis}>Re-run from here</button><button class="btn-base btn-primary btn-small" data-open="issue">${x.issue ? 'Update issue' : 'File issue'}</button>`,
+    blocked: `<button class="btn-base btn-ghost btn-small" data-run-prompt="${i}" ${dis}>Re-run from here</button><button class="btn-base btn-primary btn-small" data-open="issue">${x.issue ? 'Update issue' : 'File issue'}</button>`,
+    passed: `<button class="btn-base btn-ghost btn-small" data-run-prompt="${i}" ${dis}>Re-run from here</button>`,
+  }[x.s] || '';
+  const head = `<div class="panel-head"><div><p class="muted">Step ${i + 1} of ${n}</p><h2>${esc(title)}</h2></div><div class="actions">${pill(x.s)}${headActions}</div></div>`;
+
+  if (x.s === 'pending' || x.s === 'queued') {
+    return head + `<div class="state-box"><div class="state-icon">${ICON.monitor}</div><h3>${x.s === 'queued' ? 'Waiting for earlier steps' : 'This flow hasn’t run yet'}</h3>
+      <p class="muted">Expect: ${esc(expected)}</p>
+      ${x.s === 'pending' ? `<p class="muted">Paste the run prompt into Codex or Claude Code. Results appear here step by step.</p><button class="btn-base btn-primary" data-run-prompt="0" ${dis}>${ICON.copy}Copy run prompt</button>` : ''}</div>`;
+  }
+  if (x.s === 'running') {
+    return head + `<div class="state-box"><div class="state-icon"><span class="step-dot running" style="background:none"></span></div><h3>${r.agent} is on this step</h3><p class="muted">Expect: ${esc(expected)}</p></div>`;
+  }
+  if (x.s === 'skipped') {
+    const at = r.results.findIndex(y => ['failed', 'blocked'].includes(y.s));
+    return head + `<div class="state-box"><h3>Not run</h3><p class="muted">The agent stopped at step ${at + 1}, so this step was skipped.</p><button class="btn-base btn-ghost btn-small" data-step="${at}">Go to step ${at + 1}</button></div>`;
+  }
+
+  const logs = x.logs || [[(r.when.split(', ')[1] || '10:00') + ':0' + i, 'i', 'No console errors · 0 failed requests']];
+  const logHtml = `<div><p class="eyebrow">Console and network</p><div class="log">${logs.map(([t, k, m]) => `<span class="t">${t}</span>  <span class="${k}">${esc(m)}</span>`).join('\n')}</div></div>`;
+
+  if (x.s === 'passed') {
+    const shot = renderPage(f, { target: focus, tone: focus ? 'accent' : null, label: 'Agent acted here', after: i === n - 1 });
+    return head + `<div class="compare single"><div class="compare-box expected"><div class="k">✓ Matched expectation</div><p>${esc(expected)}</p></div></div>
+      <div><p class="eyebrow">Screenshot</p>${shotFrame(f, shot)}</div>` + logHtml;
+  }
+
+  // failed or blocked
+  const baseline = f.runs.slice(state.runIdx + 1).find(y => y.status === 'passed');
+  const issueNote = x.issue ? `<div class="notice">${ICON.link}<span>Linked to <a href="#">rekabytes/mokara#${x.issue}</a>. Filing again adds this run as a comment.</span></div>` : '';
+  const tone = x.s === 'blocked' ? 'warn' : 'danger';
+  const views = baseline ? ['current', 'side', 'slider', 'pixel'] : ['current'];
+  if (!views.includes(state.view)) state.view = 'current';
+  const tabs = views.length > 1 ? `<div class="seg" role="tablist" aria-label="Screenshot view">${views.map(v => `<button class="${v === state.view ? 'active' : ''}" data-view="${v}">${{ current: 'Current', side: 'Side by side', slider: 'Slider', pixel: 'Pixel diff' }[v]}</button>`).join('')}</div>` : `<span class="muted">No passing run to compare yet</span>`;
+
+  let view = '';
+  if (state.view === 'current') view = shotFrame(f, renderPage(f, { bad: true, target: x.target, tone: x.target ? tone : null, label: x.label || 'Here', shot: x.shot }));
+  if (state.view === 'side') view = `<div class="pair">
+      <div><div class="cap"><span><b>Baseline</b> · Run #${baseline.n}, passed</span><span>${baseline.when}</span></div>${shotFrame(f, renderPage(f, {}), { bar: false })}</div>
+      <div><div class="cap"><span><b>This run</b> · #${r.n}, ${x.s}</span><span>${r.when}</span></div>${shotFrame(f, renderPage(f, { bad: true, target: x.target, tone: x.target ? tone : null, label: 'Changed', shot: x.shot }), { bar: false })}</div></div>`;
+  if (state.view === 'slider') view = `<div class="cap"><span>← <b>Baseline</b> #${baseline.n}</span><span><b>This run</b> #${r.n} →</span></div>
+      <div class="slider" id="sliderBox">${shotFrame(f, renderPage(f, { bad: true, shot: x.shot }))}
+        <div class="top" id="sliderTop">${shotFrame(f, renderPage(f, {}), { id: 'sliderInner' })}</div><div class="handle" id="sliderHandle"></div></div>
+      <input type="range" min="0" max="100" value="${state.sliderPos}" id="range" aria-label="Compare baseline and this run" />`;
+  if (state.view === 'pixel') view = shotFrame(f, renderPage(f, { bad: true, target: x.target || 'button', pix: true, shot: x.shot }), { pix: true }) +
+      `<div class="legend"><span><i style="background:rgba(239,68,68,.45)"></i>Changed</span><span>Threshold 1%</span><span class="pill">Later release</span></div>`;
+
+  return head + issueNote + `
+    <div><p class="eyebrow">Expected vs observed</p>
+      <div class="compare">
+        <div class="compare-box expected"><div class="k">Expected</div><p>${x.expHtml || esc(expected)}</p></div>
+        <div class="compare-box observed ${x.s}"><div class="k">${x.s === 'blocked' ? 'Why it stopped' : 'Observed'}</div><p>${x.obsHtml || esc(x.obs)}</p></div>
+      </div></div>
+    <div><div class="section-head"><p class="eyebrow">Screenshot</p>${tabs}</div>${view}</div>` + logHtml;
+}
+
+function syncSlider() {
+  const box = document.getElementById('sliderBox');
+  if (!box) return;
+  document.getElementById('sliderInner').style.width = box.clientWidth + 'px';
+  document.getElementById('sliderTop').style.width = state.sliderPos + '%';
+  document.getElementById('sliderHandle').style.left = state.sliderPos + '%';
+}
+
+function renderAll() { renderChips(); renderList(); renderDetail(); }
+
+/* ---------------------------------------------------------- issue drawer */
+function renderDrawer() {
+  const f = flow(), r = run(f), x = r.results[state.step];
+  const s = site(f.siteId);
+  const done = f.steps.slice(0, state.step + 1).map(([t], i) => `${i + 1}. ${t}`).join('\n');
+  $('#drawer').innerHTML = `
+    <div class="drawer-head"><h2>${x.issue ? 'Update GitHub issue' : 'File GitHub issue'}</h2><button class="icon-btn" data-close aria-label="Close">${ICON.close}</button></div>
+    <div class="drawer-body">
+      ${x.issue ? `<div class="notice">${ICON.link}<span>This matches open issue <b>#${x.issue}</b>. We’ll add run #${r.n} as a comment.</span></div>` : ''}
+      <label class="label">Repository<select class="field"><option>rekabytes/mokara</option><option>rekabytes/mokara-site</option><option>rekabytes/mokara-docs</option></select></label>
+      <div style="display:grid;gap:12px">
+        <label class="check"><input type="checkbox" checked><span>Attach the screenshot<small>I checked it and it shows no private data.</small></span></label>
+        <label class="check"><input type="checkbox" checked><span>Include console and network log</span></label>
+        <label class="check"><input type="checkbox"><span>File automatically next time<small>Only for this flow. You can turn it off later.</small></span></label>
+      </div>
+      <div class="label">Preview
+<div class="preview"><b>${esc(f.name)} fails at step ${state.step + 1}: ${esc(f.steps[state.step][0])}</b>
+
+Flow: ${f.id} · Run #${r.n} (${r.agent})
+URL: ${esc(s.host + f.path)}
+
+<b>Steps</b>
+${esc(done)}
+
+<b>Expected</b>
+${esc(f.steps[state.step][1])}
+
+<b>Observed</b>
+${esc(x.obs)}
+${(x.logs || []).filter(l => l[1] === 'e').map(l => esc(l[2])).join('\n')}
+
+[screenshot: ${f.id.toLowerCase()}-run-${r.n}-step-${state.step + 1}.png]</div></div>
+    </div>
+    <div class="drawer-foot">
+      ${x.issue ? `<button class="btn-base btn-ghost" data-submit-issue="new">File as new issue</button><button class="btn-base btn-primary" data-submit-issue="comment">Comment on #${x.issue}</button>`
+                : `<button class="btn-base btn-ghost" data-close>Cancel</button><button class="btn-base btn-primary" data-submit-issue="new">File issue</button>`}
+    </div>`;
+}
+
+/* ------------------------------------------------------- connect modal */
+function renderConnect() {
+  $('#cmd').textContent = `npx skills@latest add rekabytes/mokara --skill mokara-uat --agent ${state.agentTab} --yes`;
+  const steps = { codex: [1, 1, 1], 'claude-code': [1, 1, 0], universal: [0, 0, 0] }[state.agentTab];
+  const labels = ['Skill installed', 'Signed in to Mokara and approved website testing', 'Browser check passed'];
+  $('#connectChecklist').innerHTML = labels.map((l, i) => steps[i]
+    ? `<li><span class="tick done">✓</span>${l}</li>`
+    : `<li><span class="tick wait">${i + 1}</span><span>${l}${i === 2 && steps[1] ? ' <span class="muted">· waiting for the agent to open a page</span>' : ''}</span></li>`).join('');
+}
+
+/* ------------------------------------------------------ new flow modal */
+function openFlowModal(siteId) {
+  state.flowDraftSite = siteId || state.flowDraftSite || 'stg';
+  state.draftSteps = [['Open the page', 'The page loads.'], ['', '']];
+  $('#fSite').innerHTML = sites.map(s => `<option value="${s.id}">${esc(s.name)} · ${esc(s.host)}</option>`).join('') + `<option value="__new">+ Add a new website…</option>`;
+  $('#fSite').value = site(state.flowDraftSite) ? state.flowDraftSite : 'stg';
+  ['#fName', '#fSiteName', '#fSiteUrl'].forEach(s => { $(s).value = ''; $(s).removeAttribute('aria-invalid'); });
+  $('#fPath').value = '/';
+  $('#fError').hidden = true;
+  syncSiteFields();
+  renderDraftSteps();
+  openOverlay('newflow');
+  setTimeout(() => $('#fName').focus(), 50);
+}
+function syncSiteFields() {
+  const v = $('#fSite').value;
+  $('#fNewSite').hidden = v !== '__new';
+  $('#fHost').textContent = v === '__new' ? (($('#fSiteUrl').value || 'your-site.com').replace(/^https?:\/\//, '').replace(/\/.*$/, '')) : site(v).host;
+}
+function renderDraftSteps() {
+  $('#fSteps').innerHTML = state.draftSteps.map(([a, e], i) => `
+    <div class="step-row"><span class="n">${i + 1}</span>
+      <input class="field" data-draft="${i}:0" value="${esc(a)}" placeholder="Click “Book a demo”" aria-label="Step ${i + 1} action" />
+      <input class="field" data-draft="${i}:1" value="${esc(e)}" placeholder="The booking form opens" aria-label="Step ${i + 1} expected result" />
+      <button type="button" class="icon-btn sm" data-remove-step="${i}" aria-label="Remove step ${i + 1}" ${state.draftSteps.length === 1 ? 'disabled' : ''}>${ICON.x}</button>
+    </div>`).join('');
+}
+function saveFlow() {
+  const err = m => { $('#fError').textContent = m; $('#fError').hidden = false; };
+  const URL_RE = /^https?:\/\/[^\s/]+\.[^\s/]+/;
+  let siteId = $('#fSite').value;
+  let newSite = null;
+  if (siteId === '__new') {
+    const name = $('#fSiteName').value.trim(), url = $('#fSiteUrl').value.trim();
+    $('#fSiteName').setAttribute('aria-invalid', !name);
+    $('#fSiteUrl').setAttribute('aria-invalid', !URL_RE.test(url));
+    if (!name || !URL_RE.test(url)) return err('Add a website name and a full URL that starts with https://');
+    const host = url.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (sites.some(s => s.host === host)) return err(host + ' is already one of your websites. Pick it from the list.');
+    newSite = { id: 'site' + Date.now(), name, host, env: $('#fSiteEnv').value };
+    siteId = newSite.id;
+  }
+  const name = $('#fName').value.trim();
+  $('#fName').setAttribute('aria-invalid', !name);
+  const steps = state.draftSteps.filter(([a]) => a.trim()).map(([a, e]) => [a.trim(), e.trim() || 'It works as described.', null]);
+  if (!name) return err('Give the flow a name.');
+  if (!steps.length) return err('Add at least one step.');
+  if (newSite) sites.push(newSite);
+  let path = $('#fPath').value.trim() || '/';
+  if (!path.startsWith('/')) path = '/' + path;
+  steps[steps.length - 1][2] = 'button';
+  const id = 'UAT-' + nextFlowNo++;
+  const last = steps[steps.length - 1];
+  PAGES['new-' + id] = { kind: 'form', title: name, fields: ['Your name', 'you@example.com'], button: last[0].replace(/^(click|press|tap)\s+/i, '').replace(/[“”"]/g, '').slice(0, 24) || 'Continue', okMsg: last[1] };
+  const f = { id, siteId, name, path, page: 'new-' + id, history: '', steps, runs: [] };
+  flows.push(f);
+  state.collapsed[siteId] = false;
+  state.filter = 'all'; state.query = ''; $('#search').value = '';
+  document.querySelectorAll('#filters button').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+  selectFlow(f.id);
+  closeOverlay();
+  requestAnimationFrame(() => document.querySelector(`[data-flow="${f.id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  openRunModal(0, `${f.id} saved to ${site(siteId).name}`);
+}
+
+/* ------------------------------------------------------- simulated run */
+function runTest(from) {
+  const f = flow();
+  if (state.running) return;
+  const prev = f.runs[0];
+  const agent = AGENTS[prev?.agent]?.status === 'ok' ? prev.agent : 'Codex';
+  const n = (prev ? prev.n : 0) + 1;
+  // A failed flow fails again at the same step; blocked and new flows pass.
+  const repeat = prev && prev.status === 'failed' ? prev.results.findIndex(x => x.s === 'failed') : -1;
+  const r = { n, agent, when: 'Today, ' + new Date().toTimeString().slice(0, 5), dur: '', status: 'running',
+    results: f.steps.map((_, i) => (i < from && prev && prev.results[i].s === 'passed') ? { ...prev.results[i] } : { s: 'queued' }) };
+  f.runs.unshift(r);
+  state.runIdx = 0; state.running = { flowId: f.id, agent }; state.view = 'current';
+  toast(`${agent} started run #${n} · reported through MCP`);
+  let i = r.results.findIndex(x => x.s === 'queued');
+  let secs = 0;
+  const here = () => state.flowId === f.id && state.runIdx === 0;
+  const finish = status => {
+    r.status = status; r.dur = (secs + 4) + 's'; state.running = null;
+    if (status === 'passed' && here()) state.step = f.steps.length - 1;
+    renderAll();
+    const failAt = r.results.findIndex(x => x.s === 'failed');
+    toast(status === 'passed' ? `Run #${n} passed · ${esc(f.name)}` : `Run #${n} failed at step ${failAt + 1}${r.results[failAt].issue ? ' · same as #' + r.results[failAt].issue : ''}`, status);
+  };
+  const tick = () => {
+    if (i < 0 || i >= f.steps.length) return finish('passed');
+    r.results[i] = { s: 'running' };
+    if (here()) state.step = i;
+    renderAll();
+    setTimeout(() => {
+      secs += 2 + i;
+      if (i === repeat) {
+        r.results[i] = { ...prev.results[i], s: 'failed' };
+        for (let k = i + 1; k < f.steps.length; k++) r.results[k] = { s: 'skipped' };
+        if (here()) state.step = i;
+        return finish('failed');
+      }
+      r.results[i] = { s: 'passed', d: dur(i) };
+      i++; tick();
+    }, 900);
+  };
+  renderAll();
+  setTimeout(tick, 700);
+}
+
+/* ------------------------------------------------------- run prompt */
+function openRunModal(from, savedMsg) {
+  const f = flow();
+  state.runFrom = from;
+  $('#runTitle').textContent = from ? `Re-run from step ${from + 1}` : 'Run in your agent';
+  $('#runPrompt').textContent = `Use mokara-uat to run ${f.id}` + (from ? ` from step ${from + 1}` : '');
+  $('#runSaved').hidden = !savedMsg;
+  $('#runSavedText').textContent = savedMsg || '';
+  $('#runWaiting').classList.add('idle');
+  $('#runWaitingText').textContent = 'Results show up on this page as soon as the agent starts.';
+  document.querySelector('[data-copy-prompt]').textContent = 'Copy';
+  openOverlay('run');
+}
+function startSimulatedRun() {
+  closeOverlay();
+  setTimeout(() => runTest(state.runFrom || 0), 200);
+}
+
+/* --------------------------------------------------------------- events */
+function selectFlow(id) {
+  state.flowId = id; state.runIdx = 0; state.step = null; state.view = 'current';
+  renderList(); renderDetail();
+}
+function openOverlay(name) { document.body.dataset.overlay = name; }
+function closeOverlay() { delete document.body.dataset.overlay; }
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a, [data-close], [data-backdrop]');
+  if (!t) return;
+  const d = t.dataset;
+  if ('backdrop' in d) { if (e.target === t) closeOverlay(); return; }
+  if (t.tagName === 'A' && t.getAttribute('href') === '#') e.preventDefault();
+  if ('close' in d) return closeOverlay();
+  if (d.flow) return selectFlow(d.flow);
+  if (d.step !== undefined) { state.step = +d.step; state.view = 'current'; return renderDetail(); }
+  if (d.toggleSite) { state.collapsed[d.toggleSite] = !state.collapsed[d.toggleSite]; return renderList(); }
+  if (d.newFlow !== undefined) return openFlowModal(d.newFlow);
+  if (d.view) { state.view = d.view; $('#panel').innerHTML = renderPanel(flow(), run()); return syncSlider(); }
+  if (d.runPrompt !== undefined) return openRunModal(+d.runPrompt);
+  if ('copyPrompt' in d) {
+    navigator.clipboard?.writeText($('#runPrompt').textContent);
+    t.textContent = 'Copied';
+    $('#runWaiting').classList.remove('idle');
+    $('#runWaitingText').textContent = 'Waiting for an agent to pick it up…';
+    return;
+  }
+  if ('simulate' in d) return startSimulatedRun();
+  if (d.filter) {
+    state.filter = d.filter;
+    document.querySelectorAll('#filters button').forEach(b => b.classList.toggle('active', b === t));
+    return renderList();
+  }
+  if (d.open === 'issue') { renderDrawer(); return openOverlay('issue'); }
+  if (d.open === 'connect') { renderConnect(); return openOverlay('connect'); }
+  if (d.agentTab) {
+    state.agentTab = d.agentTab;
+    t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === t));
+    return renderConnect();
+  }
+  if ('copy' in d) { navigator.clipboard?.writeText($('#cmd').textContent); t.textContent = 'Copied'; return setTimeout(() => t.textContent = 'Copy', 1200); }
+  if ('addStep' in d) { state.draftSteps.push(['', '']); renderDraftSteps(); return $(`[data-draft="${state.draftSteps.length - 1}:0"]`).focus(); }
+  if (d.removeStep !== undefined) { state.draftSteps.splice(+d.removeStep, 1); return renderDraftSteps(); }
+  if (d.submitIssue) {
+    const r = run(), x = r.results[state.step];
+    let msg;
+    if (d.submitIssue === 'comment') msg = `Added run #${r.n} to rekabytes/mokara#${x.issue}`;
+    else { x.issue = nextIssue++; msg = `Filed rekabytes/mokara#${x.issue}`; }
+    closeOverlay(); renderDetail(); return toast(msg, 'passed');
+  }
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'search') { state.query = e.target.value; renderList(); }
+  if (e.target.id === 'range') { state.sliderPos = +e.target.value; syncSlider(); }
+  if (e.target.dataset.draft) { const [i, k] = e.target.dataset.draft.split(':'); state.draftSteps[i][k] = e.target.value; }
+  if (e.target.id === 'fSiteUrl') syncSiteFields();
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'runSelect') { state.runIdx = +e.target.value; state.step = null; state.view = 'current'; renderDetail(); }
+  if (e.target.id === 'fSite') { syncSiteFields(); if (e.target.value === '__new') $('#fSiteName').focus(); }
+});
+$('#flowForm').addEventListener('submit', e => { e.preventDefault(); saveFlow(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOverlay(); });
+window.addEventListener('resize', syncSlider);
+
+renderAll();
+</script>
+</body>
+</html>

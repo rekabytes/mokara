@@ -1,0 +1,129 @@
+<template>
+  <style>
+    #root {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .task-card {
+      position: absolute;
+      width: 480px;
+      height: 320px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      left: 720px;
+      top: 380px;
+      padding: 32px;
+    }
+
+    .title-field {
+      width: 100%;
+      height: 48px;
+      border: 2px solid #3b82f6;
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      font-weight: 500;
+      padding: 0 16px;
+      color: #0f172a;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      line-height: 48px;
+    }
+
+    .description-field {
+      width: 100%;
+      height: 80px;
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      padding: 12px 16px;
+      margin-top: 16px;
+      color: #64748b;
+      resize: none;
+    }
+
+    .cursor {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    }
+
+    .cursor-shape {
+      fill: white;
+      stroke: black;
+      stroke-width: 1.5;
+    }
+
+    .typed-text {
+      display: inline;
+    }
+  </style>
+
+  <div data-hf-id="hf-uimd" id="root" data-composition-id="02-title-entry">
+    <!-- Task Card -->
+    <div data-hf-id="hf-qv0v" id="task-card" class="task-card clip" data-start="0" data-duration="35" data-track-index="1">
+      <div data-hf-id="hf-23tt" class="title-field">
+        <span data-hf-id="hf-bofz" id="typed-text" class="typed-text"></span>
+      </div>
+      <textarea data-hf-id="hf-m0fh" id="description-field" class="description-field" placeholder="Add description..." readonly style="opacity: 0;"></textarea>
+    </div>
+
+    <!-- Cursor -->
+    <div data-hf-id="hf-fi0e" id="cursor" class="cursor clip" data-start="0" data-duration="35" data-track-index="2">
+      <svg data-hf-id="hf-uwgg" viewBox="0 0 24 36" width="48" height="72">
+        <path data-hf-id="hf-xtmp" class="cursor-shape" d="M2 2 L2 28 L8 22 L12 32 L16 30 L12 20 L20 20 Z"/>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    const titleText = "Launch new website";
+    const typingDuration = 2.5; // Total typing duration
+    const letterDelay = typingDuration / titleText.length;
+
+    // Cursor positioned at title field from previous frame
+    tl.set('#cursor', { x: 780, y: 425 }, 0);
+
+    // Type each letter
+    titleText.split('').forEach((letter, index) => {
+      tl.to('#typed-text', {
+        duration: 0,
+        onStart: () => {
+          document.getElementById('typed-text').textContent = titleText.substring(0, index + 1);
+        }
+      }, index * letterDelay);
+    });
+
+    // Card morphs to show description field
+    tl.to('#task-card', {
+      height: 340,
+      duration: 0.4,
+      ease: 'power2.inOut'
+    }, 2.2);
+
+    // Description field fades in
+    tl.to('#description-field', {
+      opacity: 1,
+      duration: 0.3
+    }, 2.3);
+
+    // Cursor moves down to description
+    tl.to('#cursor', {
+      y: 525,
+      duration: 0.4,
+      ease: 'power2.inOut'
+    }, 2.6);
+
+    window.__timelines['02-title-entry'] = tl;
+  </script>
+</template>

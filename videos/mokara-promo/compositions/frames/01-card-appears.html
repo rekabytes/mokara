@@ -1,0 +1,104 @@
+<template>
+  <style>
+    #root {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .task-card {
+      position: absolute;
+      width: 480px;
+      height: 280px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      left: 720px;
+      top: 400px;
+      padding: 32px;
+    }
+
+    .title-field {
+      width: 100%;
+      height: 48px;
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      padding: 0 16px;
+      transition: border-color 0.2s;
+    }
+
+    .title-field.active {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .cursor {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    }
+
+    .cursor-shape {
+      fill: white;
+      stroke: black;
+      stroke-width: 1.5;
+    }
+  </style>
+
+  <div data-hf-id="hf-a606" id="root" data-composition-id="01-card-appears">
+    <!-- Task Card -->
+    <div data-hf-id="hf-qv0v" id="task-card" class="task-card clip" data-start="0" data-duration="35" data-track-index="1">
+      <input data-hf-id="hf-4fvh" type="text" id="title-field" class="title-field" placeholder="Task title..." readonly />
+    </div>
+
+    <!-- Cursor -->
+    <div data-hf-id="hf-we51" id="cursor" class="cursor clip" data-start="0.7" data-duration="34.3" data-track-index="2">
+      <svg data-hf-id="hf-uwgg" viewBox="0 0 24 36" width="48" height="72">
+        <path data-hf-id="hf-xtmp" class="cursor-shape" d="M2 2 L2 28 L8 22 L12 32 L16 30 L12 20 L20 20 Z"/>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    // Card appears with spring effect
+    tl.fromTo('#task-card',
+      { scale: 0.85, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.67, ease: 'back.out(1.4)' },
+      0
+    );
+
+    // Cursor enters from left
+    tl.fromTo('#cursor',
+      { x: -200, y: 0 },
+      { x: 0, y: 0, duration: 0, ease: 'power2.inOut' },
+      0.7
+    );
+
+    // Cursor moves to title field (relative to its starting position near card)
+    tl.to('#cursor',
+      { x: 780, y: 425, duration: 0.5, ease: 'power2.inOut' },
+      0.7
+    );
+
+    // Title field becomes active (glow)
+    tl.to('#title-field',
+      {
+        duration: 0.3,
+        onStart: () => {
+          document.getElementById('title-field').classList.add('active');
+        }
+      },
+      2.7
+    );
+
+    window.__timelines['01-card-appears'] = tl;
+  </script>
+</template>

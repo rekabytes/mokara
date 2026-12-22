@@ -1,0 +1,447 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 8,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "duplicate_media_discovery_risk",
+        "severity": "warning",
+        "message": "Detected 4 matching audio entries with the same source/start/duration.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 447 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split coherent scenes or layers into separate .html files under compositions/, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "Track 0 has 5 timed elements in this HTML file. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"scene-hook\"> is a timeline element that contains nested <div id=\"hook-text\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-hook",
+        "dataAttributes": {},
+        "sourceFile": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"scene-hook\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"scene-capture\"> is a timeline element that contains nested <div id=\"capture-text\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-capture",
+        "dataAttributes": {},
+        "sourceFile": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"scene-capture\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"scene-organize\"> is a timeline element that contains nested <div id=\"organize-text\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-organize",
+        "dataAttributes": {},
+        "sourceFile": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"scene-organize\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"scene-track\"> is a timeline element that contains nested <div id=\"track-text\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-track",
+        "dataAttributes": {},
+        "sourceFile": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"scene-track\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"scene-end\"> is a timeline element that contains nested <div id=\"dark-overlay\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#scene-end",
+        "dataAttributes": {},
+        "sourceFile": "/Volumes/Dev/users/Dev/Desktop/Github/mokara/artifacts/mokara-launch-film/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"scene-end\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 20,
+    "samples": [
+      1.111,
+      3.333,
+      5.556,
+      7.778,
+      10,
+      12.222,
+      14.444,
+      16.667,
+      18.889
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 3.71:1; WCAG AA requires 4.5:1.",
+        "text": "In progress",
+        "fg": "rgb(108,99,255)",
+        "bg": "rgb(237,236,255)",
+        "ratio": 3.71,
+        "requiredRatio": 4.5,
+        "suggestedColor": "rgb(96,88,227)",
+        "large": false,
+        "selector": "#status-changing",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 942.859375,
+          "y": 367,
+          "width": 92.140625,
+          "height": 25
+        },
+        "time": 10,
+        "times": [
+          10
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      1.111,
+      5.556,
+      10,
+      14.444,
+      18.889
+    ],
+    "checked": 25,
+    "passed": 24
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Make progress clear.\" (3 words) is on screen 1.57 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Make progress clear.",
+        "selector": "#tagline > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 858.89,
+          "y": 560,
+          "width": 226.7199999999999,
+          "height": 31
+        },
+        "time": 18.438,
+        "words": 3,
+        "seconds": 1.566,
+        "floorSeconds": 2
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 17 text elements stay under it for 0.5 s or more, the smallest \"Available now · mokara.my\" at 12 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Available now · mokara.my",
+        "selector": "#availability > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 879.6,
+          "y": 620.4,
+          "width": 180.9,
+          "height": 16.08
+        },
+        "time": 19.125,
+        "times": [
+          4.25,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8.125,
+          8.125,
+          8.125,
+          13.375,
+          13.375,
+          13.375,
+          13.375,
+          13.375,
+          13.375,
+          18.5,
+          19.125
+        ],
+        "fontPx": 12.06,
+        "floorPx": 28,
+        "seconds": 0.875,
+        "elements": [
+          {
+            "selector": "#availability > div:nth-of-type(1)",
+            "text": "Available now · mokara.my",
+            "fontPx": 12.06,
+            "time": 19.125,
+            "seconds": 0.875
+          },
+          {
+            "selector": "#status-changing",
+            "text": "Completed",
+            "fontPx": 13,
+            "time": 8,
+            "seconds": 4
+          },
+          {
+            "selector": "#task-full > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)",
+            "text": "Project",
+            "fontPx": 13,
+            "time": 8.125,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#assignee-row > span:nth-of-type(1)",
+            "text": "Assignee",
+            "fontPx": 13,
+            "time": 8.125,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#due-row > span:nth-of-type(1)",
+            "text": "Due",
+            "fontPx": 13,
+            "time": 8.125,
+            "seconds": 3.75
+          },
+          {
+            "selector": "#analytics-panel > div:nth-of-type(1) > div:nth-of-type(1)",
+            "text": "PROGRESS",
+            "fontPx": 13,
+            "time": 13.375,
+            "seconds": 3.5
+          },
+          {
+            "selector": "#analytics-panel > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Completed",
+            "fontPx": 13,
+            "time": 13.375,
+            "seconds": 3.5
+          },
+          {
+            "selector": "#analytics-panel > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(2)",
+            "text": "In Progress",
+            "fontPx": 13,
+            "time": 13.375,
+            "seconds": 3.5
+          },
+          {
+            "selector": "#analytics-panel > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(2)",
+            "text": "Open",
+            "fontPx": 13,
+            "time": 13.375,
+            "seconds": 3.5
+          },
+          {
+            "selector": "#completion-text",
+            "text": "75% Complete",
+            "fontPx": 13,
+            "time": 13.375,
+            "seconds": 3.5
+          },
+          {
+            "selector": "#analytics-panel > div:nth-of-type(1) > div:nth-of-type(4) > span:nth-of-type(2)",
+            "text": "of 12 tasks",
+            "fontPx": 13,
+            "time": 13.375,
+            "seconds": 3.5
+          },
+          {
+            "selector": "#task-full > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(2)",
+            "text": "Website launch",
+            "fontPx": 15,
+            "time": 8,
+            "seconds": 4
+          },
+          {
+            "selector": "#assignee-row > span:nth-of-type(2)",
+            "text": "Aina",
+            "fontPx": 15,
+            "time": 8,
+            "seconds": 4
+          },
+          {
+            "selector": "#due-row > span:nth-of-type(2)",
+            "text": "Friday",
+            "fontPx": 15,
+            "time": 8,
+            "seconds": 4
+          },
+          {
+            "selector": "#typing-task",
+            "text": "Launch the new website",
+            "fontPx": 16,
+            "time": 4.25,
+            "seconds": 2.75
+          },
+          {
+            "selector": "#task-full > div:nth-of-type(1) > div:nth-of-type(2)",
+            "text": "Launch the new website",
+            "fontPx": 16,
+            "time": 8,
+            "seconds": 4
+          },
+          {
+            "selector": "#tagline > div:nth-of-type(1)",
+            "text": "Make progress clear.",
+            "fontPx": 24,
+            "time": 18.5,
+            "seconds": 1.5
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 160
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "audio_none",
+        "severity": "info",
+        "message": "The film has no sound: no clip in it plays audio.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      }
+    ]
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

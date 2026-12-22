@@ -4,6 +4,23 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.25",
+    date: "2026-12-23",
+    title: "A new look and simpler agent tools",
+    summary:
+      "Mokara's public pages have a new design, and connected agents have fewer tools to choose from.",
+    changes: [
+      {
+        title: "Redesigned website",
+        body: "The homepage, pricing, documentation and legal pages now share one design. New Product and Agents pages show how Mokara works for your team and your coding agents.",
+      },
+      {
+        title: "Fewer, clearer agent tools",
+        body: "Tools that did similar jobs are now combined, so agents have 62 to choose from instead of 78. Agents you have already connected keep working.",
+      },
+    ],
+  },
+  {
     version: "0.2.24",
     date: "2026-12-22",
     title: "Easier to read test screenshots",

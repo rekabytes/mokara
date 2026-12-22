@@ -56,3 +56,5 @@ Version 0.2.22 (22 December 2026) ships the agent skills, client guide and
 /setup.md in the frontend image again.
 Version 0.2.23 (22 December 2026) raises the website UAT screenshot limit to
 3 MiB.
+Version 0.2.24 (22 December 2026) shows website UAT step screenshots on a
+stage with rail thumbnails and a full-size viewer with zoom.

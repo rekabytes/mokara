@@ -354,10 +354,12 @@
   gap: 8px;
 }
 .uat-flow-name {
+  display: block;
   margin: 5px 0 3px;
   font-weight: 600;
 }
 .uat-flow-url {
+  display: block;
   overflow: hidden;
   font-family: var(--font-label);
   font-size: 0.72rem;
@@ -717,46 +719,282 @@
   margin: 0;
 }
 
-/* Screenshot with the agent's outline */
-.uat-shot {
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 12px;
-  background: var(--color-surface-solid);
+/* Steps rail: a small preview beside each step. */
+.uat-step {
+  align-items: flex-start;
 }
-.uat-shot-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 12px;
-  border-bottom: 1px solid var(--color-border-soft);
+.uat-step-text {
+  flex: 1;
+  min-width: 0;
+}
+.uat-step-thumb {
+  position: relative;
+  flex: none;
+  width: 56px;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 6px;
   background: var(--color-surface-2);
 }
-.uat-shot-bar i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--color-border-strong);
+.uat-step-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
 }
-.uat-shot-bar span {
-  margin-left: 8px;
+.uat-step[aria-current="step"] .uat-step-thumb {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent-soft);
+}
+.uat-step-thumb[data-empty="true"] {
+  display: grid;
+  place-items: center;
+  font-size: 0.62rem;
+  color: var(--color-ink-faint);
+}
+
+/* Step panel: title, a compact Expected / Agent note strip, then the
+   screenshot on a full-width stage. Sizes follow the panel, not the window. */
+.uat-detail {
+  container: uat-detail / inline-size;
+}
+.uat-panel {
+  container: uat-panel / inline-size;
+}
+.uat-evidence {
+  display: grid;
+  gap: 14px;
+}
+.uat-evidence .uat-compare {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@container uat-panel (min-width: 520px) {
+  .uat-evidence .uat-compare:not([data-single="true"]) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.uat-evidence .uat-compare-box {
+  padding: 12px 14px;
+}
+
+.uat-stage {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 14px;
+  background: var(--color-surface-2);
+}
+.uat-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid var(--color-border-soft);
+  background: var(--color-surface-solid);
+}
+.uat-stage-url {
+  min-width: 0;
   overflow: hidden;
   font-family: var(--font-label);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   color: var(--color-ink-faint);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.uat-shot-frame {
-  position: relative;
+.uat-stage-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.72rem;
+  color: var(--color-ink-faint);
 }
-.uat-shot-frame img {
+.uat-stage-canvas {
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3cqi, 28px);
+}
+.uat-stage-shot {
+  position: relative;
+  display: block;
+  /* Sized to the panel; an inline max-width set from the image stops upscaling. */
+  width: min(100%, 768px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  background: var(--color-surface-solid);
+  box-shadow: var(--shadow-card);
+  cursor: zoom-in;
+  transition:
+    border-color 0.16s var(--ease-snap),
+    box-shadow 0.16s var(--ease-snap);
+}
+.uat-stage-shot:hover,
+.uat-stage-shot:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+  outline: none;
+}
+.uat-stage-shot img {
   display: block;
   width: 100%;
   height: auto;
 }
+@container uat-panel (max-width: 519px) {
+  .uat-stage-tools .uat-stage-size {
+    display: none;
+  }
+}
+
+/* Steps rail widens on big screens so step names wrap less. */
+@container uat-detail (min-width: 1200px) {
+  .uat-body-grid {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  .uat-step-thumb {
+    width: 72px;
+  }
+}
+/* Narrow detail: hide rail previews so the step names keep room. */
+@container uat-detail (max-width: 700px) {
+  .uat-step-thumb {
+    display: none;
+  }
+}
+
+/* Full-size viewer: nearly the whole window, with zoom. */
+.uat-viewer {
+  position: fixed;
+  inset: 0;
+  display: none;
+  width: calc(100vw - 32px);
+  max-width: none;
+  height: calc(100dvh - 32px);
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 16px;
+  background: var(--color-surface-solid);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-lift);
+}
+.uat-viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.uat-viewer::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+}
+.uat-viewer-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border-soft);
+}
+.uat-viewer-head h2 {
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-size: 1rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.uat-viewer-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.uat-viewer-tools .uat-seg button {
+  min-width: 3.2rem;
+}
+.uat-viewer-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--color-surface-2);
+}
+.uat-viewer-stage {
+  display: grid;
+  place-items: center;
+  min-width: 100%;
+  min-height: 100%;
+  width: max-content;
+  padding: 20px;
+  box-sizing: border-box;
+}
+.uat-viewer-shot {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  background: var(--color-surface-solid);
+  box-shadow: var(--shadow-card);
+}
+.uat-viewer-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.uat-viewer-foot {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--color-border-soft);
+  font-size: 0.75rem;
+  color: var(--color-ink-faint);
+}
+.uat-viewer-info {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.uat-viewer-keys {
+  flex: none;
+}
+.uat-viewer-foot kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 4px;
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+}
+@media (max-width: 700px) {
+  .uat-viewer {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .uat-viewer-head {
+    flex-wrap: wrap;
+  }
+  .uat-viewer-head > div:first-child {
+    flex: 1 1 100%;
+  }
+  .uat-viewer-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .uat-viewer-keys,
+  .uat-viewer-original {
+    display: none;
+  }
+}
+
+/* The agent's outline on a screenshot */
 .uat-outline {
   position: absolute;
   border: 2px solid var(--color-accent);

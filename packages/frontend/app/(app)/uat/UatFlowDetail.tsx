@@ -9,6 +9,7 @@ import { ENVIRONMENT_LABELS, liveResource, runLabel, timeAgo } from "./uat-model
 import { StatusPill, TickIcon } from "./UatBits";
 import { UatStepPanel, type StepView } from "./UatStepPanel";
 import { UatIssueDrawer } from "./UatIssueDrawer";
+import { UatShotViewer, type Shot } from "./UatShotViewer";
 
 const POLL_MS = 3000;
 
@@ -259,6 +260,25 @@ function StepsAndPanel({
     run?.from_step ??
     1;
   const current = views.find((view) => view.position === (picked ?? auto)) ?? views[0];
+  const [viewing, setViewing] = useState<number | null>(null);
+  const shots: Shot[] =
+    run && teamId
+      ? views.flatMap((view) =>
+          view.result?.has_screenshot
+            ? [
+                {
+                  position: view.position,
+                  action: view.action,
+                  status: view.result.status,
+                  src: api.uatScreenshotUrl(teamId, run.id, view.position),
+                  url: view.result.observed_url,
+                  box: view.result.box,
+                },
+              ]
+            : []
+        )
+      : [];
+  const thumbs = new Map(shots.map((shot) => [shot.position, shot.src]));
 
   return (
     <div className="uat-body-grid">
@@ -284,6 +304,11 @@ function StepsAndPanel({
               {view.action}
               <small data-state={view.state}>{STEP_LABELS[view.state]}</small>
             </span>
+            {thumbs.has(view.position) && (
+              <span className="uat-step-thumb">
+                <img src={thumbs.get(view.position)} alt="" loading="lazy" />
+              </span>
+            )}
           </button>
         ))}
       </nav>
@@ -296,6 +321,19 @@ function StepsAndPanel({
           teamId={teamId ?? null}
           onPrompt={onPrompt}
           onFileIssue={onFileIssue}
+          onOpenShot={setViewing}
+        />
+      )}
+      {viewing !== null && (
+        <UatShotViewer
+          shots={shots}
+          position={viewing}
+          total={views.length}
+          onMove={(position) => {
+            setViewing(position);
+            setPicked(position);
+          }}
+          onClose={() => setViewing(null)}
         />
       )}
     </div>

@@ -1,49 +1,26 @@
 "use client";
-
-import { useContainers } from "@/lib/containers";
+import { ErrorBanner } from "@/components/ErrorBanner";
 import { PageHeader } from "@/components/PageHeader";
-import { useAnalyticsData } from "./use-analytics-data";
-import { DistributionCard } from "./DistributionCard";
-import { TaskProgressCard } from "./TaskProgressCard";
-import { KpiProgressCard } from "./KpiProgressCard";
-import { KpiGoalsPanel } from "@/components/kpis/KpiGoalsPanel";
-import { ActivityCard } from "./ActivityCard";
+import { useContainers } from "@/lib/containers";
+import { AnalyticsWorkspace } from "./AnalyticsWorkspace";
+import "./analytics.css";
 
 export default function AnalyticsPage() {
-  const { selected } = useContainers();
-  const {
-    data,
-    loading,
-    error,
-    load,
-    progress,
-    progressLoading,
-    progressError,
-    loadProgress,
-    kpiProgress,
-    kpiLoading,
-    kpiError,
-    loadKpiProgress,
-  } = useAnalyticsData(selected?.id ?? null);
-
+  const { selected, error } = useContainers();
+  if (selected) return <AnalyticsWorkspace key={selected.id} teamId={selected.id} />;
   return (
-    <div>
-      <PageHeader>Analytics</PageHeader>
-      <DistributionCard data={data} />
-      <TaskProgressCard
-        progress={progress}
-        progressLoading={progressLoading}
-        progressError={progressError}
-        loadProgress={loadProgress}
-      />
-      <KpiProgressCard
-        kpiProgress={kpiProgress}
-        kpiLoading={kpiLoading}
-        kpiError={kpiError}
-        loadKpiProgress={loadKpiProgress}
-      />
-      {selected && <KpiGoalsPanel key={selected.id} teamId={selected.id} />}
-      <ActivityCard data={data} loading={loading} error={error} load={load} />
+    <div className="work-page">
+      <section className="work-list" aria-label="Analytics">
+        <div className="work-head">
+          <PageHeader>Analytics</PageHeader>
+          <ErrorBanner message={error?.message} />
+          {!error && (
+            <p className="work-none work-wait" role="status">
+              Loading analytics…
+            </p>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

@@ -54,7 +54,7 @@ export default function DocumentationPage() {
         </p>
         <p>
           Review or revoke an existing connection in{" "}
-          <Link href="/settings">Settings → AI connections</Link>. Signing in to Mokara does not
+          <Link href="/settings#agents">Settings → Agents</Link>. Signing in to Mokara does not
           grant an agent access automatically.
         </p>
       </section>

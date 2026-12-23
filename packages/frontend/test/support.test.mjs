@@ -7,7 +7,9 @@ import { NextRequest } from "next/server";
 import { TicketForm } from "../app/ticket-form/[id]/TicketForm.tsx";
 import { proxy } from "../proxy.ts";
 import { api } from "../lib/api.ts";
-import { supportEmbed, supportAccentInk } from "../lib/support-model.ts";
+import { ticketProgress } from "../app/support-ticket/[id]/ticket-progress.ts";
+import { TICKET_TOPICS } from "../components/support/ticket-topics.ts";
+import { supportConversation, supportEmbed } from "../lib/support-model.ts";
 import { normalizeError } from "../lib/errors.ts";
 const SITE = "33333333-3333-4333-8333-333333333333";
 const config = {
@@ -23,31 +25,79 @@ const config = {
   max_file_bytes: 3 * 1024 ** 2,
   max_files: 3,
 };
-test("ticket form matches the approved structured design and is not a chat launcher", () => {
-  const html = renderToStaticMarkup(
+const renderForm = (value) =>
+  renderToStaticMarkup(
     React.createElement(
       AppRouterContext.Provider,
       { value: { push: () => {}, replace: () => {} } },
-      React.createElement(TicketForm, { config })
+      React.createElement(TicketForm, { config: value })
     )
   );
+test("the ticket form opens on the four topics in the website's color, not as a chat", () => {
+  const html = renderForm(config);
   for (const label of [
-    "Submit a support ticket",
-    "Request type",
-    "Affected area",
-    "Subject",
-    "Details",
-    "Attach screenshots or files",
-    "Your name",
-    "Email address",
-    "Submit ticket",
-    "Powered by Mokara",
+    "Northline",
+    "How can we help?",
+    "Report an issue or send a request.",
+    "Step 1 of 3",
+    "Report a bug",
+    "Request a feature",
+    "Billing",
+    "Something else",
+    "Powered by",
   ])
     assert.ok(html.includes(label), label);
-  assert.ok(html.includes('type="email"'));
-  assert.ok(html.includes('maxLength="10000"'));
-  assert.ok(!html.includes("Need help?"));
+  assert.match(html, /--ct-brand:#[0-9a-f]{6}/);
   assert.ok(!html.includes("chat"));
+});
+test("a paused form keeps the website's name and offers no topics", () => {
+  const html = renderForm({ ...config, available: false });
+  assert.ok(html.includes("We can’t take new tickets right now"));
+  assert.ok(html.includes("Northline"));
+  assert.ok(!html.includes("Report a bug"));
+});
+test("every topic is sent as a request type the API accepts", () => {
+  assert.deepEqual(
+    TICKET_TOPICS.map((topic) => topic.type),
+    ["Report a bug", "Request a feature", "Billing", "Other"]
+  );
+});
+test("the customer sees whose turn it is", () => {
+  const at = "2026-12-20T10:00:00.000Z";
+  const say = (from_customer, author) => ({
+    id: author,
+    author,
+    from_customer,
+    body: "x",
+    created_at: at,
+  });
+  const progress = (status, messages) => ticketProgress({ ticket: { status }, messages });
+  assert.equal(progress("open", []).title, "We’ve received your ticket");
+  assert.equal(progress("open", []).stage, 0);
+  const replied = progress("open", [say(false, "Alex"), say(true, "Nurul")]);
+  assert.equal(replied.title, "Your reply was sent");
+  assert.equal(replied.stage, 1);
+  assert.match(progress("waiting", [say(false, "Alex")]).text, /^Alex replied/);
+  assert.equal(progress("in_progress", []).stage, 1);
+  assert.equal(progress("resolved", []).stage, 3);
+});
+test("a conversation is read to its end, and stops after the page limit", async () => {
+  const asked = [];
+  const load = async (cursor) => {
+    asked.push(cursor);
+    const page = Number(cursor ?? 0);
+    return { messages: [{ id: String(page) }], next_cursor: page < 3 ? String(page + 1) : null };
+  };
+  const all = await supportConversation(load);
+  assert.deepEqual(
+    all.messages.map((m) => m.id),
+    ["0", "1", "2", "3"]
+  );
+  assert.equal(all.next_cursor, null);
+  assert.deepEqual(asked, [undefined, "1", "2", "3"]);
+  const part = await supportConversation(load, undefined, 2);
+  assert.equal(part.messages.length, 2);
+  assert.equal(part.next_cursor, "2");
 });
 test("installation markup escapes attributes and uses supplied runtime URL", () => {
   const snippet = supportEmbed('https://configured.example.test/ticket-form/id?x="&y=<script>');
@@ -56,8 +106,6 @@ test("installation markup escapes attributes and uses supplied runtime URL", () 
   assert.ok(snippet.includes("&lt;script&gt;"));
   assert.ok(snippet.includes('title="Submit a support ticket"'));
   assert.ok(!snippet.includes("mokara.my"));
-  assert.equal(supportAccentInk("#ffffff"), "#000000");
-  assert.equal(supportAccentInk("#111111"), "#ffffff");
 });
 test("frame permission is limited to configured website origins; private ticket pages stay protected", async (t) => {
   const previous = process.env.BACKEND_URL;
@@ -113,6 +161,8 @@ test("customer API sends capability only in headers and never uses browser cooki
         created_at: "2026-10-17",
       },
       site_name: "Northline",
+      site_accent: "#0f766e",
+      site_button_text_color: null,
       messages: [],
       attachments: [],
       next_cursor: null,

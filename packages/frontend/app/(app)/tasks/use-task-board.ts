@@ -1,5 +1,7 @@
 "use client";
 
+import { getDefaultStore } from "jotai";
+import { openTaskAtom } from "@/lib/open-task";
 import {
   useCallback,
   useEffect,
@@ -57,9 +59,12 @@ export function useTaskBoard({ teamId, run, setError, setSelectedTaskId }: Optio
   // instead — see task-view.ts.
   useEffect(() => {
     setTasks([]);
-    setSelectedTaskId(null);
+    const store = getDefaultStore();
+    // Analytics asks for a task before it comes here.
+    setSelectedTaskId(store.get(openTaskAtom));
     setBoardReady(false);
-    if (teamId) void loadTasks();
+    // Cleared after the read, because development runs this effect twice.
+    if (teamId) void loadTasks().then(() => store.set(openTaskAtom, null));
     else setLoading(false);
     return () => taskRead.current?.abort();
   }, [teamId, loadTasks, setSelectedTaskId]);

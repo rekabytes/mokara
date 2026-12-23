@@ -1,7 +1,12 @@
 "use client";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
+import { motion } from "framer-motion";
+import { LineIcon } from "@/components/LineIcon";
+import { useDialogFocus } from "@/hooks/use-dialog-focus";
+import { backdropVariants } from "@/lib/motion";
 import type { UatStepResult, UatStepStatus } from "@/lib/uat";
-import { ShotOutline } from "./UatStepPanel";
+import { ShotPicture } from "./UatStepPanel";
+import { STEP_WORDS } from "./uat-model";
 
 export type Shot = {
   position: number;
@@ -11,193 +16,153 @@ export type Shot = {
   url: string | null;
   box: UatStepResult["box"];
 };
+type Size = { width: number; height: number };
 
-type Zoom = "fit" | 1 | 2;
-const ZOOMS: Zoom[] = ["fit", 1, 2];
-const ZOOM_LABELS: Record<string, string> = { fit: "Fit", 1: "100%", 2: "200%" };
-const STATUS_LABELS: Record<UatStepStatus, string> = {
-  passed: "Passed",
-  failed: "Failed",
-  blocked: "Blocked",
-  skipped: "Skipped",
-};
+const ZOOMS = [
+  { id: "fit", label: "Fit" },
+  { id: 1, label: "100%" },
+  { id: 2, label: "200%" },
+] as const;
+type Zoom = (typeof ZOOMS)[number]["id"];
+
 /** Fit never enlarges past 2×, so small captures stay readable without going soft. */
 const FIT_MAX = 2;
-const STAGE_PADDING = 40;
 
-/** Full-window screenshot viewer with zoom and step-to-step navigation. */
+/** One screenshot over the whole window, with the other steps one arrow away. */
 export function UatShotViewer({
   shots,
-  position,
+  shot,
   total,
   onMove,
   onClose,
 }: {
   shots: Shot[];
-  position: number;
+  shot: Shot;
   total: number;
   onMove: (position: number) => void;
   onClose: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const body = useRef<HTMLDivElement>(null);
+  const focus = useDialogFocus();
   const [zoom, setZoom] = useState<Zoom>("fit");
-  const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
-  const [fitScale, setFitScale] = useState(1);
-  const index = shots.findIndex((shot) => shot.position === position);
-  const shot = shots[index];
-
-  // No close() on cleanup: it fires the close event, which calls onClose and
-  // would unmount the viewer at once under Strict Mode's double effect run.
-  // Unmounting removes the dialog from the top layer anyway.
-  useEffect(() => {
-    const node = dialog.current;
-    if (node && !node.open) node.showModal();
+  const [room, setRoom] = useState<Size | null>(null);
+  const [sizes, setSizes] = useState<Record<string, Size>>({});
+  const stage = useCallback((node: HTMLElement | null) => {
+    if (!node) return;
+    const style = getComputedStyle(node);
+    const measure = () =>
+      setRoom({
+        width: node.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+        height: node.clientHeight - parseFloat(style.paddingBottom),
+      });
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
 
-  const measure = useCallback(() => {
-    if (!natural || !body.current) return;
-    const width = body.current.clientWidth - STAGE_PADDING;
-    const height = body.current.clientHeight - STAGE_PADDING;
-    setFitScale(Math.max(0.1, Math.min(width / natural.w, height / natural.h, FIT_MAX)));
-  }, [natural]);
-
-  useLayoutEffect(measure, [measure]);
-  useEffect(() => {
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [measure]);
-
-  const go = (step: number) => {
-    const next = shots[index + step];
-    if (next) {
-      setNatural(null);
-      onMove(next.position);
-    }
-  };
-
-  const onKeyDown = (event: React.KeyboardEvent) => {
-    const at = ZOOMS.indexOf(zoom);
-    if (event.key === "ArrowLeft") go(-1);
-    else if (event.key === "ArrowRight") go(1);
-    else if ((event.key === "+" || event.key === "=") && at < ZOOMS.length - 1)
-      setZoom(ZOOMS[at + 1]);
-    else if (event.key === "-" && at > 0) setZoom(ZOOMS[at - 1]);
-    else return;
-    event.preventDefault();
-  };
-
-  if (!shot) return null;
-  const scale = zoom === "fit" ? fitScale : zoom;
+  const index = shots.findIndex((item) => item.position === shot.position);
+  const before = shots[index - 1];
+  const after = shots[index + 1];
+  const size = sizes[shot.src];
+  const scale =
+    zoom !== "fit"
+      ? zoom
+      : size && room
+        ? Math.min(room.width / size.width, room.height / size.height, FIT_MAX)
+        : null;
 
   return (
-    <dialog
-      ref={dialog}
-      className="uat-viewer"
+    <motion.section
+      ref={focus}
+      data-focus-scope
+      role="dialog"
+      aria-modal="true"
       aria-labelledby="uat-viewer-title"
-      onClose={onClose}
-      onKeyDown={onKeyDown}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+      tabIndex={-1}
+      className="uat-viewer"
+      variants={backdropVariants}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          onClose();
+        }
+        // Zoomed in, the arrow keys move the picture.
+        if (zoom !== "fit") return;
+        if (event.key === "ArrowLeft" && before) onMove(before.position);
+        if (event.key === "ArrowRight" && after) onMove(after.position);
       }}
     >
-      <div className="uat-viewer-head">
-        <div className="min-w-0">
-          <p className="uat-eyebrow">
-            Step {shot.position} of {total} · {STATUS_LABELS[shot.status]}
-          </p>
+      <header>
+        <div>
           <h2 id="uat-viewer-title">{shot.action}</h2>
+          <p>
+            Step {shot.position} of {total}, {STEP_WORDS[shot.status].toLowerCase()}
+          </p>
         </div>
-        <div className="uat-viewer-tools">
-          <div className="uat-seg" role="group" aria-label="Zoom">
-            {ZOOMS.map((value) => (
-              <button
-                type="button"
-                key={String(value)}
-                aria-pressed={zoom === value}
-                onClick={() => setZoom(value)}
-              >
-                {ZOOM_LABELS[String(value)]}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="uat-icon-button"
-            aria-label="Previous screenshot"
-            disabled={index <= 0}
-            onClick={() => go(-1)}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="m15 6-6 6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="uat-icon-button"
-            aria-label="Next screenshot"
-            disabled={index >= shots.length - 1}
-            onClick={() => go(1)}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          </button>
-          <a
-            className="btn-base btn-ghost btn-small uat-viewer-original"
-            href={shot.src}
-            target="_blank"
-            rel="noreferrer noopener"
-          >
-            Open original
-          </a>
-          <button
-            type="button"
-            className="uat-icon-button"
-            aria-label="Close screenshot"
-            onClick={onClose}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="m6 6 12 12M18 6 6 18"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
+        <div className="uat-zoom" role="group" aria-label="Zoom">
+          {ZOOMS.map(({ id, label }) => (
+            <button key={id} type="button" aria-pressed={zoom === id} onClick={() => setZoom(id)}>
+              {label}
+            </button>
+          ))}
         </div>
+        <button
+          type="button"
+          className="app-icon-button"
+          aria-label="Previous screenshot"
+          disabled={!before}
+          onClick={() => before && onMove(before.position)}
+        >
+          <LineIcon name="back" size={19} weight={2} />
+        </button>
+        <button
+          type="button"
+          className="app-icon-button"
+          aria-label="Next screenshot"
+          disabled={!after}
+          onClick={() => after && onMove(after.position)}
+        >
+          <LineIcon name="forward" size={19} weight={2} />
+        </button>
+        <a
+          className="app-icon-button"
+          aria-label="Open the original in a new tab"
+          title="Open the original"
+          href={shot.src}
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          <LineIcon name="external" size={18} />
+        </a>
+        <button
+          type="button"
+          data-autofocus
+          className="app-icon-button"
+          aria-label="Close full size"
+          onClick={onClose}
+        >
+          <LineIcon name="close" size={20} weight={2} />
+        </button>
+      </header>
+      <div
+        ref={stage}
+        className="uat-viewer-stage"
+        tabIndex={0}
+        role="region"
+        aria-label="Screenshot"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) onClose();
+        }}
+      >
+        <ShotPicture
+          key={shot.src}
+          shot={shot}
+          width={size && scale ? Math.round(size.width * scale) : undefined}
+          onSize={(next) => setSizes((old) => ({ ...old, [shot.src]: next }))}
+        />
       </div>
-      <div className="uat-viewer-body" ref={body}>
-        <div className="uat-viewer-stage">
-          <div
-            className="uat-viewer-shot"
-            style={natural ? { width: Math.round(natural.w * scale) } : undefined}
-          >
-            <img
-              key={shot.src}
-              src={shot.src}
-              alt={`Screenshot of step ${shot.position}: ${shot.action}`}
-              onLoad={(event) =>
-                setNatural({
-                  w: event.currentTarget.naturalWidth,
-                  h: event.currentTarget.naturalHeight,
-                })
-              }
-            />
-            <ShotOutline box={shot.box} tone={shot.status} />
-          </div>
-        </div>
-      </div>
-      <div className="uat-viewer-foot">
-        <span className="uat-viewer-info">
-          {shot.url ?? "Screenshot"}
-          {natural && ` · ${natural.w} × ${natural.h} · showing at ${Math.round(scale * 100)}%`}
-        </span>
-        <span className="uat-viewer-keys">
-          <kbd>+</kbd> <kbd>−</kbd> zoom · <kbd>←</kbd> <kbd>→</kbd> steps · <kbd>Esc</kbd> close
-        </span>
-      </div>
-    </dialog>
+    </motion.section>
   );
 }

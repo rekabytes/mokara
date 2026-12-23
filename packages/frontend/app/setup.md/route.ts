@@ -71,7 +71,7 @@ Node.js 20 or later is required.
   \`create_task\` on a Read only connection), or Mokara says a permission is missing, run setup
   again and choose a wider access level. Deleting, mDrive and agent work are separate permissions
   under Detailed permissions on the approval page.
-- Connections can be revoked one by one in Mokara under Settings, AI connections.
+- Connections can be revoked one by one in Mokara under Settings, Agents.
 `;
 }
 

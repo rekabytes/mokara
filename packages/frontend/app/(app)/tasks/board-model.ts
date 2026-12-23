@@ -16,11 +16,6 @@ import type { GroupId, TaskFilter, TaskSort } from "./task-view";
 // so both read the same list — neither component fetches its own.
 export const containerMembersAtom = atom<TeamMember[]>([]);
 
-// Gap between a trigger and the menu that opens under it, and the same number
-// used by the drawer's width animation. Module scope so `placeBelow`'s
-// useCallback can legitimately depend on nothing.
-export const MENU_GAP = 4;
-
 export const FILTERS: { id: TaskFilter; label: string }[] = [
   { id: "active", label: "Active" },
   { id: "today", label: "Today" },
@@ -36,7 +31,7 @@ export const SORTS: { id: TaskSort; label: string }[] = [
 
 export const GROUPS: { id: GroupId; name: string }[] = [
   { id: "todo", name: "Todo" },
-  { id: "in_progress", name: "In Progress" },
+  { id: "in_progress", name: "In progress" },
   { id: "done", name: "Done" },
   { id: "canceled", name: "Canceled" },
 ];
@@ -46,19 +41,19 @@ export const GROUPS: { id: GroupId; name: string }[] = [
 // same four/five literals in five places.
 export const GROUP_IDS: GroupId[] = GROUPS.map((g) => g.id);
 export const STATUS_IDS: TaskStatus[] = GROUP_IDS;
-export const PRIORITY_IDS: TaskPriority[] = ["low", "medium", "high"];
-
-export const PRIORITY_BAR_COLOR: Record<TaskPriority, string> = {
-  high: "bg-[var(--color-prio-high)]",
-  medium: "bg-[var(--color-prio-medium)]",
-  low: "bg-[var(--color-ink-faint)]",
-};
+export const PRIORITY_IDS: TaskPriority[] = ["high", "medium", "low"];
 
 export const PRIORITY_RANK: Record<TaskPriority, number> = { high: 0, medium: 1, low: 2 };
 
+export const PRIORITY_LABEL: Record<TaskPriority, string> = {
+  high: "High",
+  medium: "Medium",
+  low: "Low",
+};
+
 export const STATUS_LABEL: Record<TaskStatus, string> = {
   todo: "Todo",
-  in_progress: "In Progress",
+  in_progress: "In progress",
   done: "Done",
   canceled: "Canceled",
 };

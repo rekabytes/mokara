@@ -8,8 +8,8 @@ import { normalizeError, type NormalizedError } from "./errors";
 // PRD-06 §8: session is shared global state, so it lives in a module-level
 // Jotai atom — ONE value for every page. The /me probe runs once per app
 // lifetime (module `booted` guard) instead of every page mount re-fetching,
-// and login/signup set the user directly via setSessionUser() so no page has
-// to re-probe to notice an auth change.
+// and signing in loads the document again (enterApp) so none of it outlives
+// a session.
 //
 // Default store everywhere: this app renders no <Provider>, so
 // getDefaultStore() below and useAtom() read/write the same state.
@@ -28,7 +28,14 @@ function store() {
   return getDefaultStore();
 }
 
-/** Call after a successful login/signup — no /me round-trip needed. */
+/** Open the app after signing in. It loads the page afresh, because the shared
+ * state may still hold what failed when the last session ended, or what belonged
+ * to whoever was signed in before. */
+export function enterApp(path: string) {
+  window.location.assign(path);
+}
+
+/** Put a user the server just returned into every reader. */
 export function setSessionUser(user: SessionUser) {
   booted = true;
   activeRead?.abort();

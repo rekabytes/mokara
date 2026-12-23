@@ -1,11 +1,12 @@
 "use client";
 
-import { MoveArrowIcon, TrashIcon } from "./icons";
+import { LineIcon } from "@/components/LineIcon";
+import { MoveArrowIcon } from "./icons";
 import { useAsyncError } from "@/hooks/useAsyncError";
 import { api, type SubtaskItem, type Task } from "@/lib/api";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { cn } from "@/lib/cn";
-import { listItemVariants, tickVariants } from "@/lib/motion";
+import { listItemVariants } from "@/lib/motion";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRef, useState } from "react";
 // The task checklist: `SubtasksSection` (list + add + reorder + delete) and
@@ -138,23 +139,21 @@ export function SubtasksSection({ task }: { task: Task }) {
   return (
     <section
       aria-busy={busy}
-      className="mt-5 shrink-0"
+      className="task-section"
       aria-label="Checklist"
       data-tour="drawer-checklist"
     >
-      <div className="flex items-center gap-2">
-        <h3 className="text-[0.74rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-ink-muted)]">
-          Checklist
-        </h3>
-        <span className="rounded-full bg-[var(--color-surface-2)] px-1.5 py-px text-[0.68rem] font-medium text-[var(--color-ink-faint)]">
-          {doneCount}/{items.length}
+      <h3>
+        Checklist
+        <span>
+          {doneCount} of {items.length}
         </span>
-      </div>
+        <span className="app-meter" aria-hidden="true">
+          <i style={{ width: `${(doneCount / items.length) * 100}%` }} />
+        </span>
+      </h3>
 
-      <fieldset
-        disabled={busy}
-        className="task-checklist-scroll mt-1.5 min-w-0 max-h-[9rem] overflow-y-auto border-0 p-0 pr-1"
-      >
+      <fieldset disabled={busy} className="mt-2 min-w-0 border-0 p-0">
         <AnimatePresence initial={false}>
           {items.map((item, index) => (
             <motion.div
@@ -164,44 +163,19 @@ export function SubtasksSection({ task }: { task: Task }) {
               animate="visible"
               exit="exit"
               layout="position"
-              className="group flex items-center gap-2 py-[0.22rem]"
+              className="check-line group"
             >
               <button
                 type="button"
                 onClick={() => toggle(item)}
-                aria-pressed={item.done}
-                aria-label={item.done ? "Mark as not done" : "Mark as done"}
-                className={cn(
-                  "grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-[5px] border transition-colors duration-150",
-                  item.done
-                    ? "border-[var(--color-accent)] bg-[var(--color-accent)] text-white"
-                    : "border-[var(--color-border-strong)] bg-[var(--color-surface-solid)] text-transparent hover:border-[var(--color-accent)]"
-                )}
+                role="checkbox"
+                aria-checked={item.done}
+                aria-label={item.title}
+                className="check-hit"
               >
-                <AnimatePresence>
-                  {item.done && (
-                    <motion.svg
-                      key="tick"
-                      variants={tickVariants}
-                      initial="hidden"
-                      animate="visible"
-                      exit="exit"
-                      width="12"
-                      height="12"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M5 12.5l4.5 4.5L19 7"
-                        stroke="currentColor"
-                        strokeWidth="2.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </motion.svg>
-                  )}
-                </AnimatePresence>
+                <span className="check-box">
+                  <LineIcon name="tick" size={11} weight={3.6} />
+                </span>
               </button>
 
               {/* Title: contentEditable-free inline edit — a double-click
@@ -210,6 +184,7 @@ export function SubtasksSection({ task }: { task: Task }) {
               <SubtaskTitle
                 value={item.title}
                 disabled={busy}
+                done={item.done}
                 onCommit={(next) => rename(item, next)}
               />
 
@@ -219,7 +194,7 @@ export function SubtasksSection({ task }: { task: Task }) {
                     type="button"
                     onClick={() => move(index, -1)}
                     aria-label="Move up"
-                    className="grid size-5 cursor-pointer place-items-center rounded-md text-[var(--color-ink-faint)] hover:bg-white hover:text-[var(--color-ink)]"
+                    className="grid size-7 cursor-pointer place-items-center rounded-md text-[var(--color-ink-faint)] hover:bg-[var(--color-mist)] hover:text-[var(--color-ink)]"
                   >
                     <MoveArrowIcon />
                   </button>
@@ -229,7 +204,7 @@ export function SubtasksSection({ task }: { task: Task }) {
                     type="button"
                     onClick={() => move(index, 1)}
                     aria-label="Move down"
-                    className="grid size-5 cursor-pointer place-items-center rounded-md text-[var(--color-ink-faint)] hover:bg-white hover:text-[var(--color-ink)]"
+                    className="grid size-7 cursor-pointer place-items-center rounded-md text-[var(--color-ink-faint)] hover:bg-[var(--color-mist)] hover:text-[var(--color-ink)]"
                   >
                     <MoveArrowIcon down />
                   </button>
@@ -238,9 +213,9 @@ export function SubtasksSection({ task }: { task: Task }) {
                   type="button"
                   onClick={() => remove(item)}
                   aria-label="Delete step"
-                  className="grid size-5 cursor-pointer place-items-center rounded-md text-[var(--color-ink-faint)] hover:bg-white hover:text-[var(--color-danger)]"
+                  className="grid size-7 cursor-pointer place-items-center rounded-md text-[var(--color-ink-faint)] hover:bg-[var(--color-mist)] hover:text-[var(--color-danger)]"
                 >
-                  <TrashIcon />
+                  <LineIcon name="trash" size={14} />
                 </button>
               </span>
             </motion.div>
@@ -259,7 +234,9 @@ export function SubtaskTitle({
   value,
   onCommit,
   disabled = false,
+  done = false,
 }: {
+  done?: boolean;
   disabled?: boolean;
   value: string;
   onCommit: (next: string) => void;
@@ -277,8 +254,8 @@ export function SubtaskTitle({
         }}
         title="Double-click to rename"
         className={cn(
-          "min-w-0 flex-1 cursor-text truncate rounded px-1 text-[0.85rem] transition-colors duration-150 hover:bg-[var(--color-surface-2)]",
-          value.trim() === "" ? "text-[var(--color-ink-faint)] italic" : "text-[var(--color-ink)]"
+          "min-w-0 flex-1 cursor-text [overflow-wrap:anywhere]",
+          done && "text-[var(--color-ink-faint)] line-through"
         )}
       >
         {value}
@@ -306,7 +283,7 @@ export function SubtaskTitle({
       }}
       maxLength={200}
       aria-label="Step name"
-      className="field min-w-0 flex-1 rounded px-1.5 py-0.5 text-[0.85rem]"
+      className="field min-w-0 flex-1 rounded px-1.5 py-0.5"
     />
   );
 }

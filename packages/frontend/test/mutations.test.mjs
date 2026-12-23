@@ -251,8 +251,7 @@ test("creation commits once and preserves the known task when attachments and fi
   );
 });
 
-// Inspect callbacks on the actual Settings element tree; child effects and
-// external providers stay unmounted. Every endpoint remains mocked.
+// Inspect callbacks on the actual Profile element tree; effects stay unmounted. Every endpoint remains mocked.
 function findElement(tree, predicate) {
   if (Array.isArray(tree)) {
     for (const child of tree) {
@@ -265,13 +264,8 @@ function findElement(tree, predicate) {
   }
 }
 
-async function settingsHarness() {
-  const { createRequire } = await import("node:module");
-  const require = createRequire(import.meta.url);
-  const { getDefaultStore } = require("jotai");
-  const { containersAtom } = await import("../lib/containers.ts");
+async function signedIn() {
   const { setSessionUser } = await import("../lib/session.ts");
-  const { SettingsView } = await import("../app/(app)/settings/settings-view.tsx");
   const user = {
     id: "user",
     username: "kai",
@@ -283,16 +277,14 @@ async function settingsHarness() {
     tour_resolved_at: null,
   };
   setSessionUser(user);
-  getDefaultStore().set(containersAtom, [{ id: "team", role: "owner" }]);
-  return { tree: capture(() => SettingsView({ contactEmail: null })), user };
+  return user;
 }
 
 test("profile duplicate submissions are blocked before render and a failure releases the guard", async (t) => {
-  const { tree, user } = await settingsHarness();
-  const { ProfileTile } = await import("../app/(app)/settings/ProfileTile.tsx");
-  const profile = findElement(tree, (element) => element.type === ProfileTile);
-  const profileTree = capture(() => ProfileTile(profile.props));
-  const form = findElement(profileTree, (element) => element.type === "form");
+  const user = await signedIn();
+  const { ProfileTab } = await import("../app/(app)/settings/ProfileTab.tsx");
+  const tree = capture(() => ProfileTab({ contactEmail: null }));
+  const form = findElement(tree, (element) => element.type === "form");
   let reject;
   const request = t.mock.method(
     api,
@@ -313,8 +305,10 @@ test("profile duplicate submissions are blocked before render and a failure rele
 });
 
 test("checkout and portal actions share a synchronous guard and create only one navigation", async (t) => {
-  const { tree } = await settingsHarness();
-  const billing = findElement(tree, (element) => typeof element.props.onUpgrade === "function");
+  const { useSettingsBilling } = await import("../app/(app)/settings/use-settings-billing.ts");
+  const billing = capture(() =>
+    useSettingsBilling({ ...useAsyncError(), containers: [{ id: "team", role: "owner" }] })
+  );
   const previousWindow = globalThis.window;
   const navigations = [];
   globalThis.window = { location: { assign: (url) => navigations.push(url) } };
@@ -334,9 +328,9 @@ test("checkout and portal actions share a synchronous guard and create only one 
   const portal = t.mock.method(api, "billingPortal", async () => {
     throw new Error("must not overlap checkout");
   });
-  const first = billing.props.onUpgrade();
-  await billing.props.onManage();
-  await billing.props.onUpgrade();
+  const first = billing.onUpgrade();
+  await billing.onManage();
+  await billing.onUpgrade();
   assert.equal(checkout.mock.callCount(), 1);
   assert.equal(portal.mock.callCount(), 0);
   resolve({ url: "https://checkout.example.test/session" });

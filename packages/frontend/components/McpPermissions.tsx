@@ -101,7 +101,7 @@ export function McpPermissions({
           <p className="mb-0 mt-2">
             This agent can use your active GitHub repositories, including those you activate later.
             Manage the list in{" "}
-            <Link href="/settings" className="underline">
+            <Link href="/settings#github" className="underline">
               Settings → GitHub
             </Link>
             . Your next agent request uses the updated list without reconnecting. The agent cannot

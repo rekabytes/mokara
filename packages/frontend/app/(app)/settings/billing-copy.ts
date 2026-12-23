@@ -1,91 +1,49 @@
-// Billing copy and cap formatting for the settings tiles. Pure functions over
-// the `BillingInfo` payload — no React, no fetching.
-//
-// Two rules live here:
-//   - every number rendered in the tile comes from the tier ladder the API
-//     returns in `billing.plans` / `billing.caps`, so display and enforcement
-//     read the same table and cannot drift. `capNum`/`capGb`/`capMb` map `null`
-//     to the infinity glyph, which is how an unlimited cap is written.
-//   - `STARTER_PRICE` is the ONE exception: it is a marketing label, not an API
-//     value, because no endpoint carries prices. Changing the live Stripe price
-//     means changing this constant too.
-//
-// `timeAgo` here is the settings variant, and it is NOT the same function as the
-// one in `app/(app)/tasks/task-format.ts`: this one reads the clock itself,
-// that one takes `now` as a parameter so the whole comment thread ages against
-// a single tick. Merging them would change behaviour, so it is a deferred
-// dedupe, not a move.
+// The numbers on the Plan tab come from the API, which enforces the same ones.
+// Two things don't: STARTER_PRICE and the two "Starter adds" rows, because no
+// endpoint carries prices or perks. Keep them equal to the pricing page.
+import type { BillingInfo, PlanCaps } from "@/lib/api";
+import { fullDay } from "./settings-model";
 
-import type { BillingInfo } from "@/lib/api";
+export const STARTER_PRICE = "$4";
 
-import { type PlanCaps } from "@/lib/api";
-
-// Single-date display only — no day-index math anywhere near this.
-export function fmtMemberSince(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-export function timeAgo(iso: string): string {
-  const diffS = Math.max(0, Date.now() / 1000 - new Date(iso).getTime() / 1000);
-  if (diffS < 60) return "just now";
-  if (diffS < 3600) return `${Math.floor(diffS / 60)}m ago`;
-  if (diffS < 86400) return `${Math.floor(diffS / 3600)}h ago`;
-  return `${Math.floor(diffS / 86400)}d ago`;
-}
-
-// --- PRD-11 Phase 2 cap display helpers. null = "no cap" (publicCap maps
-// Infinity to null server-side); undefined = not loaded yet. "∞" is
-// typography, not an emoji. ---
 export function capWord(plan: string): string {
   return plan.charAt(0).toUpperCase() + plan.slice(1);
 }
 
-export function capNum(n: number | null | undefined): string {
-  return n === undefined ? "—" : n === null ? "∞" : String(n);
+/** Null means the plan has no limit. */
+export function capNum(n: number | null): string {
+  return n === null ? "No limit" : String(n);
 }
 
-export function capGb(bytes: number | null | undefined): string {
-  if (bytes === undefined) return "—";
-  if (bytes === null) return "∞";
-  return `${Math.round(bytes / 1024 ** 3)} GB`;
-}
-
-export function capMb(bytes: number | null | undefined): string {
-  if (bytes === undefined) return "—";
-  if (bytes === null) return "∞";
-  return `${Math.max(1, Math.round(bytes / 1024 / 1024))} MB`;
-}
-
-// Marketing label for the Starter price — must match the live Stripe price
-// (USD 4/mo, lookup_key starter_monthly). One place; update alongside the PRD.
-export const STARTER_PRICE = "$4";
-
-// The upgrade checklist. Numeric rows come from the tier ladder (never
-// hardcoded); if an older backend hasn't answered with `plans` yet, the two
-// marketing perks still carry the pitch on their own.
-export function pitchRows(billing: BillingInfo): string[] {
-  const starter: PlanCaps | undefined = billing.plans?.starter;
-  const rows: string[] = [];
-  if (starter) {
-    rows.push(`${capNum(starter.members)} people across owned workspaces, including you`);
-    rows.push(`${capNum(starter.teams)} team workspaces`);
-    rows.push(`${capGb(starter.storage_bytes)} account storage`);
-    rows.push(`${capMb(starter.file_bytes)} per file`);
-  } else {
-    rows.push("More members, workspaces, and storage");
-  }
-  rows.push("Priority support");
-  rows.push("Custom workspace logo");
-  return rows;
-}
-
-export function storageUsage(bytes: number | undefined): string {
-  if (bytes === undefined) return "—";
-  if (bytes === 0) return "0 B";
+export function bytesText(bytes: number | null): string {
+  if (bytes === null) return "No limit";
+  if (bytes === 0) return "0 MB";
   const unit = Math.min(3, Math.floor(Math.log(bytes) / Math.log(1024)));
-  return `${new Intl.NumberFormat("en", { maximumFractionDigits: 1 }).format(bytes / 1024 ** unit)} ${["B", "KB", "MB", "GB"][unit]}`;
+  const value = new Intl.NumberFormat("en", { maximumFractionDigits: 1 }).format(
+    bytes / 1024 ** unit
+  );
+  return `${value} ${["B", "KB", "MB", "GB"][unit]}`;
+}
+
+/** A server that runs without payments has no limits at all. */
+export function isUnlimited({ caps, billing_configured }: BillingInfo) {
+  return !billing_configured && Object.values(caps).every((cap) => cap === null);
+}
+
+export function planNote(billing: BillingInfo) {
+  if (billing.period_end) return `Renews on ${fullDay(billing.period_end)}`;
+  return billing.plan === "free" ? "No card needed" : null;
+}
+
+export function starterRows(plans: BillingInfo["plans"]): [string, string, string][] {
+  const { free, starter } = plans as Partial<Record<string, PlanCaps>>;
+  if (!free || !starter) return [];
+  return [
+    ["People", `${capNum(free.members)} per workspace`, `${capNum(starter.members)} in total`],
+    ["Teams you own", capNum(free.teams), capNum(starter.teams)],
+    ["Storage", bytesText(free.storage_bytes), bytesText(starter.storage_bytes)],
+    ["Largest file", bytesText(free.file_bytes), bytesText(starter.file_bytes)],
+    ["Support form for customers", "No", "1 website"],
+    ["Priority support", "No", "Yes"],
+  ];
 }

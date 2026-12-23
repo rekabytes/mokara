@@ -281,7 +281,7 @@ const cases = [
     },
   ],
   ["saveSupportSite", ["w", supportSite], { site: supportSite }],
-  ["supportTickets", ["w"], { tickets: [supportTicket], next_cursor: null }],
+  ["supportTickets", ["w", "open"], { tickets: [supportTicket], next_cursor: null }],
   [
     "supportTicket",
     ["w", "ticket"],
@@ -318,6 +318,8 @@ const cases = [
         created_at: "2026-10-17",
       },
       site_name: "Northline",
+      site_accent: "#0f766e",
+      site_button_text_color: null,
       messages: [],
       attachments: [],
       next_cursor: null,
@@ -334,7 +336,7 @@ const cases = [
     ["w"],
     {
       files: [libraryFile],
-      folders: [libraryFolder],
+      folders: [{ ...libraryFolder, item_count: 2 }],
       total: 1,
       page: 1,
       page_size: 40,

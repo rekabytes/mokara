@@ -27,7 +27,7 @@ export const MCP_PERMISSIONS = [
     scope: "mokara:uat",
     title: "Run website UAT",
     description:
-      "Read website test flows, record runs, step results and screenshots, and report the agent's browser check. Can file or comment on GitHub issues for flows that opt in.",
+      "Read website tests, record runs, step results and screenshots, and report the agent's browser check. Can file or comment on GitHub issues for tests that opt in.",
   },
   {
     scope: "mokara:drive:read",

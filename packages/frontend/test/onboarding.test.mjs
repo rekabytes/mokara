@@ -49,10 +49,10 @@ test("tour resolution is bounded, preserves temporary exhaustion, and never skip
   assert.equal(resolvedTourIndex(satisfied, 0, progress({ taskOpen: true })), 99);
 });
 
-test("tour gates fail closed for unresolved sessions, failed board reads, and mobile", () => {
+test("the tour waits to be asked for, and fails closed for unresolved sessions, failed board reads, and mobile", () => {
   const gate = {
     authed: true,
-    tourState: null,
+    started: true,
     pathname: "/tasks",
     boardReady: true,
     viewportWidth: 1280,
@@ -61,7 +61,7 @@ test("tour gates fail closed for unresolved sessions, failed board reads, and mo
   assert.equal(shouldRunTour(gate), true);
   for (const change of [
     { authed: false },
-    { tourState: undefined },
+    { started: false },
     { boardReady: false },
     { viewportWidth: 799 },
     { dismissed: true },

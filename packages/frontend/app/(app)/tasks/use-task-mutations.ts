@@ -3,7 +3,6 @@
 import { useMemo, useRef, type Dispatch, type SetStateAction } from "react";
 import { api, type BindingDraft, type Task, type TaskPatch } from "@/lib/api";
 import { useAsyncError } from "@/hooks/useAsyncError";
-import { PRIORITY_IDS } from "./board-model";
 
 type Run = ReturnType<typeof useAsyncError>["run"];
 
@@ -76,11 +75,6 @@ export function useTaskMutations({
     return updateTaskField(task.id, { status: task.status === "done" ? "todo" : "done" });
   }
 
-  function cyclePriority(task: Task) {
-    const priority = PRIORITY_IDS[(PRIORITY_IDS.indexOf(task.priority) + 1) % PRIORITY_IDS.length];
-    return updateTaskField(task.id, { priority });
-  }
-
   function toggleFlag(task: Task) {
     return schedule(task.id, "flag", async () => {
       const updated = await run(() => api.flagTask(task.id), { fallback: "Failed to update task" });
@@ -132,7 +126,6 @@ export function useTaskMutations({
 
   return {
     toggleTask,
-    cyclePriority,
     toggleFlag,
     removeTask,
     updateTaskField,

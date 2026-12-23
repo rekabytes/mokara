@@ -49,9 +49,9 @@ export default async function McpGuidePage() {
         </ol>
         <p>
           Each agent gets its own connection, named after the agent and your computer, so you can
-          revoke one in <Link href="/settings">Settings → AI connections</Link> without affecting
-          the others. Setup connections last 90 days; run setup again to renew them. Restart any
-          agent that was open during setup so it loads the new server.
+          revoke one in <Link href="/settings#agents">Settings → Agents</Link> without affecting the
+          others. Setup connections last 90 days; run setup again to renew them. Restart any agent
+          that was open during setup so it loads the new server.
         </p>
         <div className="site-callout">
           <p>
@@ -371,7 +371,7 @@ export default async function McpGuidePage() {
           offers read access, the client must request the additional OAuth scopes when reconnecting.
         </p>
         <p>
-          Connect GitHub and activate repositories in <Link href="/settings">Settings</Link>.
+          Connect GitHub and activate repositories in <Link href="/settings#github">Settings</Link>.
           Signing in with GitHub does not connect repositories. Grant your agent GitHub permission
           once. It can then use your active repositories, including those you activate later,
           without reconnecting. Existing GitHub-enabled connections use the same list. Deactivate a
@@ -512,8 +512,7 @@ export default async function McpGuidePage() {
           <p>
             Ordinary task, GitHub and file writes need a unique request UUID. Agents must reuse that
             UUID and the same arguments when retrying. A pending or uncertain result must be checked
-            in <code>list_operations</code> or Settings → AI connections before attempting another
-            write.
+            in <code>list_operations</code> or Settings → Agents before attempting another write.
           </p>
         </div>
         <p>
@@ -528,14 +527,11 @@ export default async function McpGuidePage() {
         <h2 id="manual">Connect with a manual token</h2>
         <ol>
           <li>
-            Open <Link href="/settings">Settings → AI connections</Link> and find{" "}
-            <strong>Manual token connection</strong>.
+            Open <Link href="/settings#agents">Settings → Agents</Link>, choose{" "}
+            <strong>Connect an agent</strong>, then <strong>Use a token instead</strong>.
           </li>
-          <li>Name the connection, select workspaces and choose an expiry of 7, 30 or 90 days.</li>
-          <li>
-            Create the connection. Save the token in your agent’s secret settings; Mokara shows it
-            once.
-          </li>
+          <li>Name the agent, select workspaces and choose an expiry of 7, 30 or 90 days.</li>
+          <li>Create the token. Save it in your agent’s secret settings; Mokara shows it once.</li>
           <li>
             Use the same <code>/api/mcp</code> server URL and configure this header:
           </li>
@@ -558,9 +554,9 @@ export default async function McpGuidePage() {
           30 days, reconnect and approve access again.
         </p>
         <p>
-          Open <Link href="/settings">Settings → AI connections</Link> and choose{" "}
-          <strong>Revoke</strong> beside a connection to remove its access. Leaving a workspace also
-          blocks subsequent reads of that workspace. Requests already authorized may finish.
+          Open <Link href="/settings#agents">Settings → Agents</Link>, pick an agent and choose{" "}
+          <strong>Remove access</strong>. Leaving a workspace also blocks subsequent reads of that
+          workspace. Requests already authorized may finish.
         </p>
       </section>
       <section aria-labelledby="trouble">

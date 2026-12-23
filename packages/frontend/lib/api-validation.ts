@@ -55,6 +55,7 @@ const kpiProgressSchema = z.object({
   id: z.string(),
   name: z.string(),
   owner_username: z.string(),
+  owner_name: z.string(),
   task_count: z.number().int().nonnegative(),
   weight_sum: z.number().nonnegative(),
   progress: z.number().min(0).max(100),
@@ -442,7 +443,7 @@ export const workspaceFileResultSchema = z.object({ file: workspaceFileSchema })
 export const workspaceFolderResultSchema = z.object({ folder: workspaceFolderSchema });
 export const fileActionSchema = z.object({ ok: z.literal(true) });
 export const fileListSchema = z.object({
-  folders: z.array(workspaceFolderSchema),
+  folders: z.array(workspaceFolderSchema.extend({ item_count: z.number().int().nonnegative() })),
   files: z.array(workspaceFileSchema),
   total: z.number().int().nonnegative(),
   page: z.number().int().positive(),

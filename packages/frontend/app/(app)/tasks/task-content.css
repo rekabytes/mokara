@@ -1,4 +1,4 @@
-/* Task content shares the client's existing typography and glass-surface tokens. */
+/* Rendered Markdown and the panel's scrollbars. */
 .task-markdown {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -133,23 +133,16 @@
 }
 
 /* Thin, transparent rails keep nested scrolling visually part of the drawer. */
-.task-detail-body,
-.task-checklist-scroll,
-.task-comment-list,
-.task-detail textarea,
+.work-detail-body,
+.work-detail textarea,
 .task-markdown pre,
 .task-markdown-table {
   scrollbar-width: thin;
   scrollbar-color: var(--color-border-strong) transparent;
 }
-.task-detail-body {
-  scrollbar-gutter: stable;
-}
 :is(
-  .task-detail-body,
-  .task-checklist-scroll,
-  .task-comment-list,
-  .task-detail textarea,
+  .work-detail-body,
+  .work-detail textarea,
   .task-markdown pre,
   .task-markdown-table
 )::-webkit-scrollbar {
@@ -157,20 +150,16 @@
   height: 6px;
 }
 :is(
-  .task-detail-body,
-  .task-checklist-scroll,
-  .task-comment-list,
-  .task-detail textarea,
+  .work-detail-body,
+  .work-detail textarea,
   .task-markdown pre,
   .task-markdown-table
 )::-webkit-scrollbar-track {
   background: transparent;
 }
 :is(
-  .task-detail-body,
-  .task-checklist-scroll,
-  .task-comment-list,
-  .task-detail textarea,
+  .work-detail-body,
+  .work-detail textarea,
   .task-markdown pre,
   .task-markdown-table
 )::-webkit-scrollbar-thumb {
@@ -180,31 +169,23 @@
   background-clip: padding-box;
 }
 :is(
-  .task-detail-body,
-  .task-checklist-scroll,
-  .task-comment-list,
-  .task-detail textarea,
+  .work-detail-body,
+  .work-detail textarea,
   .task-markdown pre,
   .task-markdown-table
 )::-webkit-scrollbar-corner {
   background: transparent;
 }
 @media (hover: hover) {
-  :is(
-    .task-detail-body,
-    .task-checklist-scroll,
-    .task-comment-list,
-    .task-detail textarea,
-    .task-markdown pre,
-    .task-markdown-table
-  ):is(:hover, :focus-within) {
+  :is(.work-detail-body, .work-detail textarea, .task-markdown pre, .task-markdown-table):is(
+    :hover,
+    :focus-within
+  ) {
     scrollbar-color: var(--color-ink-faint) transparent;
   }
   :is(
-      .task-detail-body,
-      .task-checklist-scroll,
-      .task-comment-list,
-      .task-detail textarea,
+      .work-detail-body,
+      .work-detail textarea,
       .task-markdown pre,
       .task-markdown-table
     )::-webkit-scrollbar-thumb:hover {

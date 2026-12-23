@@ -1,13 +1,14 @@
 "use client";
 
-import "./tasks-mobile.css";
+import { LineIcon } from "@/components/LineIcon";
+import "./tasks.css";
 import "./task-content.css";
 
 import { useState, useMemo } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useAtom } from "jotai";
 import { GROUPS, GROUP_IDS, PRIORITY_RANK } from "./board-model";
-import { isThisWeek, isToday } from "./task-format";
+import { isClosed, isThisWeek, isToday } from "./task-format";
 import type { Task } from "@/lib/api";
 import { useAsyncError } from "@/hooks/useAsyncError";
 import { useContainers } from "@/lib/containers";
@@ -19,11 +20,10 @@ import { useContainerMeta } from "@/lib/meta";
 import { useSession } from "@/lib/session";
 import { taskFilterAtom, taskSortAtom, useCollapsedGroups, type GroupId } from "./task-view";
 import type { TourProgress } from "@/lib/onboarding";
-import { DUR, snap, noMotion, taskDrawerVariants } from "@/lib/motion";
+import { DUR, snap, noMotion, taskPanelVariants } from "@/lib/motion";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { PageHeader } from "@/components/PageHeader";
 import { TourOverlay } from "./TourOverlay";
-
 import { NewTaskModal } from "./NewTaskModal";
 import { TaskDetailDrawer } from "./TaskDetailDrawer";
 import { BoardToolbar, TaskBoard } from "./Board";
@@ -48,6 +48,9 @@ export default function TasksPage() {
   } = useContainerMeta(selected?.id ?? null);
   const { error, setError, run } = useAsyncError();
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const [freshId, setFreshId] = useState<string | null>(null);
+  // Each run of the walkthrough is a new mount, so it always starts at the top.
+  const [tourRun, setTourRun] = useState(0);
   const { tasks, setTasks, loading, boardReady } = useTaskBoard({
     teamId,
     run,
@@ -92,17 +95,19 @@ export default function TasksPage() {
     openModal,
     resetAndCloseModal,
     onModalKey,
-  } = useNewTaskDraft({ teamId, run, setTasks });
+  } = useNewTaskDraft({
+    teamId,
+    run,
+    setTasks,
+    onCreated: (id) => {
+      setFreshId(id);
+      // The new task has to be on screen, whatever was being looked at.
+      setFilter("active");
+    },
+  });
 
-  const {
-    toggleTask,
-    cyclePriority,
-    toggleFlag,
-    removeTask,
-    updateTaskField,
-    setTaskKpis,
-    retryGitHubIssue,
-  } = useTaskMutations({ teamId, setTasks, setSelectedTaskId, run });
+  const { toggleTask, toggleFlag, removeTask, updateTaskField, setTaskKpis, retryGitHubIssue } =
+    useTaskMutations({ teamId, setTasks, setSelectedTaskId, run });
 
   function openTask(id: string) {
     setSelectedTaskId(id);
@@ -121,7 +126,7 @@ export default function TasksPage() {
     const buckets: Record<GroupId, Task[]> = { todo: [], in_progress: [], done: [], canceled: [] };
     let filtered = tasks;
     if (filter === "active") {
-      filtered = filtered.filter((t) => t.status !== "done" && t.status !== "canceled");
+      filtered = filtered.filter((t) => !isClosed(t));
     } else if (filter === "today") {
       filtered = filtered.filter((t) => t.due_date && isToday(t.due_date));
     } else if (filter === "week") {
@@ -176,153 +181,146 @@ export default function TasksPage() {
     [totalTasks, modalOpen, selectedTaskId]
   );
 
-  if (bootError) {
-    return (
-      <div className="grid min-h-[60vh] place-items-center">
-        <p className="text-[var(--color-danger-ink)]">{bootError.message}</p>
-      </div>
-    );
-  }
-
-  if (!teamId || loading) {
-    return <p className="py-12 text-center text-[var(--color-ink-faint)]">Loading…</p>;
-  }
+  const ready = teamId !== null && !loading;
+  const openCount = tasks.filter((t) => !isClosed(t)).length;
 
   return (
-    // The page lives inside AppShell's <main>, which adds pt-4 + pb-16
-    // (pt-[4rem] on small screens) — so lock to viewport MINUS that
-    // padding instead of raw h-screen, otherwise the body scrolls and
-    // the drawer's bottom lands below the fold. Scroll lives inside the
-    // task list (when many tasks) — not in the drawer, not on the page.
-    <div className="tasks-page flex h-[calc(100dvh-5rem)] max-[800px]:h-[calc(100dvh-8rem)] flex-col overflow-hidden">
-      {/* Top bar: breadcrumb + actions */}
-      <PageHeader>Tasks</PageHeader>
-
-      {/* Filter row */}
-      <BoardToolbar filter={filter} setFilter={setFilter} sort={sort} setSort={setSort} />
-
-      <ErrorBanner className="mb-3" message={error?.message} />
-      {membersError && (
-        <div className="mb-3">
-          <ErrorBanner message={membersError.message} />
-          <button
-            type="button"
-            className="btn-base btn-ghost mt-2"
-            onClick={() => void loadMembers()}
+    // The sheet in AppShell is the size of the window, and this page fills it:
+    // the list and the panel each scroll on their own, never the page.
+    <div className="work-page">
+      <section className="work-list" aria-label="Task list">
+        <div className="work-head">
+          <PageHeader
+            note={ready && totalTasks > 0 ? `${openCount} open` : undefined}
+            actions={
+              <button
+                type="button"
+                onClick={openModal}
+                disabled={!ready}
+                aria-label="New task"
+                data-tour="create-task"
+                className="app-button task-new"
+              >
+                <LineIcon name="plus" weight={2.4} />
+                <span>New task</span>
+              </button>
+            }
           >
-            Retry members
-          </button>
-        </div>
-      )}
-      {githubError && (
-        <div className="mb-3">
-          <ErrorBanner message={githubError.message} />
-          <button
-            type="button"
-            className="btn-base btn-ghost mt-2"
-            onClick={() => void loadGitHub()}
-          >
-            Retry repositories
-          </button>
-        </div>
-      )}
-      {metaError && (
-        <div className="mb-3">
-          <ErrorBanner message={metaError.message} />
-          <button
-            type="button"
-            className="btn-base btn-ghost mt-2"
-            onClick={() => void refreshMeta()}
-          >
-            Retry projects &amp; KPIs
-          </button>
-        </div>
-      )}
-
-      {/* Tasks list + task-detail drawer share a horizontal row. The row is
-          a size container (`@container`) so the drawer's `cqw` width
-          resolves against the row — not the animating drawer wrapper.
-          items-start keeps the task card at its natural (capped) height
-          while the drawer wrapper self-stretches to the row bottom.
-          Page is locked to viewport (see <div> above); the row fills the
-          remaining height with flex-1 + min-h-0. The task card has a
-          bounded max-h and scrolls internally. No page-level scroll, no
-          drawer scroll. */}
-      <div className="task-workspace @container flex min-h-0 flex-1 items-start overflow-hidden">
-        <TaskBoard
-          totalTasks={totalTasks}
-          totalVisible={totalVisible}
-          filter={filter}
-          visibleGroups={visibleGroups}
-          visibleByGroup={visibleByGroup}
-          collapsed={collapsed}
-          toggleGroup={toggleGroup}
-          projects={projects}
-          openModal={openModal}
-          openTask={openTask}
-          toggleTask={toggleTask}
-          cyclePriority={cyclePriority}
-          toggleFlag={toggleFlag}
-          removeTask={removeTask}
-        />
-
-        {/* Presence owns the mount lifetime, so `selectedTaskId` is the only
-            drawer state: mount = open, unmount = slide back out. The old rig
-            (a `drawerOpen` mirror, a 220ms unmount timer and a double
-            requestAnimationFrame to make the first transition actually run)
-            is gone — AnimatePresence keeps the last render on screen while it
-            exits, and framer-motion starts from `initial` without a nudge.
-            Width animates in % against the `@container` row, so "40%" is
-            exactly the `40cqw` the inner card is sized in, with max-w-[640px]
-            standing in for the `min()`. The `card` look stays on THIS wrapper:
-            an element's own shadow isn't clipped by its overflow. */}
-        <AnimatePresence>
-          {selectedTask && (
-            <motion.div
-              key="task-drawer"
-              initial="closed"
-              animate="open"
-              exit="closed"
-              variants={taskDrawerVariants}
-              transition={reduced ? noMotion : snap(DUR.panel)}
-              className="task-drawer-panel card max-w-[640px] shrink-0 self-stretch overflow-hidden"
-            >
-              <TaskDetailDrawer
-                task={selectedTask}
-                currentUser={session.status === "authed" ? session.user : null}
-                projects={projects}
-                kpis={containerKpis}
-                onAgentChange={(detail) =>
-                  setTasks((rows) =>
-                    rows.map((row) =>
-                      row.id === selectedTask.id
-                        ? {
-                            ...row,
-                            agent_ready: detail.ready,
-                            agent_sync_paused: detail.paused,
-                            revision: detail.revision,
-                          }
-                        : row
-                    )
-                  )
-                }
-                onClose={closeDrawer}
-                onUpdate={(patch) => updateTaskField(selectedTask.id, patch)}
-                onSetKpis={(bindings) => setTaskKpis(selectedTask.id, bindings)}
-                onToggleFlag={() => toggleFlag(selectedTask)}
-                onRetryGitHub={() => retryGitHubIssue(selectedTask)}
-                onDelete={() => removeTask(selectedTask.id)}
-              />
-            </motion.div>
+            Tasks
+          </PageHeader>
+          <BoardToolbar filter={filter} setFilter={setFilter} sort={sort} setSort={setSort} />
+          <ErrorBanner className="mt-3" message={bootError?.message} />
+          <ErrorBanner className="mt-3" message={error?.message} />
+          {membersError && (
+            <div className="mt-3">
+              <ErrorBanner message={membersError.message} />
+              <button
+                type="button"
+                className="btn-base btn-ghost mt-2"
+                onClick={() => void loadMembers()}
+              >
+                Retry members
+              </button>
+            </div>
           )}
-        </AnimatePresence>
-      </div>
+          {githubError && (
+            <div className="mt-3">
+              <ErrorBanner message={githubError.message} />
+              <button
+                type="button"
+                className="btn-base btn-ghost mt-2"
+                onClick={() => void loadGitHub()}
+              >
+                Retry repositories
+              </button>
+            </div>
+          )}
+          {metaError && (
+            <div className="mt-3">
+              <ErrorBanner message={metaError.message} />
+              <button
+                type="button"
+                className="btn-base btn-ghost mt-2"
+                onClick={() => void refreshMeta()}
+              >
+                Retry projects &amp; KPIs
+              </button>
+            </div>
+          )}
+        </div>
+        {!bootError && (
+          <TaskBoard
+            ready={ready}
+            totalTasks={totalTasks}
+            totalVisible={totalVisible}
+            filter={filter}
+            visibleGroups={visibleGroups}
+            visibleByGroup={visibleByGroup}
+            collapsed={collapsed}
+            toggleGroup={toggleGroup}
+            projects={projects}
+            selectedId={selectedTaskId}
+            freshId={freshId}
+            onFreshEnd={() => setFreshId(null)}
+            openModal={openModal}
+            onTour={() => setTourRun((run) => run + 1)}
+            openTask={openTask}
+            toggleTask={toggleTask}
+          />
+        )}
+      </section>
+
+      {/* Presence owns the mount lifetime, so `selectedTaskId` is the only
+          panel state: mount = open, unmount = slide back out. The panel keeps
+          its own width and slides on `--open` (see tasks.css), so its text
+          never rewraps while it moves. */}
+      <AnimatePresence>
+        {selectedTask && (
+          <motion.div
+            key="work-panel"
+            initial="closed"
+            animate="open"
+            exit="closed"
+            variants={taskPanelVariants}
+            transition={reduced ? noMotion : snap(DUR.panel)}
+            className="work-panel"
+          >
+            <TaskDetailDrawer
+              task={selectedTask}
+              currentUser={session.status === "authed" ? session.user : null}
+              projects={projects}
+              kpis={containerKpis}
+              onAgentChange={(detail) =>
+                setTasks((rows) =>
+                  rows.map((row) =>
+                    row.id === selectedTask.id
+                      ? {
+                          ...row,
+                          agent_ready: detail.ready,
+                          agent_sync_paused: detail.paused,
+                          revision: detail.revision,
+                        }
+                      : row
+                  )
+                )
+              }
+              onClose={closeDrawer}
+              onUpdate={(patch) => updateTaskField(selectedTask.id, patch)}
+              onSetKpis={(bindings) => setTaskKpis(selectedTask.id, bindings)}
+              onToggleFlag={() => toggleFlag(selectedTask)}
+              onRetryGitHub={() => retryGitHubIssue(selectedTask)}
+              onDelete={() => removeTask(selectedTask.id)}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Presence owns the mount, which is what `if (!open) return null` used
           to do from inside. One gate, not two, so the modal can animate out. */}
       <AnimatePresence>
         {modalOpen && (
           <NewTaskModal
+            workspaceName={selected?.name ?? ""}
             title={newTitle}
             setTitle={setNewTitle}
             description={newDescription}
@@ -359,12 +357,16 @@ export default function TasksPage() {
         )}
       </AnimatePresence>
 
-      {/* PRD-13: the first-run walkthrough. Mounted here rather than in AppShell
-          so it can wait on this page's own `boardReady`, and so the steps can
-          read this page's own state (the form being open, a task existing, a
-          drawer open) instead of lifting any of it. It decides for itself
-          whether to appear (session, route, viewport, dismissal). */}
-      <TourOverlay boardReady={boardReady} progress={tourProgress} />
+      {/* PRD-13: the walkthrough, started from the empty board. Mounted here
+          rather than in AppShell so it can wait on this page's own
+          `boardReady` and read its state (the form being open, a task
+          existing, a panel open) instead of lifting any of it. */}
+      <TourOverlay
+        key={tourRun}
+        started={tourRun > 0}
+        boardReady={boardReady}
+        progress={tourProgress}
+      />
     </div>
   );
 }

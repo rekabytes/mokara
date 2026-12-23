@@ -42,7 +42,7 @@ export default function NewTeamPage() {
 
   return (
     <div className="flex flex-col gap-9">
-      <header className="mt-2 flex flex-col gap-2">
+      <header className="mt-7 flex flex-col gap-2">
         <h1 className="m-0 text-[clamp(1.6rem,4vw,2.1rem)] font-bold leading-[1.15] tracking-[-0.025em]">
           Create a team
         </h1>

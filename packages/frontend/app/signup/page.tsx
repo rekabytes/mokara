@@ -2,18 +2,16 @@
 
 import { Suspense, useCallback, useState, useRef, type FormEvent } from "react";
 import { authReturnPath } from "@/lib/auth-return-path";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { manualError } from "@/lib/errors";
-import {
-  newPasswordError,
-  PASSWORD_GUIDANCE,
-  PASSWORD_MIN_CHARACTERS,
-} from "@/lib/password-policy";
-import { setSessionUser } from "@/lib/session";
+import { newPasswordError, PASSWORD_MIN_CHARACTERS } from "@/lib/password-policy";
+import { enterApp } from "@/lib/session";
 import { useAsyncError } from "@/hooks/useAsyncError";
+import { useUsernameStep } from "@/hooks/useUsernameStep";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { SocialSignIn } from "@/components/SocialSignIn";
+import { AuthField } from "@/components/AuthField";
 import { AuthLayout } from "@/components/AuthLayout";
 import { SignupVerification, type SignupVerificationState } from "./SignupVerification";
 
@@ -27,10 +25,13 @@ export default function SignupPage() {
 
 function SignupForm() {
   const search = useSearchParams();
-  const router = useRouter();
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
+  // Rules turn into errors only after someone leaves the field, not while they type.
+  const [usernameLeft, setUsernameLeft] = useState(false);
+  const [passwordLeft, setPasswordLeft] = useState(false);
+  const step = useUsernameStep();
   const { error, setError, run, clearError } = useAsyncError();
   const [loading, setLoading] = useState(false);
   const pending = useRef(false);
@@ -59,121 +60,108 @@ function SignupForm() {
     if (!canSubmit) return;
     if (pending.current) return;
     pending.current = true;
-    try {
-      setLoading(true);
-      const res = await run(
-        () =>
-          api.signUp({
-            username: username.trim(),
-            password,
-            display_name: displayName.trim() || undefined,
-            turnstile_token: verification.token,
-          }),
-        { fallback: "Sign up failed" }
-      );
-      if (!res) {
-        setVerification({ ready: false });
-        setVerificationAttempt((value) => value + 1);
-        return;
-      }
-      setSessionUser(res.user);
-      router.push(authReturnPath(search.get("from")));
-      router.refresh();
-    } finally {
+    setLoading(true);
+    const res = await run(
+      () =>
+        api.signUp({
+          username: username.trim(),
+          password,
+          display_name: displayName.trim() || undefined,
+          turnstile_token: verification.token,
+        }),
+      { fallback: "Sign up failed" }
+    );
+    if (!res) {
+      setVerification({ ready: false });
+      setVerificationAttempt((value) => value + 1);
       pending.current = false;
       setLoading(false);
+      return;
     }
+    // Stays busy until the app replaces this page.
+    enterApp(authReturnPath(search.get("from")));
   }
 
   return (
     <AuthLayout
       mode="signup"
+      title={step.open ? "Choose a username" : "Create your account"}
+      description={step.open ? "It’s how teammates find you." : "Choose how you want to sign up."}
+      back={
+        step.open
+          ? {
+              label: "Other ways to sign up",
+              disabled: loading,
+              onClick: () => {
+                clearError();
+                // The human check unmounts with the form, and its token goes with it.
+                setVerification({ ready: false });
+                step.hide();
+              },
+            }
+          : undefined
+      }
       alternateHref={
         search.has("from")
           ? `/login?from=${encodeURIComponent(authReturnPath(search.get("from")))}`
           : undefined
       }
-      title="Create your account"
-      description="Choose a username so teammates can find you."
     >
-      <SocialSignIn appearance="auth" />
-      <div className="my-6 flex items-center gap-3 text-xs text-[var(--color-ink-muted)]">
-        <span className="h-px flex-1 bg-[var(--color-border-strong)]" />
-        or create with your username
-        <span className="h-px flex-1 bg-[var(--color-border-strong)]" />
+      {/* Stays mounted so going back doesn't reload the sign-in methods. */}
+      <div hidden={step.open}>
+        <SocialSignIn username={{ onSelect: step.show, ref: step.opener }} />
       </div>
-
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <label className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-[var(--color-ink)]">Username</span>
-          <input
-            className="field min-h-12"
-            type="text"
+      {step.open && (
+        <form onSubmit={onSubmit}>
+          <AuthField
+            label="Username"
             autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            autoFocus
             required
             minLength={3}
             maxLength={20}
             value={username}
             onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
+            onBlur={() => setUsernameLeft(true)}
             placeholder="alice"
+            hint="3 to 20 lowercase letters, numbers or underscores."
+            error={
+              usernameLeft && username.length > 0 && !usernameValid
+                ? "Use 3 to 20 lowercase letters, numbers or underscores."
+                : null
+            }
           />
-          {username.length > 0 && !usernameValid && (
-            <span className="text-[0.78rem] text-[var(--color-ink-muted)]">
-              3-20 chars, lowercase letters, digits, underscore.
-            </span>
-          )}
-        </label>
-
-        <label className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-[var(--color-ink)]">
-            Display name (optional)
-          </span>
-          <input
-            className="field min-h-12"
-            type="text"
+          <AuthField
+            label="Display name"
+            optional
+            autoComplete="name"
             maxLength={50}
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             placeholder="Alice Anderson"
           />
-        </label>
-
-        <label className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-[var(--color-ink)]">Password</span>
-          <input
-            className="field min-h-12"
+          <AuthField
+            label="Password"
             type="password"
             autoComplete="new-password"
             required
             minLength={PASSWORD_MIN_CHARACTERS}
-            aria-describedby="signup-password-guidance signup-password-error"
-            aria-invalid={password.length > 0 && !passwordValid}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 8 characters"
+            onBlur={() => setPasswordLeft(true)}
+            placeholder="Create a password"
+            hint={`At least ${PASSWORD_MIN_CHARACTERS} characters.`}
+            error={passwordLeft && password.length > 0 ? passwordError : null}
           />
-          <span
-            id="signup-password-guidance"
-            className="text-[0.78rem] text-[var(--color-ink-muted)]"
-          >
-            {PASSWORD_GUIDANCE}
-          </span>
-          <span id="signup-password-error" role="status" className="text-[0.78rem] text-red-600">
-            {password.length > 0 ? passwordError : null}
-          </span>
-        </label>
-
-        <SignupVerification key={verificationAttempt} onChange={onVerificationChange} />
-        <ErrorBanner message={error?.message} />
-
-        <button
-          type="submit"
-          className="btn-base btn-primary mt-1 min-h-12 w-full text-sm font-medium"
-          disabled={!canSubmit}
-        >
-          {loading ? "Creating…" : "Create account"}
-        </button>
-      </form>
+          <SignupVerification key={verificationAttempt} onChange={onVerificationChange} />
+          <ErrorBanner message={error?.message} />
+          <button type="submit" className="auth-submit" disabled={!canSubmit}>
+            {loading ? "Creating…" : "Create account"}
+          </button>
+        </form>
+      )}
     </AuthLayout>
   );
 }

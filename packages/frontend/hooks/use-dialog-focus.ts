@@ -48,11 +48,9 @@ export function useDialogFocus({
     }
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Tab" || !modalRef.current || !isActive() || topScope() !== node) return;
-      // Chip/date menus are portals above this modal. They remain in the same
+      // Property menus are portals above this modal. They remain in the same
       // keyboard scope instead of being pushed behind the focus boundary.
-      const portals = Array.from(
-        document.querySelectorAll<HTMLElement>("[data-dropdown-menu], [data-date-menu]")
-      );
+      const portals = Array.from(document.querySelectorAll<HTMLElement>("[data-dropdown-menu]"));
       const items = [...visibleElements(node), ...portals.flatMap(visibleElements)];
       event.preventDefault();
       const current = items.findIndex((item) => item === document.activeElement);

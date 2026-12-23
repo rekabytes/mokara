@@ -1,5 +1,4 @@
-// Pure helpers for the tasks route: date/byte/id formatting, the avatar colour
-// pick, the comment "was edited" test, the attachment image test, and the SSE
+// Pure helpers for the tasks route: date/byte/id formatting, the comment "was edited" test, the attachment image test, and the SSE
 // board-event payload guard.
 //
 // No React, no DOM, no Jotai — so every one of these can be asserted in a
@@ -16,52 +15,10 @@ export function asBoardTask(v: unknown): Task | null {
   return result.success ? result.data : null;
 }
 
-export function isToday(iso: string): boolean {
-  const d = new Date(iso);
-  const now = new Date();
-  return (
-    d.getFullYear() === now.getFullYear() &&
-    d.getMonth() === now.getMonth() &&
-    d.getDate() === now.getDate()
-  );
-}
-
-export function isThisWeek(iso: string): boolean {
-  const d = new Date(iso);
-  const now = new Date();
-  const dow = now.getDay();
-  const start = new Date(now);
-  start.setHours(0, 0, 0, 0);
-  start.setDate(start.getDate() - dow);
-  const end = new Date(start);
-  end.setDate(end.getDate() + 7);
-  return d >= start && d < end;
-}
-
-export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
-}
+export { dueDay, dueText, formatDate, isClosed, isThisWeek, isToday } from "@/lib/due-date";
 
 export function shortId(t: Task): string {
   return t.id.replace(/-/g, "").slice(0, 6).toUpperCase();
-}
-
-export const AVATAR_COLORS = [
-  "bg-indigo-100 text-indigo-700",
-  "bg-emerald-100 text-emerald-700",
-  "bg-amber-100 text-amber-700",
-  "bg-rose-100 text-rose-700",
-  "bg-sky-100 text-sky-700",
-  "bg-violet-100 text-violet-700",
-];
-
-export function avatarClass(username: string): string {
-  let h = 0;
-  for (let i = 0; i < username.length; i++) h = (h * 31 + username.charCodeAt(i)) >>> 0;
-  return AVATAR_COLORS[h % AVATAR_COLORS.length];
 }
 
 export function timeAgo(iso: string, now: number): string {
@@ -72,7 +29,7 @@ export function timeAgo(iso: string, now: number): string {
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}d ago`;
-  return formatDate(iso);
+  return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
 export function wasEdited(c: Comment): boolean {

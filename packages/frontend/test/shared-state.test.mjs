@@ -154,6 +154,7 @@ test("KPI progress validates the backend payload without requiring an absent sco
     id: "kpi",
     name: "Delivery",
     owner_username: "kai",
+    owner_name: "Kai",
     task_count: 1,
     weight_sum: 50,
     progress: 100,

@@ -1,61 +1,46 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import Image from "next/image";
-import { cn } from "@/lib/cn";
 import { api } from "@/lib/api";
 import { ERROR_RULES } from "@/lib/errors";
 import { useAsyncError } from "@/hooks/useAsyncError";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { SiteIcon } from "@/components/site/SiteIcons";
 
 type Provider = "google" | "github";
 const names = { google: "Google", github: "GitHub" };
+/** Google, GitHub and the button that opens the username form. */
 export function SocialSignIn({
-  intent = "login",
-  appearance = "default",
+  username,
 }: {
-  intent?: "login" | "link";
-  appearance?: "default" | "auth";
+  username: { onSelect: () => void; ref: RefObject<HTMLButtonElement | null> };
 }) {
   const [providers, setProviders] = useState<{ provider: Provider; enabled: boolean }[] | null>(
     null
   );
-  const [connections, setConnections] = useState<string[]>([]);
   const pending = useRef(false);
   const [busy, setBusy] = useState<Provider | null>(null);
   const [callbackMessage, setCallbackMessage] = useState<string>();
-  const [connected, setConnected] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const { error, run, clearError } = useAsyncError();
 
-  // Sync provider availability, linked accounts and callback state from the server/browser URL.
+  // Sync provider availability and callback state from the server/browser URL.
   useEffect(() => {
     const controller = new AbortController();
     clearError();
-    const query = new URLSearchParams(window.location.search);
-    const code = query.get("auth_error");
+    const code = new URLSearchParams(window.location.search).get("auth_error");
     setCallbackMessage(code?.startsWith("social_") ? ERROR_RULES[code]?.message : undefined);
-    setConnected(intent === "link" && query.get("auth_connected") === "1");
     void run(
       async () => {
-        const [available, linked] = await Promise.all([
-          api.socialProviders(controller.signal),
-          intent === "link"
-            ? api.socialConnections(controller.signal)
-            : Promise.resolve({ connections: [] }),
-        ]);
-        if (!controller.signal.aborted) {
-          setProviders(available.providers);
-          setConnections(linked.connections.map((item) => item.provider));
-        }
+        const available = await api.socialProviders(controller.signal);
+        if (!controller.signal.aborted) setProviders(available.providers);
         return true;
       },
       { fallback: "Couldn't load sign-in methods. Please retry.", signal: controller.signal }
     );
-    return () => {
-      controller.abort();
-    };
-  }, [intent, attempt, run, clearError]);
+    return () => controller.abort();
+  }, [attempt, run, clearError]);
 
   async function start(provider: Provider) {
     if (pending.current) return;
@@ -64,7 +49,7 @@ export function SocialSignIn({
       clearError();
       setBusy(provider);
       const from = new URLSearchParams(window.location.search).get("from") ?? undefined;
-      const result = await run(() => api.startSocial(provider, { intent, from }));
+      const result = await run(() => api.startSocial(provider, { intent: "login", from }));
       if (result) window.location.assign(result.url);
     } finally {
       pending.current = false;
@@ -73,51 +58,44 @@ export function SocialSignIn({
   }
 
   return (
-    <div className="flex flex-col gap-2.5 text-left">
+    <div className="auth-methods">
       <ErrorBanner message={error?.message ?? callbackMessage} />
-      {connected && (
-        <p role="status" className="m-0 text-sm text-[var(--color-ink-muted)]">
-          Sign-in account connected.
-        </p>
-      )}
-      {(["google", "github"] as const).map((provider) => {
-        const linked = connections.includes(provider);
-        const enabled = providers?.some((item) => item.provider === provider && item.enabled);
-        return (
-          <button
-            key={provider}
-            type="button"
-            className={cn(
-              "btn-base btn-ghost w-full justify-center",
-              appearance === "auth" &&
-                "min-h-12 gap-3 bg-[var(--color-surface-solid)] text-sm font-medium text-[var(--color-ink)]"
-            )}
-            disabled={!enabled || linked || busy !== null}
-            onClick={() => void start(provider)}
-          >
-            {appearance === "auth" && <ProviderMark provider={provider} />}
-            {busy === provider
-              ? "Opening…"
-              : linked
-                ? `${names[provider]} connected`
-                : `${intent === "link" ? "Connect" : "Continue with"} ${names[provider]}`}
-          </button>
-        );
-      })}
+      {(["google", "github"] as const).map((provider) => (
+        <button
+          key={provider}
+          type="button"
+          className="auth-method"
+          disabled={
+            busy !== null || !providers?.some((item) => item.provider === provider && item.enabled)
+          }
+          onClick={() => void start(provider)}
+        >
+          <ProviderMark provider={provider} />
+          {busy === provider ? "Opening…" : `Continue with ${names[provider]}`}
+        </button>
+      ))}
+      <button
+        ref={username.ref}
+        type="button"
+        className="auth-method"
+        disabled={busy !== null}
+        onClick={username.onSelect}
+      >
+        <SiteIcon name="user" weight={2} />
+        Continue with username
+      </button>
       {!providers && !error && (
-        <p role="status" className="m-0 text-center text-xs text-[var(--color-ink-muted)]">
+        <p role="status" className="auth-status">
           Loading sign-in methods…
         </p>
       )}
       {providers && providers.every((item) => !item.enabled) && (
-        <p className="m-0 text-center text-xs text-[var(--color-ink-muted)]">
-          Google and GitHub sign-in are currently unavailable.
-        </p>
+        <p className="auth-status">Google and GitHub sign-in are currently unavailable.</p>
       )}
       {error && (
         <button
           type="button"
-          className="btn-base btn-ghost"
+          className="auth-method"
           onClick={() => setAttempt((value) => value + 1)}
         >
           Retry
@@ -128,7 +106,7 @@ export function SocialSignIn({
 }
 
 // Official marks: developers.google.com/identity/branding-guidelines and brand.github.com/foundations/logo.
-function ProviderMark({ provider }: { provider: Provider }) {
+export function ProviderMark({ provider }: { provider: Provider }) {
   return (
     <Image
       className="size-[18px] flex-none object-contain"

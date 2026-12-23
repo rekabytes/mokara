@@ -1,5 +1,9 @@
 # PRD-13 — First-run spotlight tour
 
+> **Changed 2026-12-23:** the tour no longer starts by itself. It starts from
+> **Take the tour** on an empty board. The rest of this document describes the
+> original build.
+
 > **Status (2026-09-09): BUILT, uncommitted, gates green.** The owner picked
 > Option C from `docs/design/onboarding-guide-mockup.html` and said proceed; the
 > six §10 questions went unanswered, so each was resolved by its own
@@ -178,7 +182,7 @@ in §6.1.
 | 2   | `create-task`        | Everything starts with a task       | A title is the only required field. Steps you add here become the task's Checklist, and files attached here stay on the task.                                            |
 | 3   | `board-controls`     | Narrow the board                    | `Active` · `Today` · `This week` · `Done` choose what is on screen; the dropdown beside them sorts by `Manual`, `Priority` or `Due date`. Both remember themselves.      |
 | 4   | `notifications-bell` | Invitations and deadlines land here | Teammates invite you by `@username` — `Accept` sits right on the row. Tasks due within 48 hours turn up here too, red once they are overdue.                             |
-| 5   | `nav-team`           | Projects, KPIs and people           | The Team page is where projects and KPIs are created and where you invite people. Tasks borrow them from the `…` panel in the drawer.                                    |
+| 5   | `nav-team`           | People and projects                 | Invite people and create projects on the Team page. KPIs are under Analytics. Tasks pick both up from the task's details.                                                |
 
 Buttons: `Back` (hidden on step 1) · `Skip tour` · `Next`, and on step 5
 `Start using Mokara` (writes `completed`). Five dots show position.

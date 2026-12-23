@@ -65,24 +65,5 @@ export function useSettingsDevices({ run, clearError }: Actions) {
     }
   };
 
-  const onRevokeAll = async () => {
-    if (devicesPending.current) return;
-    devicesPending.current = true;
-    setDevicesBusy(true);
-    devicesRead.current?.abort();
-    clearError();
-    try {
-      const ok = await run(() => api.revokeAllSessions(), {
-        fallback: "Couldn't sign out your sessions. Try again.",
-      });
-      if (ok === null) return;
-      // The endpoint already cleared the cookie — just leave, hard.
-      window.location.assign("/");
-    } finally {
-      devicesPending.current = false;
-      setDevicesBusy(false);
-    }
-  };
-
-  return { devices, devicesError, devicesBusy, loadDevices, onRevokeDevice, onRevokeAll };
+  return { devices, devicesError, devicesBusy, loadDevices, onRevokeDevice };
 }

@@ -1,6 +1,12 @@
-import { atomWithRefresh, unwrap } from "jotai/utils";
-import { normalizeError, type NormalizedError } from "@/lib/errors";
-import type { UatFlowSummary, UatRunSummary, UatWebsite } from "@/lib/uat";
+import type {
+  UatFlowDetail,
+  UatFlowSummary,
+  UatRunDetail,
+  UatRunSummary,
+  UatStepResult,
+  UatStepStatus,
+  UatWebsite,
+} from "@/lib/uat";
 
 export type UatFilter = "all" | "failing" | "passing" | "never";
 export type FlowState = "failing" | "passing" | "running" | "never";
@@ -18,25 +24,6 @@ export const ENVIRONMENT_LABELS = {
   preview: "Preview",
   local: "Local",
 } as const;
-
-type Loaded<T> = { data: T; error: null } | { data: null; error: NormalizedError };
-
-/**
- * A server read that keeps showing the last result while it refreshes, so the
- * page can poll a running run without flashing a loading state. Failures come
- * back as values instead of throwing into the render.
- */
-export function liveResource<T>(load: (signal: AbortSignal) => Promise<T>) {
-  const base = atomWithRefresh(async (_get, { signal }): Promise<Loaded<T> | null> => {
-    if (typeof window === "undefined") return null;
-    try {
-      return { data: await load(signal), error: null };
-    } catch (error) {
-      return { data: null, error: normalizeError(error) };
-    }
-  });
-  return { base, view: unwrap(base, (previous) => previous ?? null) };
-}
 
 export function flowState(flow: UatFlowSummary): FlowState {
   const run = flow.latest_run;
@@ -69,11 +56,8 @@ export function host(url: string) {
   }
 }
 
-export function websiteInitial(website: UatWebsite) {
-  return (website.name.trim()[0] ?? host(website.base_url)[0] ?? "W").toUpperCase();
-}
-
-const relative = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
 export function timeAgo(iso: string, now = Date.now()) {
   const seconds = Math.round((new Date(iso).getTime() - now) / 1000);
@@ -83,17 +67,147 @@ export function timeAgo(iso: string, now = Date.now()) {
     ["minute", 60],
   ];
   for (const [unit, size] of units)
-    if (Math.abs(seconds) >= size) return relative.format(Math.round(seconds / size), unit);
-  return "just now";
+    if (Math.abs(seconds) >= size)
+      return capital(relative.format(Math.round(seconds / size), unit));
+  return "Just now";
 }
 
-export function runLabel(run: UatRunSummary) {
-  if (run.status === "running") return "Running";
+/** The step the agent is on, going by how many it has reported. */
+const currentStep = (run: UatRunSummary) =>
+  Math.min(
+    run.from_step + run.passed + run.failed + run.blocked + run.skipped,
+    run.from_step + Math.max(0, run.total - 1)
+  );
+
+export function runLabel(run: UatRunSummary | null) {
+  if (!run) return "Not run yet";
+  if (run.status === "running") return `On step ${currentStep(run)}`;
   if (run.status === "passed") return "Passed";
   const word = run.status === "blocked" ? "Blocked" : "Failed";
-  return run.failed_step == null
-    ? `${word} · no steps reported`
-    : `${word} at step ${run.failed_step}`;
+  return run.failed_step === null ? word : `${word} at step ${run.failed_step}`;
+}
+
+/** The first line about a run: how far it got. */
+export function runTitle(run: UatRunSummary) {
+  const last = run.from_step + run.total - 1;
+  if (run.status === "running") return `Step ${currentStep(run)} of ${last}`;
+  if (run.status === "passed")
+    return run.passed === run.total
+      ? `All ${count(run.total, "step")} passed`
+      : `${run.passed} of ${count(run.total, "step")} passed`;
+  const word = run.status === "failed" ? "Failed" : "Stopped";
+  return run.failed_step === null
+    ? `${word} before any step was reported`
+    : `${word} at step ${run.failed_step} of ${last}`;
+}
+
+export const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+export type StepState =
+  | UatStepStatus
+  | "running"
+  /** Later in a run that is still going. */
+  | "waiting"
+  /** There is no run. */
+  | "untried"
+  | "unreached"
+  /** Before the step this run started from. */
+  | "earlier"
+  | "loading";
+
+export const STEP_WORDS: Record<StepState, string> = {
+  passed: "Passed",
+  failed: "Failed",
+  blocked: "Blocked",
+  skipped: "Skipped",
+  running: "Testing now",
+  waiting: "Waiting",
+  untried: "Not run yet",
+  unreached: "Not reached",
+  earlier: "Not in this run",
+  loading: "",
+};
+
+export type StepView = {
+  position: number;
+  action: string;
+  expected: string;
+  result: UatStepResult | null;
+  state: StepState;
+};
+
+/** Each step with what the run says about it. A run keeps the steps as they
+ * were when it started, so an edited test still shows its old runs correctly. */
+export function stepViews(
+  flow: UatFlowDetail,
+  run: UatRunDetail | null,
+  loading: boolean
+): StepView[] {
+  const steps = run ? run.steps : flow.steps;
+  const results = new Map(run?.results.map((result) => [result.position, result]));
+  const next =
+    run?.status === "running"
+      ? steps.find((step) => step.position >= run.from_step && !results.has(step.position))
+          ?.position
+      : undefined;
+  return steps.map((step) => {
+    const result = results.get(step.position) ?? null;
+    let state: StepState = "untried";
+    if (result) state = result.status;
+    else if (loading) state = "loading";
+    else if (!run) state = "untried";
+    else if (step.position < run.from_step) state = "earlier";
+    else if (step.position === next) state = "running";
+    else state = run.status === "running" ? "waiting" : "unreached";
+    return { ...step, result, state };
+  });
+}
+
+/** One mark per step for the list, which only knows the run's totals. */
+export function stepStates(flow: UatFlowSummary): StepState[] {
+  const run = flow.latest_run;
+  const steps = run ? run.from_step + run.total - 1 : flow.step_count;
+  const reported = run ? run.passed + run.failed + run.blocked + run.skipped : 0;
+  return Array.from({ length: steps }, (_, index): StepState => {
+    const step = index + 1;
+    if (!run) return "untried";
+    if (step < run.from_step) return "earlier";
+    if (step === run.failed_step) return run.status === "blocked" ? "blocked" : "failed";
+    if (step < run.from_step + reported) return "passed";
+    if (run.status !== "running") return "unreached";
+    return step === run.from_step + reported ? "running" : "waiting";
+  });
+}
+
+/** The step worth reading first. */
+export function firstStep(run: UatRunDetail | null, views: StepView[]) {
+  return (
+    run?.failed_step ??
+    views.find((view) => view.state === "running")?.position ??
+    run?.from_step ??
+    1
+  );
+}
+
+const QUIET_MS = 10 * 60_000;
+
+/** A run whose agent hasn't reported for a while. It may have been closed, and
+ * only starting again ends such a run. */
+export function isQuiet(run: UatRunDetail, now = Date.now()) {
+  if (run.status !== "running") return false;
+  const latest = Math.max(
+    Date.parse(run.started_at),
+    ...run.results.map((result) => Date.parse(result.created_at))
+  );
+  return now - latest > QUIET_MS;
+}
+
+export type LogLevel = "error" | "warn" | "info";
+
+export function logLevel(line: string): LogLevel {
+  if (/\b(error|exception|uncaught|failed)\b|\s5\d\d\b/i.test(line)) return "error";
+  if (/\b(warn|warning)\b|\s4\d\d\b/i.test(line)) return "warn";
+  return "info";
 }
 
 export type DiffPart = { text: string; changed: boolean };

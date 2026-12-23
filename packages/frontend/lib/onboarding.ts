@@ -1,4 +1,3 @@
-import type { TourState } from "./api";
 export type CardSide = "right" | "left" | "bottom";
 
 // PRD-13: the guided walkthrough — its content, its one visibility rule, and the
@@ -21,8 +20,7 @@ export type CardSide = "right" | "left" | "bottom";
 export const TOUR_PATHNAME = "/tasks";
 
 /** Below this the sidebar is a slide-in drawer, so the sidebar targets do not
- * exist. The tour stays quiet and leaves `tour_state` NULL — which is the point
- * of storing the flag server-side: it still runs on their first desktop visit.
+ * exist. The tour stays closed and the empty board hides its button.
  * Matches AppShell's `max-[800px]` breakpoint. */
 export const TOUR_MIN_WIDTH = 800;
 
@@ -40,7 +38,6 @@ export type TourTargetId =
   // the new-task form
   | "task-fields"
   | "task-chips"
-  | "task-more"
   | "task-steps"
   | "task-attach"
   | "task-submit"
@@ -51,8 +48,7 @@ export type TourTargetId =
   | "drawer-files"
   | "drawer-chips"
   | "drawer-more"
-  | "drawer-composer"
-  | "drawer-footer";
+  | "drawer-composer";
 
 /** The slice of app state the walkthrough reasons about. Everything here is
  * state the tasks page already owns — no new fetch, no lifted comment state. */
@@ -99,31 +95,25 @@ export const TOUR_FINISH_LABEL = "Start using Mokara";
 
 // Copy rules (docs/design/onboarding-guide-mockup.html §04): name the control by
 // its on-screen label in its real casing, say what happens rather than how to
-// feel, state a limit in the same sentence as the feature, and never name a
-// control that does nothing — the breadcrumb star, the filter-settings gear, the
-// funnel, the layout button and the modal's expand button all render with no
-// handler, so none of them is a target or a word here.
+// feel, and state a limit in the same sentence as the feature.
 //
-// `create-task` carries the id on THREE mutually exclusive nodes (empty-state
-// CTA, filtered-empty CTA, Todo header "+"), because a fresh account renders no
-// group headers at all and an all-done board under the default `active` filter
-// renders no Todo `+`. The same trick lets one selector serve two steps: a fresh
-// account gets the WAIT step (the walkthrough invites the click), anyone with
-// tasks already gets the narrative one.
+// `create-task` is the header's New task button, the one create control that is
+// always on screen. Two steps point at it: an empty board gets the WAIT step
+// (the walkthrough invites the click), a board with tasks gets the LOOK one.
 export const TOUR_STEPS: TourStep[] = [
   {
     id: "switcher",
     target: "container-switcher",
     title: "This is your workspace",
-    body: "Everything on the board belongs to the container named here. A workspace is private to you; a team is shared — and a workspace becomes a team the moment someone accepts an invite.",
+    body: "Everything on the board belongs to the workspace named here. A workspace is private to you and a team is shared. A workspace becomes a team when someone accepts an invite.",
     side: "right",
   },
   {
     id: "create-empty",
     target: "create-task",
     title: "Add your first task",
-    body: "This button opens the new-task form. A title is the only required field — everything else on it is optional. Click it when you are ready, and the walkthrough follows you in.",
-    side: "bottom",
+    body: "New task opens the form. Only the title is required. Click it when you are ready and the tour follows you in.",
+    side: "left",
     act: true,
     waitFor: "modal-open",
     when: (p) => p.taskCount === 0,
@@ -131,16 +121,16 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "create-any",
     target: "create-task",
-    title: "The only way in",
-    body: "This + is the board's only create button, so it lives on the Todo header and can never disappear. The form it opens is the next part of the walkthrough — carry on there, or step past it.",
-    side: "bottom",
+    title: "Add a task",
+    body: "New task is always here, whichever filter you are on. The form it opens is the next part of the tour. Open it, or step past it.",
+    side: "left",
     when: (p) => p.taskCount > 0,
   },
   {
     id: "form-fields",
     target: "task-fields",
     title: "Name it",
-    body: "The title is the only required field; the description under it is free text and newlines survive. Both stay editable from the task later, so nothing here is final.",
+    body: "Only the title is required. The description under it can use Markdown. You can edit both later from the task.",
     side: "bottom",
     act: true,
     when: (p) => p.modalOpen,
@@ -148,17 +138,8 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "form-chips",
     target: "task-chips",
-    title: "Set its shape",
-    body: "Status, priority, due date and assignee on one line. Clicking the priority bars cycles low, medium, high; the date chip offers Today and +7 days. All optional.",
-    side: "bottom",
-    act: true,
-    when: (p) => p.modalOpen,
-  },
-  {
-    id: "form-more",
-    target: "task-more",
-    title: "Weigh it",
-    body: "Project and KPIs fold in here. A KPI is personal — you can only weigh a task toward one of your own — and one task's weights are capped at 100%.",
+    title: "Add the details",
+    body: "Status, priority, due date, assignee, project and KPIs, all optional. KPIs are personal: you can only count a task toward your own, up to 100% in total.",
     side: "bottom",
     act: true,
     when: (p) => p.modalOpen,
@@ -167,7 +148,7 @@ export const TOUR_STEPS: TourStep[] = [
     id: "form-steps",
     target: "task-steps",
     title: "Break it into steps",
-    body: "Type and press Enter for each one; they become the task's Checklist. Steps can only be added here, at creation — later you can tick, rename and reorder them, but not add.",
+    body: "Type a step and press Enter. The steps become the task's checklist. You can tick, rename and reorder them later, but new ones are only added here.",
     side: "bottom",
     act: true,
     when: (p) => p.modalOpen,
@@ -176,7 +157,7 @@ export const TOUR_STEPS: TourStep[] = [
     id: "form-attach",
     target: "task-attach",
     title: "Files ride along",
-    body: "Images and PDFs can be attached at creation. This walkthrough will not ask you to — and the same paperclip lives on every comment, for files that come later.",
+    body: "Attach images and PDFs here when you create the task. Files that come later can go on a comment.",
     side: "left",
     when: (p) => p.modalOpen,
   },
@@ -184,7 +165,7 @@ export const TOUR_STEPS: TourStep[] = [
     id: "form-submit",
     target: "task-submit",
     title: "Create it",
-    body: "Click Create task when it reads right. Steps and files you added come with it; the walkthrough continues on the board, then inside the task itself.",
+    body: "Click Create task when it reads right. Its steps and files are saved with it, and the tour carries on from the board.",
     side: "left",
     act: true,
     waitFor: "task-created",
@@ -194,7 +175,7 @@ export const TOUR_STEPS: TourStep[] = [
     id: "open-task",
     target: "task-row",
     title: "Open it",
-    body: "Click the row you just made. Everything you set lives in the panel that slides out — and the same is true of any row, any time.",
+    body: "Click the task you just made. Everything about it is in the panel that slides in.",
     side: "bottom",
     act: true,
     waitFor: "task-opened",
@@ -203,8 +184,8 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "drawer-title",
     target: "drawer-title",
-    title: "The title, and its id",
-    body: "Double-click to rename — Enter saves, Esc cancels. The short id beside Task in the top bar is the same one the row carries.",
+    title: "The title and its id",
+    body: "Double-click to rename: Enter saves and Esc cancels. The short id above it is how agents and teammates refer to the task.",
     side: "left",
     act: true,
     when: (p) => p.taskOpen,
@@ -213,7 +194,7 @@ export const TOUR_STEPS: TourStep[] = [
     id: "drawer-description",
     target: "drawer-description",
     title: "Description",
-    body: "Click to edit; Enter saves and Shift+Enter is a newline, Esc reverts. Clearing it removes the description — an empty one is a normal state here, not a warning.",
+    body: "Click to edit. Enter saves, Shift+Enter starts a new line and Esc goes back to what was there.",
     side: "left",
     act: true,
     when: (p) => p.taskOpen,
@@ -221,8 +202,8 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "drawer-chips",
     target: "drawer-chips",
-    title: "Change its state",
-    body: "The same four chips as the form, live now: status, priority, due date, assignee. Assigning someone notifies them; a due date inside 48 hours turns up in the bell, red once it is overdue.",
+    title: "Change the details",
+    body: "Click any value to change it. Assigning someone notifies them, and a task due within 48 hours shows up under the bell.",
     side: "left",
     act: true,
     when: (p) => p.taskOpen,
@@ -230,17 +211,16 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "drawer-more",
     target: "drawer-more",
-    title: "Project, KPIs, flag",
-    body: "The same panel as the form, plus one more: Flag marks a task for attention without touching its status.",
+    title: "Flag and delete",
+    body: "Flag marks a task for attention without changing its status. Delete removes it straight away with its files, so the tour keeps this closed for now.",
     side: "left",
-    act: true,
     when: (p) => p.taskOpen,
   },
   {
     id: "drawer-checklist",
     target: "drawer-checklist",
     title: "Checklist",
-    body: "The steps you wrote at creation, tickable and reorderable; double-click renames, same as the title. You are seeing this because the task has steps — tasks without any just hide the section.",
+    body: "The steps you wrote in the form. Tick them off, double-click to rename, and use the arrows to reorder. Tasks without steps don't show this.",
     side: "left",
     act: true,
     when: (p) => p.taskOpen,
@@ -249,7 +229,7 @@ export const TOUR_STEPS: TourStep[] = [
     id: "drawer-files",
     target: "drawer-files",
     title: "Files",
-    body: "Thumbnails for images, a download pill for PDFs. Only the person who uploaded a file can remove it, and deleting the task takes its files with it.",
+    body: "Images show as thumbnails and PDFs as downloads. Only the person who added a file can remove it.",
     side: "left",
     when: (p) => p.taskOpen,
   },
@@ -257,24 +237,16 @@ export const TOUR_STEPS: TourStep[] = [
     id: "drawer-composer",
     target: "drawer-composer",
     title: "Comments",
-    body: "Type and press ⌘+Enter — a plain Enter is a newline. The paperclip takes images and PDFs, and this walkthrough will not ask you to attach anything. Replies go one level deep; edit and delete are yours alone.",
+    body: "Press ⌘+Enter to send; Enter alone starts a new line. The paperclip takes images and PDFs. You can edit and delete your own comments.",
     side: "left",
     act: true,
     when: (p) => p.taskOpen,
   },
   {
-    id: "drawer-footer",
-    target: "drawer-footer",
-    title: "Closing, and deleting",
-    body: "Esc closes the panel. Delete lives down here too — and it does not ask twice, so the walkthrough keeps it out of reach while it is up.",
-    side: "left",
-    when: (p) => p.taskOpen,
-  },
-  {
     id: "board-controls",
     target: "board-controls",
-    title: "Narrow the board",
-    body: "Active, Today, This week and Done choose what is on screen. The dropdown at the other end of this row sorts by Manual, Priority or Due date. Both keep their value as you move around the app.",
+    title: "Filter the board",
+    body: "Active, Today, This week and Done choose what is listed. Sort by, at the other end, orders each group. Both stay as you set them while you move around the app.",
     side: "bottom",
     act: true,
     when: (p) => !p.modalOpen,
@@ -282,16 +254,16 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "bell",
     target: "notifications-bell",
-    title: "Invitations and deadlines land here",
-    body: "Teammates invite you by @username — Accept sits right on the row. Tasks due within 48 hours turn up here too, red once they are overdue.",
+    title: "Invitations and deadlines",
+    body: "Teammates invite you by @username, and you accept from here. Tasks due within 48 hours are listed too, red once they are late.",
     side: "left",
     when: (p) => !p.modalOpen,
   },
   {
     id: "nav-team",
     target: "nav-team",
-    title: "Projects, KPIs and people",
-    body: "The Team page is where projects and KPIs are created, and where you invite people. Tasks borrow them from the … panel you just saw.",
+    title: "People and projects",
+    body: "Invite people and create projects on the Team page. KPIs are under Analytics. Tasks pick both up from the details you just saw.",
     side: "right",
     when: (p) => !p.modalOpen,
   },
@@ -380,8 +352,9 @@ export function atWalkthroughEnd(steps: TourStep[], index: number): boolean {
 export type TourGate = {
   /** The session probe resolved and the user is signed in. */
   authed: boolean;
-  /** `users.tour_state`. `null` is the only value that means "run it". */
-  tourState: TourState | null | undefined;
+  /** The reader pressed "Take the tour". It never starts by itself: a first
+   * sign-in shows one message, not a message under a walkthrough. */
+  started: boolean;
   pathname: string;
   /** The board finished loading — never coach over a spinner, and never coach
    * over a failed load. */
@@ -394,16 +367,13 @@ export type TourGate = {
 
 /** The whole feature in one predicate (PRD-13 §2).
  *
- * `undefined` fails CLOSED: it means the server did not send the field at all —
- * a frontend deployed ahead of its backend. Reading that as "never resolved"
- * would show a tour that cannot be dismissed (its PATCH would 404 too), so an
- * unknown field means "do not run". Only an explicit `null` from a server that
- * knows the column arms the tour. */
+ * Every condition is required, so an unresolved session or a failed board read
+ * leaves it closed. */
 export function shouldRunTour(gate: TourGate): boolean {
   return (
     gate.authed &&
     !gate.dismissed &&
-    gate.tourState === null &&
+    gate.started &&
     gate.pathname === TOUR_PATHNAME &&
     gate.boardReady &&
     gate.viewportWidth >= TOUR_MIN_WIDTH

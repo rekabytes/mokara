@@ -35,7 +35,7 @@ kpiRoutes.get("/teams/:id/kpis/progress", async (c) => {
   const kpis = await prisma.kpi.findMany({
     where: { teamId },
     include: {
-      owner: { select: { username: true } },
+      owner: { select: { username: true, displayName: true } },
       bindings: { include: { task: { select: { status: true } } } },
     },
     orderBy: { createdAt: "asc" },
@@ -50,6 +50,7 @@ kpiRoutes.get("/teams/:id/kpis/progress", async (c) => {
         id: k.id,
         name: k.name,
         owner_username: k.owner.username,
+        owner_name: k.owner.displayName || k.owner.username,
         task_count: live.length,
         weight_sum: weightSum,
         // 0–100; a KPI with no bindings reads as 0, never an empty state.

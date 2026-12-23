@@ -23,7 +23,7 @@ const PERMISSIONS = [
   },
   {
     title: "Test your website",
-    note: "Runs your test flows in its own browser",
+    note: "Runs your website tests in its own browser",
     phrase: "test your website",
   },
   {

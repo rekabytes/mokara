@@ -1,45 +1,32 @@
 "use client";
+import { LineIcon } from "@/components/LineIcon";
+import type { StepState } from "./uat-model";
 
-export function PlusIcon() {
+/** The round mark before a test or a step. Steps without a result show their
+ * number. */
+export function StepMark({ state, number }: { state: StepState; number?: number }) {
   return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M12 5v14M5 12h14" />
-    </svg>
+    <i className="uat-mark" data-state={state} aria-hidden="true">
+      {state === "passed" ? (
+        <LineIcon name="tick" size={13} weight={3} />
+      ) : state === "failed" ? (
+        <LineIcon name="close" size={12} weight={3} />
+      ) : state === "blocked" ? (
+        <LineIcon name="bang" size={13} weight={3} />
+      ) : state === "running" ? null : (
+        number
+      )}
+    </i>
   );
 }
 
-export function StatusPill({ status, label }: { status: string | null; label: string }) {
+/** A test's steps as a row of small bars. */
+export function StepBars({ states }: { states: StepState[] }) {
   return (
-    <span className="uat-pill" data-status={status ?? "none"}>
-      <span className="uat-dot" aria-hidden="true" />
-      {label}
+    <span className="uat-bars" aria-hidden="true">
+      {states.map((state, index) => (
+        <i key={index} data-state={state} />
+      ))}
     </span>
-  );
-}
-
-export function TickIcon() {
-  return (
-    <svg
-      width="11"
-      height="11"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m5 12.5 4.5 4.5L19 7.5" />
-    </svg>
   );
 }

@@ -25,6 +25,20 @@ export const selectedContainerAtom = atom<TeamWithRole | null>((get) => {
   return list.find((t) => t.id === id) ?? list[0] ?? null;
 });
 
+/** Counts logo changes per workspace. The logo's address never changes, so
+ * without this the browser keeps showing the old picture until a reload. */
+export const logoVersionsAtom = atom<Partial<Record<string, number>>>({});
+
+/** Put what the server answered after a logo change into every list and tile. */
+export function setContainerLogo(team: Team) {
+  const store = getDefaultStore();
+  // A new address for a logo that is gone would only ask for a missing picture.
+  if (team.has_logo) store.set(logoVersionsAtom, (old) => ({ ...old, [team.id]: Date.now() }));
+  store.set(containersAtom, (old) =>
+    old.map((row) => (row.id === team.id ? { ...row, has_logo: team.has_logo } : row))
+  );
+}
+
 let booted = false;
 let activeRead: AbortController | null = null;
 let legacyWorkspace: Promise<{ team: Team }> | null = null;

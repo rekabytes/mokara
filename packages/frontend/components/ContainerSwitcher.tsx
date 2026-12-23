@@ -2,11 +2,13 @@
 
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useContainers } from "@/lib/containers";
-import { api } from "@/lib/api";
 import { DUR, popoverVariants, backdropVariants, sheetVariants, snap } from "@/lib/motion";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { TeamTile } from "@/components/TeamTile";
 import { cn } from "@/lib/cn";
 
 // PRD-06: Linear-style container switcher. Lists every container the user
@@ -16,14 +18,22 @@ import { cn } from "@/lib/cn";
 
 export function ContainerSwitcher() {
   const { containers, selected, setSelectedId, error, create, load } = useContainers();
+  const router = useRouter();
+  const path = usePathname();
   const [retrying, setRetrying] = useState(false);
   const [open, setOpen] = useState(false);
   const modalFocus = useDialogFocus();
   const [modalOpen, setModalOpen] = useState(false);
   const [name, setName] = useState("");
   const [kind, setKind] = useState<"workspace" | "team">("workspace");
+  const trigger = useRef<HTMLButtonElement>(null);
   const pending = useRef(false);
   const [busy, setBusy] = useState(false);
+
+  /** The Team page is the one page that names its workspace in the address. */
+  function follow(id: string) {
+    if (path.startsWith("/teams/")) router.push(`/teams/${id}`);
+  }
 
   async function submit() {
     const trimmed = name.trim();
@@ -33,6 +43,7 @@ export function ContainerSwitcher() {
     try {
       const created = await create(trimmed, kind);
       if (!created) return;
+      follow(created.id);
       setName("");
       setKind("workspace");
       setModalOpen(false);
@@ -43,21 +54,29 @@ export function ContainerSwitcher() {
   }
 
   return (
-    <div className="relative mb-3">
+    <div
+      className="rail-switch"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !open) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+        trigger.current?.focus();
+      }}
+    >
       <button
+        ref={trigger}
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label="Switch workspace or team"
+        aria-label={`Switch workspace or team${selected ? `, now ${selected.name}` : ""}`}
         data-tour="container-switcher"
-        className={cn(
-          "flex w-full cursor-pointer items-center gap-2 rounded-[10px] px-[0.65rem] py-[0.5rem] text-left text-[0.88rem] font-semibold text-[var(--color-ink)]",
-          "transition-colors duration-[160ms] hover:bg-[var(--color-surface-2)]"
-        )}
+        className="rail-button"
       >
-        <ContainerIcon container={selected} />
-        <span className="min-w-0 flex-1 truncate">
-          {selected?.name ?? (error ? "Containers" : "Loading…")}
+        <TeamTile team={selected} className="rail-tile" />
+        <span>
+          <b>{selected?.name ?? (error ? "Workspaces" : "Loading…")}</b>
+          {selected && <small>{audience(selected)}</small>}
         </span>
         <ChevronIcon open={open} />
       </button>
@@ -66,7 +85,7 @@ export function ContainerSwitcher() {
           answers with workspace_limit / team_full, and the person hitting it is
           inside the modal). This line is for list-load errors only. */}
       {error && !modalOpen && (
-        <div className="mt-1.5">
+        <div className="mt-1.5 rounded-xl bg-white p-2 text-[var(--color-ink)]">
           <ErrorBanner message={error.message} />
           <button
             type="button"
@@ -84,19 +103,17 @@ export function ContainerSwitcher() {
         </div>
       )}
 
-      {/* Backdrop closes the menu — no outside-click listener needed. It's
-          transparent, so only the panel below is worth animating. */}
+      {/* Backdrop closes the menu, so no outside-click listener is needed. */}
       {open && (
         <button
           type="button"
-          aria-label="Close container menu"
+          tabIndex={-1}
+          aria-label="Close workspace menu"
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-[15] cursor-default border-0 bg-transparent p-0"
+          className="rail-shield"
         />
       )}
 
-      {/* Presence, not a mount flag: the panel fades + lifts out on close
-          instead of vanishing between two renders. */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -105,156 +122,155 @@ export function ContainerSwitcher() {
             initial="hidden"
             animate="visible"
             exit="hidden"
-            // The `relative mb-3` wrapper above stays the positioning ancestor
-            // — an element with a transform between them would size this popover
-            // against itself (see the 2026-09-02 switcher width bug).
-            className="absolute left-0 right-0 z-[16] mt-1 overflow-hidden rounded-[12px] border border-[var(--color-border-soft)] bg-[var(--color-surface-solid)] shadow-[var(--shadow-lift)]"
+            className="rail-menu"
           >
-            <div className="max-h-[260px] overflow-y-auto py-1">
+            <div className="rail-menu-scroll">
               {containers.map((c) => (
                 <button
                   key={c.id}
                   type="button"
+                  aria-current={selected?.id === c.id || undefined}
                   onClick={() => {
                     setSelectedId(c.id);
+                    follow(c.id);
                     setOpen(false);
+                    trigger.current?.focus();
                   }}
-                  className={cn(
-                    "flex w-full cursor-pointer items-center gap-2 px-[0.65rem] py-[0.45rem] text-[0.84rem] text-[var(--color-ink)]",
-                    "transition-colors duration-[120ms] hover:bg-[rgba(99,102,241,0.06)]",
-                    selected?.id === c.id && "font-semibold"
-                  )}
                 >
-                  <ContainerIcon container={c} />
-                  <span className="min-w-0 flex-1 truncate">{c.name}</span>
-                  <span className="text-[0.7rem] text-[var(--color-ink-faint)]">
-                    {c.kind === "team" ? `${c.member_count} members` : "private"}
-                  </span>
+                  <TeamTile team={c} className="rail-tile" />
+                  <span className="rail-menu-name">{c.name}</span>
+                  <small>{c.kind === "team" ? audience(c) : "Private"}</small>
                 </button>
               ))}
               {containers.length === 0 && !error && (
-                <p className="px-[0.65rem] py-[0.45rem] text-[0.8rem] text-[var(--color-ink-faint)]">
-                  No containers yet.
+                <p className="px-2.5 py-2 text-[0.9rem] text-[var(--color-ink-faint)]">
+                  No workspaces yet.
                 </p>
               )}
             </div>
+            <hr />
             <button
               type="button"
+              className="is-new"
               onClick={() => {
                 setModalOpen(true);
                 setOpen(false);
               }}
-              className="flex w-full cursor-pointer items-center gap-2 border-t border-[var(--color-border-soft)] px-[0.65rem] py-[0.5rem] text-[0.84rem] font-medium text-[var(--color-accent)] transition-colors duration-[120ms] hover:bg-[var(--color-surface-2)]"
             >
               <PlusIcon />
-              New workspace / team
+              New workspace or team
             </button>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {modalOpen && (
-          <motion.div
-            key="container-modal"
-            ref={modalFocus}
-            data-focus-scope
-            tabIndex={-1}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Create a workspace or team"
-            variants={backdropVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            onKeyDown={(e) => {
-              if (e.key === "Escape" && !pending.current) setModalOpen(false);
-            }}
-            className="fixed inset-0 z-50 grid place-items-center px-4"
-          >
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={() => {
-                if (!pending.current) setModalOpen(false);
-              }}
-              className="absolute inset-0 cursor-default border-0 bg-[rgba(15,23,42,0.75)] backdrop-blur-[2px]"
-            />
-            <motion.form
-              // No initial/animate: it inherits the parent's variant labels, so
-              // the card lifts in while the scrim fades and both reverse on
-              // close from one presence check.
-              variants={sheetVariants}
-              onSubmit={(e) => {
-                e.preventDefault();
-                void submit();
-              }}
-              className="relative z-10 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain w-full max-w-[420px] rounded-[var(--radius-card)] border border-[var(--color-border-soft)] bg-[var(--color-surface-solid)] p-5 shadow-[var(--shadow-lift)]"
-            >
-              <h2 className="m-0 mb-1 text-[1rem] font-bold tracking-[-0.01em]">
-                Create a container
-              </h2>
-              <p className="m-0 mb-4 text-[0.8rem] text-[var(--color-ink-muted)]">
-                A <b>workspace</b> is private to you. A <b>team</b> is shared — you become its
-                leader and can add team projects and KPIs right away.
-              </p>
-              <input
-                data-autofocus
-                type="text"
-                required
-                maxLength={50}
-                disabled={busy}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Name"
-                className="field mb-3 w-full"
-              />
-              <div className="mb-4 grid grid-cols-2 gap-2">
-                <KindChoice
-                  active={kind === "workspace"}
-                  icon={<KindIcon kind="workspace" />}
-                  title="Individual"
-                  subtitle="Just me — private"
-                  onClick={() => setKind("workspace")}
-                />
-                <KindChoice
-                  active={kind === "team"}
-                  icon={<KindIcon kind="team" />}
-                  title="Team"
-                  subtitle="Shared with others"
-                  onClick={() => setKind("team")}
-                />
-              </div>
-              {/* One block-error surface, inside the sheet that caused the
-                  failure — previously a create error only appeared as a small
-                  line under a closed menu. */}
-              <ErrorBanner message={error?.message} className="mb-3" />
-              <div className="flex justify-end gap-2">
+      {/* Portalled: inside the phone sidebar a fixed overlay would be sized by
+          the sidebar's transform instead of the screen. */}
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {modalOpen && (
+              <motion.div
+                key="container-modal"
+                ref={modalFocus}
+                data-focus-scope
+                tabIndex={-1}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Create a workspace or team"
+                variants={backdropVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && !pending.current) setModalOpen(false);
+                }}
+                className="fixed inset-0 z-50 grid place-items-center px-4"
+              >
                 <button
                   type="button"
+                  aria-label="Close"
                   onClick={() => {
                     if (!pending.current) setModalOpen(false);
                   }}
-                  className="btn-base btn-ghost"
-                  style={{ padding: "0.45rem 0.85rem", fontSize: "0.82rem" }}
+                  className="absolute inset-0 cursor-default border-0 bg-[var(--color-scrim)]"
+                />
+                <motion.form
+                  // No initial/animate: it inherits the parent's variant labels, so
+                  // the card lifts in while the scrim fades and both reverse on
+                  // close from one presence check.
+                  variants={sheetVariants}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void submit();
+                  }}
+                  className="relative z-10 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain w-full max-w-[420px] rounded-[22px] bg-[var(--color-surface-solid)] p-6 shadow-[var(--shadow-dialog)]"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={!name.trim() || busy}
-                  className="btn-base btn-primary"
-                  style={{ padding: "0.45rem 0.95rem", fontSize: "0.82rem" }}
-                >
-                  {busy ? "Creating…" : "Create"}
-                </button>
-              </div>
-            </motion.form>
-          </motion.div>
+                  <h2 className="m-0 mb-1 text-[1.3rem] font-semibold tracking-[-0.035em]">
+                    New workspace or team
+                  </h2>
+                  <p className="m-0 mb-4 text-[0.92rem] text-[var(--color-ink-muted)]">
+                    A workspace is private to you. A team is shared: you lead it and can add team
+                    projects and KPIs right away.
+                  </p>
+                  <input
+                    data-autofocus
+                    type="text"
+                    required
+                    maxLength={50}
+                    disabled={busy}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Name"
+                    className="field mb-3 w-full"
+                  />
+                  <div className="mb-4 grid grid-cols-2 gap-2">
+                    <KindChoice
+                      active={kind === "workspace"}
+                      icon={<KindIcon kind="workspace" />}
+                      title="Individual"
+                      subtitle="Private to me"
+                      onClick={() => setKind("workspace")}
+                    />
+                    <KindChoice
+                      active={kind === "team"}
+                      icon={<KindIcon kind="team" />}
+                      title="Team"
+                      subtitle="Shared with others"
+                      onClick={() => setKind("team")}
+                    />
+                  </div>
+                  {/* One block-error surface, inside the sheet that caused the
+                  failure — previously a create error only appeared as a small
+                  line under a closed menu. */}
+                  <ErrorBanner message={error?.message} className="mb-3" />
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!pending.current) setModalOpen(false);
+                      }}
+                      className="app-button is-quiet"
+                    >
+                      Cancel
+                    </button>
+                    <button type="submit" disabled={!name.trim() || busy} className="app-button">
+                      {busy ? "Creating…" : "Create"}
+                    </button>
+                  </div>
+                </motion.form>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </div>
   );
+}
+
+function audience(container: { kind: "workspace" | "team"; member_count: number }) {
+  if (container.kind === "workspace") return "Private workspace";
+  return `${container.member_count} member${container.member_count === 1 ? "" : "s"}`;
 }
 
 function KindChoice({
@@ -278,7 +294,7 @@ function KindChoice({
       className={cn(
         "flex cursor-pointer flex-col items-start gap-0.5 rounded-[10px] border px-3 py-2.5 text-left transition-colors duration-[120ms]",
         active
-          ? "border-[var(--color-accent)] bg-[rgba(99,102,241,0.06)]"
+          ? "border-[var(--color-accent)] bg-[var(--color-mist)]"
           : "border-[var(--color-border-soft)] hover:bg-[var(--color-surface-2)]"
       )}
     >
@@ -289,26 +305,6 @@ function KindChoice({
       <span className="text-[0.72rem] text-[var(--color-ink-faint)]">{subtitle}</span>
     </button>
   );
-}
-
-// The container's avatar: its logo when the leader has set one (PRD-11 Phase
-// 1.4), the kind glyph otherwise. Deliberately not an <Image/>: these are
-// runtime bytes from a runtime-configured bucket, not build-time assets.
-function ContainerIcon({
-  container,
-}: {
-  container: { id: string; kind: "workspace" | "team"; has_logo: boolean } | null;
-}) {
-  if (container?.has_logo) {
-    return (
-      <img
-        src={api.teamLogoUrl(container.id)}
-        alt=""
-        className="size-[18px] shrink-0 rounded-[5px] object-cover"
-      />
-    );
-  }
-  return <KindIcon kind={container?.kind ?? "workspace"} />;
 }
 
 function KindIcon({ kind }: { kind: "workspace" | "team" }) {
@@ -358,8 +354,8 @@ function ChevronIcon({ open }: { open: boolean }) {
       // Rotation is derived from `open` in render — no effect, no class toggle.
       animate={{ rotate: open ? 180 : 0 }}
       transition={snap(DUR.fast)}
-      width="12"
-      height="12"
+      width="14"
+      height="14"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -367,7 +363,7 @@ function ChevronIcon({ open }: { open: boolean }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="shrink-0 text-[var(--color-ink-faint)]"
+      className="shrink-0"
     >
       <path d="M6 9l6 6 6-6" />
     </motion.svg>

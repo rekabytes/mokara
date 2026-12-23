@@ -1,13 +1,14 @@
 # mDrive — shared workspace storage
 
-Phase 1 adds a private file library to each workspace, available from **mDrive** in the client navigation. It uses the current client typography, indigo controls and rounded surfaces.
+Phase 1 adds a private file library to each workspace, available from **mDrive** in the client navigation. It shares the list-and-panel layout, menus and dialogs of the Tasks page.
 
 ## User behavior
 
 - Create nested folders, rename and move items, and navigate using breadcrumbs.
-- Upload multiple PNG, JPEG, GIF, WebP images or PDFs, with progress and individual retry. Drag and drop is supported on desktop.
-- Browse in list or grid view, search throughout the current workspace, filter images/PDFs, and sort by name, size or date. File results are paginated in groups of 40; folders are shown separately.
-- Preview images and PDFs, download privately, and see the uploader, date and size. PDF viewing uses the browser's native viewer; Download remains available if the browser cannot preview a PDF.
+- Upload multiple PNG, JPEG, GIF, WebP images or PDFs, with progress and individual retry. Files can be dropped anywhere on the list. A wrong type or a file over the plan's limit is refused in the browser before anything is sent; the server check stays authoritative.
+- Browse in list or grid view, search throughout the current workspace, filter images/PDFs, and sort by name, size or date. File results are paginated in groups of 40; folders come first and show how many files and folders are directly inside them (`item_count` in the listing, Trash excluded).
+- Open a file in the side panel to see a preview, its folder, uploader, date and size, or full size with the neighbouring files one arrow away. The list draws thumbnails for images up to 3 MB, because no smaller version is stored. PDF viewing uses the browser's native viewer; Download remains available if the browser cannot preview a PDF.
+- The line under the list shows the owner's storage; it opens a breakdown of this workspace and the owner's others.
 - Move items to Trash and restore within 30 days. Restoring to an unavailable parent places the item in the root. Restoring a folder restores only its own trash batch; independently trashed children stay in Trash.
 - Upload queues belong to the current workspace page. Switching workspace or leaving the page cancels unfinished uploads; confirmed uploads remain available. Selecting files again creates a new upload; Retry retains the original upload identifier and destination.
 

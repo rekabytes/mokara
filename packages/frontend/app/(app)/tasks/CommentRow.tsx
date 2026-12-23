@@ -1,10 +1,11 @@
 "use client";
 
-import { PaperclipIcon, PencilIcon, ReplyIcon, TrashIcon } from "./icons";
-import { avatarClass, formatBytes, isImage, timeAgo, wasEdited } from "./task-format";
+import { LineIcon } from "@/components/LineIcon";
+import { Avatar } from "@/components/Avatar";
+import { PencilIcon, ReplyIcon } from "./icons";
+import { formatBytes, isImage, timeAgo, wasEdited } from "./task-format";
 import { api, type Attachment, type Comment } from "@/lib/api";
 import { TaskMarkdown } from "./TaskMarkdown";
-import { cn } from "@/lib/cn";
 import { useState } from "react";
 // One comment in the drawer thread: avatar, author, relative timestamp, body,
 // its own attachments, and the reply / edit / delete affordances.
@@ -41,7 +42,6 @@ export function CommentRow({
   const [confirming, setConfirming] = useState(false);
 
   const name = comment.author.display_name || comment.author.username;
-  const initial = name.trim().charAt(0).toUpperCase() || "?";
 
   function startEdit() {
     if (disabled) return;
@@ -59,19 +59,13 @@ export function CommentRow({
 
   return (
     <article className="group flex gap-2.5">
-      <span
-        aria-hidden
-        className={cn(
-          "mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-[0.68rem] font-semibold",
-          avatarClass(comment.author.username)
-        )}
-      >
-        {initial}
-      </span>
+      <Avatar name={name} />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
-          <span className="truncate text-[0.8rem] font-medium text-[var(--color-ink)]">{name}</span>
-          <span className="shrink-0 text-[0.7rem] text-[var(--color-ink-faint)]">
+          <span className="truncate text-[0.94rem] font-semibold text-[var(--color-ink)]">
+            {name}
+          </span>
+          <span className="shrink-0 text-[0.84rem] text-[var(--color-ink-faint)]">
             {timeAgo(comment.created_at, now)}
             {wasEdited(comment) && " (edited)"}
           </span>
@@ -80,7 +74,7 @@ export function CommentRow({
           {!editing && (
             <span className="touch-action ml-auto flex shrink-0 items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
               {confirming ? (
-                <span className="flex items-center gap-1 text-[0.7rem] text-[var(--color-danger)]">
+                <span className="flex items-center gap-1 text-[0.84rem] text-[var(--color-danger)]">
                   Delete?
                   <button
                     disabled={disabled}
@@ -106,7 +100,7 @@ export function CommentRow({
                     type="button"
                     aria-label="Reply to comment"
                     onClick={onReply}
-                    className="grid size-5 cursor-pointer place-items-center rounded text-[var(--color-ink-faint)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-ink)]"
+                    className="grid size-7 cursor-pointer place-items-center rounded text-[var(--color-ink-faint)] hover:bg-[var(--color-mist)] hover:text-[var(--color-ink)]"
                   >
                     <ReplyIcon />
                   </button>
@@ -117,7 +111,7 @@ export function CommentRow({
                         type="button"
                         aria-label="Edit comment"
                         onClick={startEdit}
-                        className="grid size-5 cursor-pointer place-items-center rounded text-[var(--color-ink-faint)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-ink)]"
+                        className="grid size-7 cursor-pointer place-items-center rounded text-[var(--color-ink-faint)] hover:bg-[var(--color-mist)] hover:text-[var(--color-ink)]"
                       >
                         <PencilIcon />
                       </button>
@@ -126,9 +120,9 @@ export function CommentRow({
                         type="button"
                         aria-label="Delete comment"
                         onClick={() => setConfirming(true)}
-                        className="grid size-5 cursor-pointer place-items-center rounded text-[var(--color-ink-faint)] hover:bg-[var(--color-danger-soft)] hover:text-[var(--color-danger)]"
+                        className="grid size-7 cursor-pointer place-items-center rounded text-[var(--color-ink-faint)] hover:bg-[var(--color-danger-soft)] hover:text-[var(--color-danger)]"
                       >
-                        <TrashIcon />
+                        <LineIcon name="trash" size={14} />
                       </button>
                     </>
                   )}
@@ -157,14 +151,14 @@ export function CommentRow({
               }}
               aria-label="Edit comment (Markdown supported)"
               rows={4}
-              className="w-full resize-none rounded-md border border-[var(--color-border-soft)] bg-white px-2 py-1.5 text-[0.83rem] leading-[1.5] text-[var(--color-ink)] outline-none focus:border-[var(--color-accent)]"
+              className="w-full resize-none rounded-md border border-[var(--color-border-soft)] bg-white px-2 py-1.5 text-[0.94rem] leading-[1.5] text-[var(--color-ink)] outline-none focus:border-[var(--color-accent)]"
             />
             <div className="mt-1 flex gap-2">
               <button
                 type="button"
                 onClick={commitEdit}
                 disabled={disabled || !draft.trim()}
-                className="cursor-pointer rounded-full bg-[var(--color-accent)] px-2.5 py-0.5 text-[0.72rem] font-medium text-white disabled:cursor-default disabled:opacity-40"
+                className="cursor-pointer rounded-lg bg-[var(--color-accent)] px-3 py-1 text-[0.84rem] font-medium text-white disabled:cursor-default disabled:opacity-40"
               >
                 Save
               </button>
@@ -175,7 +169,7 @@ export function CommentRow({
                   setDraft(comment.body);
                   setEditing(false);
                 }}
-                className="cursor-pointer rounded-full px-2.5 py-0.5 text-[0.72rem] font-medium text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-2)]"
+                className="cursor-pointer rounded-full px-2.5 py-0.5 text-[0.84rem] font-medium text-[var(--color-ink-muted)] hover:bg-[var(--color-mist)]"
               >
                 Cancel
               </button>
@@ -186,12 +180,12 @@ export function CommentRow({
             {/* Linkage chip — makes the reply's parent explicit, not just
                 implied by indentation. */}
             {replyToUsername && (
-              <p className="mt-0.5 text-[0.7rem] text-[var(--color-ink-faint)]">
+              <p className="mt-0.5 text-[0.84rem] text-[var(--color-ink-faint)]">
                 ↳ replying to{" "}
                 <span className="font-medium text-[var(--color-accent)]">@{replyToUsername}</span>
               </p>
             )}
-            <div className="mt-0.5 text-[0.83rem] leading-[1.5] text-[var(--color-ink)]">
+            <div className="mt-0.5 text-[0.94rem] leading-[1.5] text-[var(--color-ink)]">
               <TaskMarkdown>{comment.body}</TaskMarkdown>
             </div>
             {comment.attachments.length > 0 && (
@@ -218,11 +212,11 @@ export function CommentRow({
                       href={api.attachmentDownloadUrl(a.id)}
                       download={a.filename}
                       title={a.filename}
-                      className="flex items-center gap-1 rounded-full border border-[var(--color-border-soft)] bg-[var(--color-surface)] px-2 py-[0.15rem] text-[0.72rem] text-[var(--color-ink)] underline-offset-2 hover:bg-[var(--color-surface-2)] hover:underline"
+                      className="flex items-center gap-1 rounded-full border border-[var(--color-border-soft)] bg-[var(--color-surface)] px-2 py-[0.15rem] text-[0.84rem] text-[var(--color-ink)] underline-offset-2 hover:bg-[var(--color-mist)] hover:underline"
                     >
-                      <PaperclipIcon />
+                      <LineIcon name="paperclip" size={14} />
                       <span className="max-w-[16rem] truncate">{a.filename}</span>
-                      <span className="shrink-0 font-mono text-[0.66rem] text-[var(--color-ink-faint)]">
+                      <span className="shrink-0 font-mono text-[0.78rem] text-[var(--color-ink-faint)]">
                         {formatBytes(a.size_bytes)}
                       </span>
                     </a>

@@ -1,0 +1,102 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  listRepositories,
+  repositoryStatus,
+  switchedIds,
+} from "../app/(app)/settings/repositories.ts";
+import { ago, landing, operationName, tabFromHash } from "../app/(app)/settings/settings-model.ts";
+import {
+  bytesText,
+  isUnlimited,
+  planNote,
+  starterRows,
+} from "../app/(app)/settings/billing-copy.ts";
+
+const repository = (id, enabled, available = true) => ({
+  id,
+  full_name: `studio/${id}`,
+  installation_account: "studio",
+  enabled,
+  available,
+  private: true,
+});
+
+test("repositories in use come first, unreachable ones last, and a switched row stays put", () => {
+  const rows = [
+    repository("b-gone", true, false),
+    repository("a-off", false),
+    repository("z-on", true),
+  ];
+  assert.equal(repositoryStatus(rows[0]), "unavailable");
+  const ids = (list) => list.map((row) => row.id);
+  assert.deepEqual(ids(listRepositories(rows, new Set(["z-on"]), "")), ["z-on", "a-off", "b-gone"]);
+  const switched = rows.map((row) => (row.id === "a-off" ? { ...row, enabled: true } : row));
+  assert.deepEqual(ids(listRepositories(switched, new Set(["z-on"]), "")), [
+    "z-on",
+    "a-off",
+    "b-gone",
+  ]);
+  assert.deepEqual(ids(listRepositories(rows, new Set(), " A-OFF ")), ["a-off"]);
+});
+
+test("switching saves only repositories that can be reached", () => {
+  const rows = [repository("one", true), repository("two", false), repository("gone", true, false)];
+  assert.deepEqual(switchedIds(rows, "two"), ["one", "two"]);
+  assert.deepEqual(switchedIds(rows, "one"), []);
+});
+
+test("a return from GitHub, sign-in or payment opens its own tab and says how it went", () => {
+  assert.equal(landing(""), null);
+  assert.equal(landing("?github=connected").tab, "github");
+  assert.equal(landing("?github=denied").notice.bad, true);
+  assert.equal(landing("?auth_connected=1").tab, "sign-in");
+  assert.equal(landing("?auth_error=social_cancelled").tab, "sign-in");
+  // Text from the address never reaches the page.
+  assert.doesNotMatch(landing("?auth_error=<b>hi</b>").notice.text, /hi/);
+  assert.doesNotMatch(landing("?github=<b>hi</b>").notice.text, /hi/);
+  assert.equal(landing("?checkout=success").tab, "plan");
+  assert.equal(tabFromHash("#plan"), "plan");
+  assert.equal(tabFromHash("#nothing"), null);
+});
+
+test("agent history reads as words and times read in full", () => {
+  assert.equal(operationName("publish_task_to_github"), "Publish task to GitHub");
+  assert.equal(operationName("record_uat_step"), "Record UAT step");
+  const now = Date.parse("2026-12-23T12:00:00Z");
+  assert.equal(ago("2026-12-23T11:59:30Z", now), "just now");
+  assert.equal(ago("2026-12-23T10:59:00Z", now), "1 hour ago");
+  assert.equal(ago("2026-12-19T12:00:00Z", now), "4 days ago");
+});
+
+const GB = 1024 ** 3;
+const caps = (members, teams, storage, file) => ({
+  members,
+  teams,
+  storage_bytes: storage,
+  file_bytes: file,
+});
+const free = caps(3, 1, GB, 25 * 1024 ** 2);
+const billing = {
+  plan: "free",
+  billing_configured: true,
+  period_end: null,
+  caps: free,
+  plans: { free, starter: caps(8, 3, 10 * GB, 100 * 1024 ** 2) },
+};
+
+test("the plan tab takes its numbers from the server and sells no logo", () => {
+  assert.equal(planNote(billing), "No card needed");
+  assert.equal(isUnlimited(billing), false);
+  assert.equal(
+    isUnlimited({ ...billing, billing_configured: false, caps: caps(null, null, null, null) }),
+    true
+  );
+  const rows = starterRows(billing.plans);
+  assert.deepEqual(rows[0], ["People", "3 per workspace", "8 in total"]);
+  assert.deepEqual(rows[2], ["Storage", "1 GB", "10 GB"]);
+  assert.doesNotMatch(JSON.stringify(rows), /logo/i);
+  assert.deepEqual(starterRows({}), []);
+  assert.equal(bytesText(0), "0 MB");
+  assert.equal(bytesText(18.4 * GB), "18.4 GB");
+});

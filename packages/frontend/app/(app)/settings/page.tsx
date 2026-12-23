@@ -1,10 +1,10 @@
-import "./connections.css";
 import { CONTACT } from "@/lib/legal.server";
-import { SettingsView } from "./settings-view";
+import { getMcpConnectionUrl } from "@/lib/mcp-connection.server";
+import { SettingsView } from "./SettingsView";
+import "./settings.css";
 
-// Server shell: LEG_CONTACT_EMAIL is server-only (lib/legal reads process.env
-// without the NEXT_PUBLIC_ prefix, so a client bundle would see nothing), so
-// the danger strip's mailto is wired here and passed down as a prop.
-export default function SettingsPage() {
-  return <SettingsView contactEmail={CONTACT.email} />;
+// The contact address and the agent address are server settings, read when the
+// page is requested, so one build works everywhere.
+export default async function SettingsPage() {
+  return <SettingsView contactEmail={CONTACT.email} endpoint={await getMcpConnectionUrl()} />;
 }

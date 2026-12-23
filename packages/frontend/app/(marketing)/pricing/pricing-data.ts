@@ -17,6 +17,7 @@
 // compared in the table with no purchase path — never a CTA.
 
 import type { SiteQuestion } from "@/components/site/SiteSections";
+import { FREE_CAPACITY } from "@/lib/free-plan";
 
 // Display-only estimate, manually maintained; never used by Stripe checkout.
 // BNM USD/MYR display, 14 October 2026: https://www.bnm.gov.my/exchange-rates
@@ -61,9 +62,7 @@ export const PLAN_CARDS: PlanCard[] = [
     id: "free",
     tagline: "A real workspace for up to three people.",
     capacity: [
-      { label: "People", value: "3 per workspace" },
-      { label: "Workspaces", value: "Personal + 1 team" },
-      { label: "Storage", value: "1 GB" },
+      ...FREE_CAPACITY,
       { label: "Largest file", value: "25 MB" },
       { label: "Website testing (UAT)", value: "No run limit" },
     ],
@@ -88,7 +87,6 @@ export const PLAN_CARDS: PlanCard[] = [
     addsLabel: "Everything in Free, plus",
     adds: [
       "10 times the room for files and test screenshots",
-      "Your own workspace logo",
       "A support form for 1 website",
       "100 new support tickets a month",
       "Priority support",
@@ -116,9 +114,9 @@ export const COMPARISON: { title?: string; rows: [string, Cells<string | boolean
     // packages/backend/src/lib/uat.ts holds the step and screenshot limits.
     title: "Website testing (UAT)",
     rows: [
-      ["Websites and test flows", same("No limit")],
+      ["Websites and tests", same("No limit")],
       ["Test runs", same("No limit")],
-      ["Steps in one flow", same("Up to 50")],
+      ["Steps in one test", same("Up to 50")],
       ["Screenshot size", same("Up to 3 MB")],
       [
         "Room for screenshots",
@@ -147,7 +145,7 @@ export const PRICING_QUESTIONS: SiteQuestion[] = [
   {
     question: "Does website testing cost extra?",
     answer:
-      "No. It’s on every plan, with no limit on websites, test flows or runs. Your agent runs the tests in its own browser, and the screenshots count toward your storage. When storage is full, new screenshots can’t be saved until you free some space or upgrade.",
+      "No. It’s on every plan, with no limit on websites, tests or runs. Your agent runs the tests in its own browser, and the screenshots count toward your storage. When storage is full, new screenshots can’t be saved until you free some space or upgrade.",
   },
   {
     question: "Can I cancel whenever I want?",

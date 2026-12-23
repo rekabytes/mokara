@@ -476,16 +476,21 @@ export const api = {
           method: "POST",
           body: JSON.stringify(data),
         }),
-  supportTickets: (teamId: string, cursor?: string, signal?: AbortSignal) =>
+  supportTickets: (
+    teamId: string,
+    view: "open" | "resolved",
+    cursor?: string,
+    signal?: AbortSignal
+  ) =>
     req(
       supportListSchema,
-      `/teams/${teamId}/support/tickets?limit=40${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+      `/teams/${teamId}/support/tickets?view=${view}&limit=40${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
       { signal, cache: "no-store" }
     ),
   supportTicket: (teamId: string, id: string, cursor?: string, signal?: AbortSignal) =>
     req(
       supportDetailSchema,
-      `/teams/${teamId}/support/tickets/${id}?limit=40${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+      `/teams/${teamId}/support/tickets/${id}?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
       { signal, cache: "no-store" }
     ),
   patchSupportTicket: (
@@ -517,7 +522,7 @@ export const api = {
   publicSupportTicket: (id: string, token: string, cursor?: string, signal?: AbortSignal) =>
     req(
       supportPublicDetailSchema,
-      `/support-public/tickets/${id}?limit=40${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+      `/support-public/tickets/${id}?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
       {
         credentials: "omit",
         headers: { Authorization: `Bearer ${token}` },
@@ -948,8 +953,10 @@ export const api = {
   },
   removeTeamLogo: (teamId: string) =>
     req(teamResultSchema, `/teams/${teamId}/logo`, { method: "DELETE" }),
-  /** Rendered by <img>; `private, no-cache` on the response keeps it fresh. */
-  teamLogoUrl: (teamId: string) => `${BASE}/teams/${teamId}/logo`,
+  /** Rendered by <img>. The version changes with the logo, because an open page
+   * reuses a picture it already has at the same address. */
+  teamLogoUrl: (teamId: string, version?: number) =>
+    `${BASE}/teams/${teamId}/logo${version ? `?v=${version}` : ""}`,
 
   // ---- Analytics ----
   getAnalytics: (teamId: string, range: number, signal?: AbortSignal) =>

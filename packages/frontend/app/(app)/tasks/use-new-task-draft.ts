@@ -31,10 +31,13 @@ export function useNewTaskDraft({
   teamId,
   run,
   setTasks,
+  onCreated,
 }: {
   teamId: string | null;
   run: Run;
   setTasks: Dispatch<SetStateAction<Task[]>>;
+  /** Runs once the task, its steps and its files are all saved. */
+  onCreated?: (id: string) => void;
 }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
@@ -142,6 +145,7 @@ export function useNewTaskDraft({
       );
       // Release before closing so the user-facing close guard can stay strict.
       pending.current = false;
+      onCreated?.(completed.id);
       resetAndCloseModal();
     } finally {
       pending.current = false;

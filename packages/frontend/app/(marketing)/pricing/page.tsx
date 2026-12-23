@@ -163,7 +163,10 @@ export default async function PricingPage() {
           </>
         }
         actions={
-          <Link className="site-btn site-btn-white" href={hasSession ? "/settings" : "/signup"}>
+          <Link
+            className="site-btn site-btn-white"
+            href={hasSession ? "/settings#plan" : "/signup"}
+          >
             {hasSession ? "Open Plan & billing" : "Create free account"}
           </Link>
         }
@@ -178,7 +181,7 @@ function Card({ card, hasSession }: { card: PlanCard; hasSession: boolean }) {
   const paid = plan.monthlyUsd > 0;
   const action = hasSession
     ? paid
-      ? { href: "/settings", label: "Upgrade in Settings" }
+      ? { href: "/settings#plan", label: "Upgrade in Settings" }
       : { href: "/tasks", label: "Open app" }
     : { href: "/signup", label: paid ? "Start free, then upgrade" : "Create free account" };
 

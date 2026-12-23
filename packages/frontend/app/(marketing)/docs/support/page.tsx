@@ -24,35 +24,33 @@ export default function SupportIntegrationGuide() {
             The workspace owner selects <strong>Add website</strong> and enters its name.
           </li>
           <li>
-            Add the exact website origins that will embed the form. Include the scheme, hostname and
-            port when applicable. Use HTTPS, with no paths, wildcards or trailing slash. HTTP
-            localhost origins are supported for local development.
+            Add the address of each website that will show the form, one per line. Mokara keeps the
+            part it needs, so <code>shop.example.com/help</code> becomes{" "}
+            <code>https://shop.example.com</code>. Wildcards are not supported. HTTP localhost
+            addresses work for local development.
           </li>
           <li>
-            Choose an accent using the color swatch, a preset or a six-digit hex value. The live
-            preview updates your business name, introduction and submit-button color without sending
-            a ticket. Leave <strong>Accept new tickets</strong> enabled, then save.
+            Choose a color from the presets or enter a six-digit hex value. The preview shows the
+            form as customers will see it. Leave <strong>Take new tickets</strong> on, then save.
           </li>
           <li>
-            Expand the saved website and select <strong>Copy embed</strong>.
+            Mokara opens the saved website. Select <strong>Copy code</strong>.
           </li>
         </ol>
         <p>
-          If your site uses both a bare domain and a www subdomain, add each origin separately. A
-          saved website can allow up to ten origins.
+          If your site uses both a bare domain and a www subdomain, add both addresses. A website
+          can have up to ten.
         </p>
         <h3>Example setup</h3>
         <p>
           Use your business name, choose <code>#6366F1</code> for Mokara indigo or your own brand
           color, and introduce the form with “Tell us what happened. Our team will get back to you.”
-          Paste the exact origin of your customer-facing website. The origin hint extracts it from
-          your entry for reference; it does not change your input or approve extra websites.
+          Your color appears on the form and on the page where customers read your replies.
         </p>
         <p>
-          After saving, Mokara opens the saved website’s embed instructions. Copy its generated
-          snippet, add it to your Help page and send a test ticket. Copying the snippet alone does
-          not install the form. Turn off <strong>Accept new tickets</strong> to pause new
-          submissions.
+          Add the copied code to your Help page and send a test ticket. To stop new tickets for a
+          while, turn off <strong>Take new tickets</strong>. The form stays on your page and tells
+          customers you can’t take new tickets right now.
         </p>
         <div className="site-callout">
           <p>
@@ -70,7 +68,7 @@ export default function SupportIntegrationGuide() {
         </p>
         <p>
           Adjust the iframe’s width and height to suit your page. The copied snippet starts at full
-          width, a maximum width of 800 pixels and a height of 1,040 pixels. Smaller screens can
+          width, a maximum width of 800 pixels and a height of 880 pixels. Smaller screens can
           scroll inside the frame.
         </p>
         <h3>React or Next.js</h3>
@@ -89,7 +87,7 @@ export default function SupportIntegrationGuide() {
       style={{
         width: "100%",
         maxWidth: 800,
-        height: 1040,
+        height: 880,
         border: 0,
         borderRadius: 18,
       }}
@@ -173,7 +171,8 @@ export default function SupportIntegrationGuide() {
             Check the confirmation reference and open <strong>View ticket</strong> in a new tab.
           </li>
           <li>
-            Find the request in the chosen workspace’s Support inbox. Refresh the inbox if needed.
+            Find the request in the chosen workspace’s Support inbox. An open inbox updates itself
+            within a minute.
           </li>
           <li>
             Send a public reply, check the email update and reply from the customer’s private ticket
@@ -244,11 +243,11 @@ export default function SupportIntegrationGuide() {
             the inbox or a private ticket page.
           </dd>
           <dt>
-            <strong>The form says it is unavailable</strong>
+            <strong>The form says it can’t take new tickets</strong>
           </dt>
           <dd>
-            Check the website is enabled and the owner’s plan includes support tickets. If Mokara
-            reports that support is not configured, contact the instance operator.
+            Open the website in Support and check that <strong>Take new tickets</strong> is on. On a
+            self-hosted instance, the operator also needs to configure support email.
           </dd>
           <dt>
             <strong>The ticket saved but an attachment failed</strong>
@@ -262,8 +261,7 @@ export default function SupportIntegrationGuide() {
           </dt>
           <dd>
             Check spam and the address used in the form. Keep the private link from the confirmation
-            screen. The team can check whether the latest customer email is queued, sent or failed
-            in the Support inbox.
+            screen. If the latest email could not be sent, the ticket says so in the Support inbox.
           </dd>
           <dt>
             <strong>A private ticket link expired</strong>

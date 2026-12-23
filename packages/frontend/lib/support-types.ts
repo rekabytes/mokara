@@ -45,6 +45,7 @@ export const supportTicketSchema = z.object({
 export const supportMessageSchema = z.object({
   id: z.string(),
   author: z.string(),
+  from_customer: z.boolean(),
   body: z.string(),
   created_at: z.string(),
   internal: z.boolean().optional(),
@@ -93,6 +94,11 @@ export const supportPublicDetailSchema = z.object({
     created_at: true,
   }),
   site_name: z.string(),
+  site_accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  site_button_text_color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .nullable(),
   messages: z.array(supportMessageSchema),
   attachments: z.array(file),
   next_cursor: z.string().nullable(),
@@ -102,6 +108,9 @@ export const supportTaskSchema = z.object({ task_id: z.string() });
 export const supportFileSchema = z.instanceof(Blob);
 export type SupportSite = z.infer<typeof supportSiteSchema>;
 export type SupportTicket = z.infer<typeof supportTicketSchema>;
+export type SupportMessage = z.infer<typeof supportMessageSchema>;
+export type SupportOverview = z.infer<typeof supportSitesSchema>;
+export type SupportPublicDetail = z.infer<typeof supportPublicDetailSchema>;
 export type SupportConfig = z.infer<typeof supportConfigSchema>;
 export type SupportDetail = z.infer<typeof supportDetailSchema>;
 export type SupportSiteDraft = Pick<

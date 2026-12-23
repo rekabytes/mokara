@@ -6,6 +6,8 @@ const PROTECTED_PREFIXES = [
   "/support",
   "/files",
   "/tasks",
+  "/analytics",
+  "/uat",
   "/teams",
   "/dashboard",
   "/invitations",

@@ -1,13 +1,15 @@
 "use client";
 
 import { Suspense, useState, useRef, type FormEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { authReturnPath } from "@/lib/auth-return-path";
 import { api } from "@/lib/api";
-import { setSessionUser } from "@/lib/session";
+import { enterApp } from "@/lib/session";
 import { useAsyncError } from "@/hooks/useAsyncError";
+import { useUsernameStep } from "@/hooks/useUsernameStep";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { SocialSignIn } from "@/components/SocialSignIn";
+import { AuthField } from "@/components/AuthField";
 import { AuthLayout } from "@/components/AuthLayout";
 
 export default function LoginPage() {
@@ -22,11 +24,11 @@ export default function LoginPage() {
 }
 
 function LoginForm() {
-  const router = useRouter();
   const search = useSearchParams();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const { error, setError, run } = useAsyncError();
+  const { error, setError, run, clearError } = useAsyncError();
+  const step = useUsernameStep();
   const [loading, setLoading] = useState(false);
   const pending = useRef(false);
 
@@ -34,48 +36,54 @@ function LoginForm() {
     e.preventDefault();
     if (pending.current) return;
     pending.current = true;
-    try {
-      setError(null);
-      setLoading(true);
-      const res = await run(() => api.login({ username: username.trim(), password }), {
-        fallback: "Login failed",
-      });
-      if (!res) return;
-      setSessionUser(res.user);
-      const from = authReturnPath(search.get("from"));
-      router.push(from);
-      router.refresh();
-    } finally {
-      pending.current = false;
-      setLoading(false);
+    setError(null);
+    setLoading(true);
+    const res = await run(() => api.login({ username: username.trim(), password }), {
+      fallback: "Login failed",
+    });
+    if (res) {
+      // Stays busy until the app replaces this page.
+      enterApp(authReturnPath(search.get("from")));
+      return;
     }
+    pending.current = false;
+    setLoading(false);
   }
 
   return (
     <AuthLayout
-      title="Welcome back"
-      description="Sign in and pick up where you left off."
+      title={step.open ? "Log in with username" : "Welcome back"}
+      description={step.open ? undefined : "Choose how you log in."}
+      back={
+        step.open
+          ? {
+              label: "Other ways to log in",
+              disabled: loading,
+              onClick: () => {
+                clearError();
+                step.hide();
+              },
+            }
+          : undefined
+      }
       alternateHref={
         search.has("from")
           ? `/signup?from=${encodeURIComponent(authReturnPath(search.get("from")))}`
           : undefined
       }
     >
-      <SocialSignIn appearance="auth" />
-      <div className="my-6 flex items-center gap-3 text-xs text-[var(--color-ink-muted)]">
-        <span className="h-px flex-1 bg-[var(--color-border-strong)]" />
-        or sign in with your username
-        <span className="h-px flex-1 bg-[var(--color-border-strong)]" />
+      {/* Stays mounted so going back doesn't reload the sign-in methods. */}
+      <div hidden={step.open}>
+        <SocialSignIn username={{ onSelect: step.show, ref: step.opener }} />
       </div>
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <label className="flex flex-col gap-2">
-          <span className="text-sm font-medium">Username</span>
-          <input
-            className="field min-h-12"
-            type="text"
+      {step.open && (
+        <form onSubmit={onSubmit}>
+          <AuthField
+            label="Username"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
+            autoFocus
             required
             minLength={3}
             maxLength={20}
@@ -83,11 +91,8 @@ function LoginForm() {
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Your username"
           />
-        </label>
-        <label className="flex flex-col gap-2">
-          <span className="text-sm font-medium">Password</span>
-          <input
-            className="field min-h-12"
+          <AuthField
+            label="Password"
             type="password"
             autoComplete="current-password"
             required
@@ -96,28 +101,16 @@ function LoginForm() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Your password"
           />
-        </label>
-        <ErrorBanner message={error?.message} />
-        <button
-          type="submit"
-          className="btn-base btn-primary mt-1 min-h-12 w-full justify-between text-sm font-medium"
-          disabled={loading || !username.trim() || !password}
-        >
-          {loading ? "Signing in…" : "Sign in"}
-          <svg
-            className="size-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+          <ErrorBanner message={error?.message} />
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={loading || !username.trim() || !password}
           >
-            <path d="M5 12h14m-5-5 5 5-5 5" />
-          </svg>
-        </button>
-      </form>
+            {loading ? "Logging in…" : "Log in"}
+          </button>
+        </form>
+      )}
     </AuthLayout>
   );
 }

@@ -3,7 +3,7 @@
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useState, type ReactNode } from "react";
 import { normalizeError } from "@/lib/errors";
-import { hasNewRelease } from "@/lib/changelog";
+import { hasNewRelease, releasedAfterJoining } from "@/lib/changelog";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { useAsyncError } from "@/hooks/useAsyncError";
 import { ReleaseNotes } from "./ReleaseNotes";
@@ -15,7 +15,7 @@ import {
   releaseViewAtom,
 } from "./changelog-state";
 
-export function ReleaseNotice({ userId }: { userId: string }) {
+export function ReleaseNotice({ userId, joinedAt }: { userId: string; joinedAt: string }) {
   const state = useAtomValue(releaseViewAtom);
   const refresh = useSetAtom(releaseResourceAtom);
   const [open, setOpen] = useAtom(releaseOpenAtom);
@@ -43,7 +43,12 @@ export function ReleaseNotice({ userId }: { userId: string }) {
     setOpen(true);
   };
   const showToast =
-    latest && key && !open && hidden !== key && hasNewRelease(dismissed, userId, latest.version);
+    latest &&
+    key &&
+    !open &&
+    hidden !== key &&
+    releasedAfterJoining(latest, joinedAt) &&
+    hasNewRelease(dismissed, userId, latest.version);
   return (
     <>
       {showToast && (
@@ -125,32 +130,29 @@ function ReleaseDialog({ children, onClose }: { children: ReactNode; onClose: ()
   );
 }
 
-export function ReleaseNotesButton({ onOpen }: { onOpen: () => void }) {
-  const [open, setOpen] = useAtom(releaseOpenAtom);
+/** The account menu's release notes item, with the current version beside it. */
+export function ReleaseNotesButton({
+  onOpen,
+  children,
+}: {
+  onOpen: () => void;
+  children: ReactNode;
+}) {
+  const setOpen = useSetAtom(releaseOpenAtom);
+  const state = useAtomValue(releaseViewAtom);
+  const version = state.state === "hasData" ? state.data?.releases[0]?.version : undefined;
   return (
     <button
       type="button"
-      id="release-notes-trigger"
-      className="release-sidebar-button"
       aria-haspopup="dialog"
-      aria-expanded={open}
       onClick={() => {
         setOpen(true);
         onOpen();
       }}
     >
+      {children}
       What&apos;s new
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        aria-hidden="true"
-      >
-        <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      {version && <small>{version}</small>}
     </button>
   );
 }

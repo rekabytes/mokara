@@ -166,10 +166,10 @@ export const MCP_TOOL_GROUPS = [
     title: "Website UAT",
     scope: "mokara:uat",
     tools: [
-      ["list_uat_flows", "List websites and test flows (UAT-1, UAT-2, …) with each latest run."],
-      ["get_uat_flow", "Read a flow’s start URL, numbered steps, expected results and runs."],
+      ["list_uat_flows", "List websites and their tests (UAT-1, UAT-2, …) with each latest run."],
+      ["get_uat_flow", "Read a test’s start URL, numbered steps, expected results and runs."],
       ["report_uat_browser_check", "Report whether the agent can drive a real browser."],
-      ["start_uat_run", "Start a run of a flow, optionally from a later step."],
+      ["start_uat_run", "Start a run of a test, optionally from a later step."],
       ["report_uat_step", "Record one step’s result, with a screenshot and console notes."],
       ["finish_uat_run", "Finish a run; Mokara sets the outcome from the reported steps."],
     ],

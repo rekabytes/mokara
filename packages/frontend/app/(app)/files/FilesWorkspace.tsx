@@ -1,433 +1,463 @@
 "use client";
-import { useRef, useState } from "react";
-import Image from "next/image";
-import { AnimatePresence } from "framer-motion";
-import { api } from "@/lib/api";
-import type { FileQuery, WorkspaceFile } from "@/lib/api-types";
+import { useCallback, useRef, useState, type DragEvent } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { LineIcon } from "@/components/LineIcon";
+import { PageHeader } from "@/components/PageHeader";
+import { MenuItem, PropertyMenu } from "@/components/PropertyMenu";
+import type { FileQuery, WorkspaceFile } from "@/lib/api-types";
+import { DUR, noMotion, snap, taskPanelVariants } from "@/lib/motion";
 import { useFiles } from "./use-files";
 import {
+  ACCEPTED,
   breadcrumbs,
+  count,
   formatBytes,
   visibleFolders,
-  type FileItem,
+  type FileChange,
   type FileDialog as Dialog,
 } from "./file-model";
-import { FileIcon } from "./file-icons";
+import { Directory } from "./Directory";
 import { FileDialog } from "./FileDialog";
-import { FilePreview } from "./FilePreview";
-export function FilesWorkspace({ teamId, name }: { teamId: string; name: string }) {
+import { FilePanel } from "./FilePanel";
+import { FileViewer } from "./FileViewer";
+import { StorageMeter } from "./StorageMeter";
+import { UploadCard } from "./UploadCard";
+
+const TYPES: { id: NonNullable<FileQuery["type"]>; label: string }[] = [
+  { id: "all", label: "All types" },
+  { id: "images", label: "Images" },
+  { id: "pdf", label: "PDFs" },
+];
+const SORTS: { id: NonNullable<FileQuery["sort"]>; label: string }[] = [
+  { id: "newest", label: "Newest" },
+  { id: "oldest", label: "Oldest" },
+  { id: "name", label: "Name" },
+  { id: "largest", label: "Largest" },
+];
+const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes("Files");
+
+export function FilesWorkspace({ teamId, workspace }: { teamId: string; workspace: string }) {
   const files = useFiles(teamId),
-    { data, query } = files;
+    { data, drive, query } = files;
+  const reduced = useReducedMotion();
   const [layout, setLayout] = useState<"list" | "grid">("list");
   const [dialog, setDialog] = useState<Dialog | null>(null);
-  const [preview, setPreview] = useState<WorkspaceFile | null>(null);
+  // A copy, so the panel stays while the list around it reloads.
+  const [open, setOpen] = useState<WorkspaceFile | null>(null);
+  const [full, setFull] = useState(false);
+  const [dropping, setDropping] = useState(false);
+  // dragenter and dragleave fire for every child, so only their balance says
+  // whether the pointer is still over the page.
+  const dragDepth = useRef(0);
   const input = useRef<HTMLInputElement>(null);
-  const trash = query.view === "trash",
-    folders = data?.folders ?? [];
-  const children = visibleFolders(folders, { ...query, q: files.search });
-  const usage = data?.usage;
-  const canUpload = Boolean(data?.storage_configured) && !trash && !files.loading;
-  const openDialog = (next: Dialog) => {
-    files.clearError();
-    setDialog(next);
+
+  const trash = query.view === "trash";
+  const owner = drive?.role === "owner";
+  const folders = drive?.folders ?? [];
+  const shown = data ? visibleFolders(folders, { ...query, q: files.search }) : [];
+  const canUpload = Boolean(drive?.storage_configured) && !trash;
+  const trail = files.search ? [] : breadcrumbs(folders, query.folder_id ?? null);
+  const filtered = Boolean(files.search) || query.type !== "all";
+  const pages = data ? Math.max(1, Math.ceil(data.total / data.page_size)) : 1;
+  const file = open && (data?.files.find((f) => f.id === open.id) ?? open);
+
+  const closeFile = useCallback(() => {
+    setOpen(null);
+    setFull(false);
+  }, []);
+  const go = (folderId: string | null) => {
+    closeFile();
+    files.navigate(folderId);
   };
   const changeView = (view: "files" | "trash") => {
+    closeFile();
     files.setSearch("");
     files.setQuery({ ...query, view, folder_id: undefined, page: 1 });
   };
+  const change = (next: FileChange) => {
+    files.clearError();
+    if (next.action === "restore") void files.act(next);
+    else setDialog(next);
+  };
+  const submit = async (current: Dialog, value: string) => {
+    if (!(await files.act(current, value))) return false;
+    if (open && "item" in current && current.item.id === open.id) {
+      if (current.action === "rename") setOpen({ ...open, name: value.trim() });
+      else if (current.action === "move") setOpen({ ...open, folder_id: value || null });
+      else closeFile();
+    }
+    return true;
+  };
+  const step = (by: 1 | -1) => {
+    if (!data || !open) return;
+    const at = data.files.findIndex((f) => f.id === open.id);
+    setOpen(data.files[(at + by + data.files.length) % data.files.length] ?? open);
+  };
+  const pickFiles = () => input.current?.click();
+  const endDrag = () => {
+    dragDepth.current = 0;
+    setDropping(false);
+  };
+  const newFolder = () => change({ action: "create" });
+
   return (
-    <div className="files-workspace">
-      <header className="files-heading">
-        <div>
-          <span className="files-eyebrow">{name}</span>
-          <h1>
-            Your team’s files,
-            <br className="files-mobile-break" /> in one place.
-          </h1>
-          <p className="files-muted">Shared with your workspace. Organized your way.</p>
-        </div>
-        <div className="files-heading-actions">
-          <button
-            className="btn-base btn-ghost"
-            disabled={!data || trash || files.loading}
-            onClick={() => openDialog({ action: "create" })}
-          >
-            <FileIcon kind="folder" />
-            New folder
-          </button>
-          <button
-            className="btn-base btn-primary"
-            disabled={!canUpload}
-            onClick={() => input.current?.click()}
-          >
-            <FileIcon kind="upload" />
-            Upload files
-          </button>
-        </div>
-      </header>
-      <input
-        ref={input}
-        className="sr-only"
-        type="file"
-        tabIndex={-1}
-        multiple
-        accept="image/png,image/jpeg,image/gif,image/webp,application/pdf"
-        onChange={(e) => {
-          files.addUploads(Array.from(e.target.files ?? []));
-          e.target.value = "";
-        }}
-      />
-      <section className="files-storage" aria-label="Storage usage">
-        <div>
-          <FileIcon kind="folder" />
-          <span>
-            This workspace<strong>{usage ? formatBytes(usage.workspace_used_bytes) : "—"}</strong>
-          </span>
-        </div>
-        <div className="files-account-usage">
-          <span>
-            Owner’s shared storage
-            <strong>
-              {usage
-                ? `${formatBytes(usage.account_used_bytes)} / ${usage.account_limit_bytes === null ? "Unlimited" : formatBytes(usage.account_limit_bytes)}`
-                : "—"}
-            </strong>
-          </span>
-          <progress
-            aria-label="Owner storage used"
-            max={usage?.account_limit_bytes ?? Math.max(1, usage?.account_used_bytes ?? 1)}
-            value={usage?.account_used_bytes ?? 0}
-          />
-        </div>
-        <p>
-          Uploads use the workspace owner’s allowance, shared across all their workspaces.
-          {usage && (
-            <>
-              {" "}
-              Up to{" "}
-              {usage.file_limit_bytes === null
-                ? "unlimited size"
-                : formatBytes(usage.file_limit_bytes)}{" "}
-              per file.
-            </>
-          )}
-        </p>
-      </section>
+    <div className="work-page">
       <section
-        className="files-directory"
-        aria-label="mDrive workspace files"
-        onDragOver={(e) => {
-          if (canUpload && e.dataTransfer.types.includes("Files")) e.preventDefault();
+        className="work-list"
+        aria-label="Files"
+        onDragEnter={(event) => {
+          if (!canUpload || !hasFiles(event)) return;
+          dragDepth.current += 1;
+          setDropping(true);
         }}
-        onDrop={(e) => {
-          e.preventDefault();
-          if (canUpload) files.addUploads(Array.from(e.dataTransfer.files));
+        onDragLeave={(event) => {
+          if (!canUpload || !hasFiles(event)) return;
+          dragDepth.current -= 1;
+          if (dragDepth.current <= 0) endDrag();
+        }}
+        onDragOver={(event) => {
+          if (hasFiles(event)) event.preventDefault();
+        }}
+        onDrop={(event) => {
+          if (!hasFiles(event)) return;
+          event.preventDefault();
+          endDrag();
+          if (canUpload) files.addUploads(Array.from(event.dataTransfer.files));
         }}
       >
-        <div className="files-toolbar">
-          <div className="files-tabs" role="group" aria-label="Directory">
-            <button aria-pressed={!trash} onClick={() => changeView("files")}>
-              All files
-            </button>
-            <button aria-pressed={trash} onClick={() => changeView("trash")}>
-              <FileIcon kind="trash" />
-              Trash
-            </button>
+        <div className="work-head files-head">
+          <PageHeader
+            actions={
+              !trash && (
+                <>
+                  <button
+                    type="button"
+                    className="app-button is-quiet"
+                    aria-label="New folder"
+                    disabled={!drive}
+                    onClick={newFolder}
+                  >
+                    <LineIcon name="folder-new" size={18} />
+                    <span>New folder</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="app-button"
+                    aria-label="Upload files"
+                    disabled={!canUpload}
+                    onClick={pickFiles}
+                  >
+                    <LineIcon name="upload" size={17} weight={2} />
+                    <span>Upload files</span>
+                  </button>
+                </>
+              )
+            }
+          >
+            mDrive
+          </PageHeader>
+          <input
+            ref={input}
+            className="sr-only"
+            type="file"
+            tabIndex={-1}
+            aria-hidden="true"
+            multiple
+            accept={ACCEPTED.join(",")}
+            onChange={(event) => {
+              files.addUploads(Array.from(event.target.files ?? []));
+              event.target.value = "";
+            }}
+          />
+          <div className="work-tools files-tools">
+            <div className="work-tabs" role="group" aria-label="Show">
+              {(["files", "trash"] as const).map((view) => (
+                <button
+                  key={view}
+                  type="button"
+                  aria-pressed={query.view === view}
+                  onClick={() => changeView(view)}
+                >
+                  {view === "files" ? "Files" : "Trash"}
+                  {query.view === view && (
+                    <motion.span
+                      layoutId="files-tab-line"
+                      className="work-tab-line"
+                      transition={snap(DUR.base)}
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+            <label className="work-find">
+              <LineIcon name="search" weight={2} />
+              <input
+                type="search"
+                aria-label="Search files and folders"
+                placeholder="Search"
+                value={files.search}
+                onChange={(event) => {
+                  closeFile();
+                  files.setSearch(event.target.value);
+                }}
+              />
+            </label>
+            <span className="files-type">
+              <PropertyMenu
+                look="sort"
+                label="File type"
+                size="narrow"
+                value={
+                  <>
+                    <b>{TYPES.find((t) => t.id === query.type)?.label}</b>
+                    <LineIcon name="chevron" size={14} weight={2.2} />
+                  </>
+                }
+              >
+                {TYPES.map((t) => (
+                  <MenuItem
+                    key={t.id}
+                    selected={t.id === query.type}
+                    onClick={() => files.setQuery({ ...query, type: t.id, page: 1 })}
+                  >
+                    {t.label}
+                  </MenuItem>
+                ))}
+              </PropertyMenu>
+            </span>
+            <span className="files-sort">
+              <PropertyMenu
+                look="sort"
+                label="Sort by"
+                size="narrow"
+                value={
+                  <>
+                    <span className="files-sort-label" aria-hidden="true">
+                      Sort by
+                    </span>
+                    <b>{SORTS.find((s) => s.id === query.sort)?.label}</b>
+                    <LineIcon name="chevron" size={14} weight={2.2} />
+                  </>
+                }
+              >
+                {SORTS.map((s) => (
+                  <MenuItem
+                    key={s.id}
+                    selected={s.id === query.sort}
+                    onClick={() => files.setQuery({ ...query, sort: s.id, page: 1 })}
+                  >
+                    {s.label}
+                  </MenuItem>
+                ))}
+              </PropertyMenu>
+            </span>
+            <div className="files-layout" role="group" aria-label="View">
+              {(["list", "grid"] as const).map((view) => (
+                <button
+                  key={view}
+                  type="button"
+                  aria-label={view === "list" ? "List" : "Grid"}
+                  aria-pressed={layout === view}
+                  onClick={() => setLayout(view)}
+                >
+                  <LineIcon name={view} weight={view === "list" ? 2 : 1.8} />
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="files-toolbar-controls">
-            <input
-              aria-label="Search workspace files and folders"
-              placeholder="Search this workspace…"
-              value={files.search}
-              onChange={(e) => files.setSearch(e.target.value)}
-            />
-            <select
-              aria-label="File type"
-              value={query.type}
-              onChange={(e) =>
-                files.setQuery({
-                  ...query,
-                  type:
-                    e.target.value === "images"
-                      ? "images"
-                      : e.target.value === "pdf"
-                        ? "pdf"
-                        : "all",
-                  page: 1,
-                })
-              }
-            >
-              <option value="all">All types</option>
-              <option value="images">Images</option>
-              <option value="pdf">PDFs</option>
-            </select>
-            <select
-              aria-label="Sort files"
-              value={query.sort}
-              onChange={(e) => {
-                const sort: FileQuery["sort"] =
-                  e.target.value === "oldest"
-                    ? "oldest"
-                    : e.target.value === "name"
-                      ? "name"
-                      : e.target.value === "largest"
-                        ? "largest"
-                        : "newest";
-                files.setQuery({ ...query, sort, page: 1 });
-              }}
-            >
-              <option value="newest">Newest first</option>
-              <option value="oldest">Oldest first</option>
-              <option value="name">Name A–Z</option>
-              <option value="largest">Largest first</option>
-            </select>
-          </div>
+          {trail.length > 0 && (
+            <nav className="files-path" aria-label="Folder path">
+              <button type="button" onClick={() => go(null)}>
+                {trash ? "Trash" : "All files"}
+              </button>
+              {trail.map((folder, index) => (
+                <span key={folder.id}>
+                  <LineIcon name="forward" size={14} weight={2} />
+                  {index === trail.length - 1 ? (
+                    <b aria-current="page">{folder.name}</b>
+                  ) : (
+                    <button type="button" onClick={() => go(folder.id)}>
+                      {folder.name}
+                    </button>
+                  )}
+                </span>
+              ))}
+            </nav>
+          )}
+          {!dialog && <ErrorBanner className="mt-3" message={files.error?.message} />}
         </div>
-        <div className="files-path-row">
-          <nav aria-label="Folder breadcrumb">
-            <button onClick={() => files.navigate(null)}>{trash ? "Trash" : "All files"}</button>
-            {breadcrumbs(folders, query.folder_id ?? null).map((folder) => (
-              <span key={folder.id}>
-                <span aria-hidden="true">/</span>
-                <button onClick={() => files.navigate(folder.id)}>{folder.name}</button>
-              </span>
-            ))}
-          </nav>
-          <div className="files-layout" role="group" aria-label="File display">
-            <button aria-pressed={layout === "list"} onClick={() => setLayout("list")}>
-              List
-            </button>
-            <button aria-pressed={layout === "grid"} onClick={() => setLayout("grid")}>
-              Grid
-            </button>
-            <button aria-label="Refresh files" onClick={files.refresh} disabled={files.loading}>
-              ↻
-            </button>
-          </div>
-        </div>
-        {files.error && !dialog && (
-          <div className="files-error">
-            <ErrorBanner message={files.error.message} />
-            <button className="btn-base btn-ghost" onClick={files.refresh}>
-              Refresh files
-            </button>
-          </div>
-        )}
-        {data && !data.storage_configured && (
-          <p className="files-notice">
-            Uploads are unavailable because file storage is not configured.
-          </p>
-        )}
-        {trash && (
-          <p className="files-notice">
-            Items are kept for {data?.trash_days ?? 30} days. Trash still uses storage. Only the
-            workspace owner can permanently delete items.
-          </p>
-        )}
-        <div aria-busy={files.loading}>
-          {files.loading ? (
-            <p className="files-loading" role="status">
+
+        <div className="work-scroll" aria-busy={files.loading}>
+          {drive && !drive.storage_configured && !trash && (
+            <p className="work-tip">
+              Uploads are off because file storage isn’t set up on this server.
+            </p>
+          )}
+          {trash && !query.folder_id && (
+            <p className="work-tip">
+              Items stay here for {drive?.trash_days ?? 30} days and still use storage. Only the
+              workspace owner can delete them for good.
+            </p>
+          )}
+          {data ? (
+            shown.length || data.files.length ? (
+              <Directory
+                layout={layout}
+                teamId={teamId}
+                folders={shown}
+                files={data.files}
+                owner={owner}
+                trash={trash}
+                openId={open?.id}
+                onFolder={go}
+                onFile={setOpen}
+                onChange={change}
+              />
+            ) : filtered ? (
+              <div className="work-none">
+                <h2>No matching files</h2>
+                <p>Try another name or file type.</p>
+              </div>
+            ) : trash ? (
+              <div className="work-none">
+                <h2>{query.folder_id ? "This folder is empty" : "Trash is empty"}</h2>
+                {!query.folder_id && <p>Files and folders you delete show up here.</p>}
+              </div>
+            ) : (
+              <div className="work-none">
+                <h2>{query.folder_id ? "This folder is empty" : "Add your first file"}</h2>
+                <p>Drop images or PDFs here. Everyone in {workspace} can open them.</p>
+                {canUpload && (
+                  <button type="button" className="app-button" onClick={pickFiles}>
+                    <LineIcon name="upload" size={17} weight={2} />
+                    Upload files
+                  </button>
+                )}
+                <button type="button" className="app-button is-quiet" onClick={newFolder}>
+                  New folder
+                </button>
+              </div>
+            )
+          ) : files.loading ? (
+            <p className="work-none work-wait" role="status">
               Loading files…
             </p>
-          ) : !data ? (
-            <div className="files-empty">
-              <FileIcon kind="folder" />
-              <h2>Your files could not be loaded</h2>
-              <button className="btn-base btn-ghost" onClick={files.refresh}>
+          ) : (
+            <div className="work-none">
+              <h2>Your files didn’t load</h2>
+              <button type="button" className="app-button is-quiet" onClick={files.refresh}>
                 Try again
               </button>
             </div>
-          ) : (
-            <>
-              {children.length > 0 && (
-                <div className="files-folders">
-                  {children.map((folder) => (
-                    <article className="files-folder" key={folder.id}>
-                      <button
-                        className="files-folder-open"
-                        onClick={() => files.navigate(folder.id)}
-                      >
-                        <FileIcon kind="folder" />
-                        <span>
-                          {folder.name}
-                          <small>Created by {folder.creator_name}</small>
-                        </span>
-                      </button>
-                      <ItemActions
-                        item={{ ...folder, kind: "folders" }}
-                        owner={data.role === "owner"}
-                        onAction={openDialog}
-                      />
-                    </article>
-                  ))}
-                </div>
-              )}
-              {data.files.length > 0 ? (
-                <div className={`files-items files-${layout}`}>
-                  {layout === "list" && (
-                    <div className="files-column-labels">
-                      <span>Name</span>
-                      <span>Added by</span>
-                      <span>Size</span>
-                      <span>Date</span>
-                      <span />
-                    </div>
-                  )}
-                  {data.files.map((file) => (
-                    <article className="files-item" key={file.id}>
-                      <button
-                        className="files-open"
-                        onClick={() => setPreview(file)}
-                        disabled={trash}
-                      >
-                        {layout === "grid" && file.content_type.startsWith("image/") && !trash ? (
-                          <Image
-                            unoptimized
-                            width={1200}
-                            height={900}
-                            src={api.workspaceFileUrl(teamId, file.id, "preview")}
-                            alt=""
-                            loading="lazy"
-                          />
-                        ) : (
-                          <span className="files-type-icon">
-                            <FileIcon
-                              kind={file.content_type.startsWith("image/") ? "image" : "file"}
-                            />
-                          </span>
-                        )}
-                        <span className="files-name">
-                          {file.name}
-                          <small>
-                            {file.content_type === "application/pdf" ? "PDF document" : "Image"}
-                          </small>
-                        </span>
-                      </button>
-                      <span className="files-uploader">{file.uploader_name}</span>
-                      <span className="files-size">{formatBytes(file.size_bytes)}</span>
-                      <time className="files-date" dateTime={file.created_at}>
-                        {new Date(file.created_at).toLocaleDateString(undefined, {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </time>
-                      <ItemActions
-                        item={{ ...file, kind: "files" }}
-                        owner={data.role === "owner"}
-                        onAction={openDialog}
-                        downloadUrl={
-                          !trash ? api.workspaceFileUrl(teamId, file.id, "download") : undefined
-                        }
-                      />
-                    </article>
-                  ))}
-                </div>
-              ) : (
-                children.length === 0 && (
-                  <div className="files-empty">
-                    <FileIcon kind={trash ? "trash" : "folder"} />
-                    <h2>
-                      {files.search || query.type !== "all"
-                        ? "No matching files"
-                        : trash
-                          ? "Trash is empty"
-                          : "A place for the work you share"}
-                    </h2>
-                    <p>
-                      {files.search || query.type !== "all"
-                        ? "Try another search or file type."
-                        : trash
-                          ? "Deleted files and folders will appear here."
-                          : "Drop images and PDFs here, or create a folder to get started."}
-                    </p>
-                    {canUpload && (
-                      <button className="btn-base btn-ghost" onClick={() => input.current?.click()}>
-                        Choose files
-                      </button>
-                    )}
-                  </div>
-                )
-              )}
-              <div className="files-pagination">
-                <span>
-                  {data.total} {data.total === 1 ? "file" : "files"}
-                  {children.length > 0 ? ` · ${children.length} folders` : ""}
-                </span>
-                <div>
-                  <button
-                    disabled={data.page <= 1}
-                    onClick={() => files.setQuery({ ...query, page: data.page - 1 })}
-                  >
-                    Previous
-                  </button>
-                  <span>
-                    Page {data.page} of {Math.max(1, Math.ceil(data.total / data.page_size))}
-                  </span>
-                  <button
-                    disabled={data.page * data.page_size >= data.total}
-                    onClick={() => files.setQuery({ ...query, page: data.page + 1 })}
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
-            </>
+          )}
+          {data && pages > 1 && (
+            <nav className="files-pages" aria-label="Pages">
+              <button
+                type="button"
+                className="app-button is-quiet"
+                disabled={data.page <= 1}
+                onClick={() => files.setQuery({ ...query, page: data.page - 1 })}
+              >
+                Previous
+              </button>
+              <span>
+                Page {data.page} of {pages}
+              </span>
+              <button
+                type="button"
+                className="app-button is-quiet"
+                disabled={data.page >= pages}
+                onClick={() => files.setQuery({ ...query, page: data.page + 1 })}
+              >
+                Next
+              </button>
+            </nav>
           )}
         </div>
+
+        <footer className="work-foot">
+          <span>
+            {data &&
+              ([
+                shown.length > 0 && count(shown.length, "folder"),
+                data.total > 0 && count(data.total, "file"),
+              ]
+                .filter(Boolean)
+                .join(", ") ||
+                "No files")}
+          </span>
+          {drive && <StorageMeter usage={drive.usage} workspace={workspace} owner={owner} />}
+        </footer>
+
+        {files.uploads.length > 0 && (
+          <UploadCard
+            uploads={files.uploads}
+            onRetry={(upload) => void files.retry(upload)}
+            onClose={files.clearUploads}
+          />
+        )}
+        {dropping && (
+          <div className="files-drop">
+            <LineIcon name="upload" size={34} weight={1.6} />
+            <h2>Drop to upload</h2>
+            <p>
+              Images and PDFs
+              {drive && drive.usage.file_limit_bytes !== null
+                ? `, up to ${formatBytes(drive.usage.file_limit_bytes)} each`
+                : ""}
+            </p>
+          </div>
+        )}
       </section>
-      {files.uploads.length > 0 && (
-        <section className="files-uploads" aria-label="Upload progress">
-          <header>
-            <h2>Uploads</h2>
-            <button className="btn-base btn-ghost" onClick={files.clearCompleted}>
-              Clear completed
-            </button>
-          </header>
-          {files.uploads.map((upload) => (
-            <div key={upload.id} className="files-upload">
-              <FileIcon />
-              <div>
-                <span>{upload.file.name}</span>
-                <small role="status">
-                  {upload.error ??
-                    (upload.status === "done"
-                      ? "Uploaded"
-                      : upload.status === "queued"
-                        ? "Waiting to upload…"
-                        : upload.status === "processing"
-                          ? "Saving file…"
-                          : `${Math.round(upload.progress * 100)}%`)}
-                </small>
-                {upload.status === "uploading" && (
-                  <progress
-                    value={upload.progress}
-                    max={1}
-                    aria-label={`Uploading ${upload.file.name}`}
-                  />
-                )}
-              </div>
-              {upload.status === "failed" ? (
-                <button className="btn-base btn-ghost" onClick={() => void files.retry(upload)}>
-                  Retry
-                </button>
-              ) : (
-                <span className="files-muted">{formatBytes(upload.file.size)}</span>
-              )}
-            </div>
-          ))}
-        </section>
-      )}
+
+      <AnimatePresence>
+        {file && (
+          <motion.div
+            key="file-panel"
+            className="work-panel"
+            variants={taskPanelVariants}
+            initial="closed"
+            animate="open"
+            exit="closed"
+            transition={reduced ? noMotion : snap(DUR.panel)}
+          >
+            <FilePanel
+              file={file}
+              teamId={teamId}
+              workspace={workspace}
+              folderName={folders.find((f) => f.id === file.folder_id)?.name ?? null}
+              owner={owner}
+              onFolder={() => go(file.folder_id)}
+              onFull={() => setFull(true)}
+              onChange={change}
+              onClose={closeFile}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {file && full && (
+          <FileViewer
+            key="viewer"
+            file={file}
+            teamId={teamId}
+            onStep={data && data.files.length > 1 ? step : undefined}
+            onClose={() => setFull(false)}
+          />
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {dialog && (
           <FileDialog
             key={`${dialog.action}-${"item" in dialog ? dialog.item.id : "new"}`}
             dialog={dialog}
             folders={folders}
+            inFolder={trail.at(-1)?.name ?? null}
+            trashDays={drive?.trash_days ?? 30}
             busy={files.busy}
             error={files.error?.message}
-            onSubmit={(value) => files.act(dialog, value)}
+            onSubmit={(value) => submit(dialog, value)}
             onClose={() => {
               setDialog(null);
               files.clearError();
@@ -435,68 +465,6 @@ export function FilesWorkspace({ teamId, name }: { teamId: string; name: string 
           />
         )}
       </AnimatePresence>
-      <AnimatePresence>
-        {preview && (
-          <FilePreview
-            key={preview.id}
-            file={preview}
-            teamId={teamId}
-            onClose={() => setPreview(null)}
-          />
-        )}
-      </AnimatePresence>
     </div>
-  );
-}
-function ItemActions({
-  item,
-  owner,
-  onAction,
-  downloadUrl,
-}: {
-  item: FileItem;
-  owner: boolean;
-  onAction: (dialog: Dialog) => void;
-  downloadUrl?: string;
-}) {
-  const menu = useRef<HTMLDetailsElement>(null);
-  if (!item.can_manage && !downloadUrl && !(owner && item.trashed_at)) return null;
-  const action = (type: Exclude<Dialog["action"], "create">) => {
-    if (menu.current) menu.current.open = false;
-    onAction({ action: type, item });
-  };
-  return (
-    <details
-      className="files-menu"
-      ref={menu}
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && menu.current) {
-          menu.current.open = false;
-          menu.current.querySelector("summary")?.focus();
-        }
-      }}
-    >
-      <summary aria-label={`Actions for ${item.name}`}>···</summary>
-      <div>
-        {downloadUrl && <a href={downloadUrl}>Download</a>}
-        {item.can_manage &&
-          (item.trashed_at ? (
-            <button onClick={() => action("restore")}>Restore</button>
-          ) : (
-            <>
-              <button onClick={() => action("rename")}>Rename</button>
-              <button onClick={() => action("move")}>Move to folder</button>
-              <button className="files-danger-text" onClick={() => action("trash")}>
-                Move to Trash
-              </button>
-            </>
-          ))}
-        {owner && item.trashed_at && (
-          <button className="files-danger-text" onClick={() => action("delete")}>
-            Delete permanently
-          </button>
-        )}
-      </div>
-    </details>
   );
 }

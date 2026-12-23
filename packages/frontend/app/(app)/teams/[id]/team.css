@@ -1,0 +1,232 @@
+/* Team: people, projects and their side panels. Rows are `.work-row`. */
+.team-count {
+  margin-left: 6px;
+  color: var(--color-ink-faint);
+  font-size: 0.86rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.team-people {
+  --cols: 36px minmax(0, 1.4fr) minmax(0, 1fr) 84px 116px;
+  --line: 64px;
+  margin-top: 14px;
+}
+.team-invited {
+  --cols: 36px minmax(0, 1fr) auto;
+  --line: 64px;
+}
+.team-projects {
+  --cols: 10px minmax(0, 1.2fr) minmax(90px, 1fr) 132px;
+  --line: 38px;
+}
+.team-projects .project-dot {
+  width: 10px;
+  height: 10px;
+}
+.team-projects .app-meter {
+  height: 7px;
+}
+.team-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 24px;
+  font-weight: 600;
+}
+.team-group span {
+  color: var(--color-ink-faint);
+  font-weight: 400;
+}
+.team-start {
+  max-width: 560px;
+  margin-top: 30px;
+  padding: 24px 26px;
+  border-radius: 18px;
+  background: var(--color-mist);
+}
+.team-start h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.team-start p {
+  margin: 4px 0 16px;
+  color: var(--color-ink-muted);
+}
+
+/* Menus */
+.team-why {
+  padding: 8px 10px;
+  color: var(--color-ink-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.team-menu-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 9px;
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+.team-menu-link:hover {
+  background: var(--color-mist);
+}
+.team-link {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Side panel */
+.team-kind {
+  margin-right: auto;
+  color: var(--color-ink-faint);
+  font-size: 0.92rem;
+}
+.team-who {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 4px;
+}
+.team-who > div {
+  min-width: 0;
+}
+.team-who p,
+.team-quiet {
+  color: var(--color-ink-muted);
+  overflow-wrap: anywhere;
+}
+.team-lines {
+  margin: 0 -10px;
+}
+.team-lines :is(a, button) {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  text-align: left;
+}
+.team-lines :is(a, button):hover {
+  background: #ececfa;
+}
+.team-lines .project-dot {
+  justify-self: center;
+}
+.team-lines b {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.team-lines em {
+  font-size: 0.9rem;
+  font-style: normal;
+  white-space: nowrap;
+}
+.team-lines em:not(.is-late) {
+  color: var(--color-ink-faint);
+}
+.team-project-name .project-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 12px;
+  vertical-align: 2px;
+}
+.team-big {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 14px;
+  color: var(--color-ink-muted);
+}
+.team-big b {
+  color: var(--color-ink);
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+}
+.team-meter {
+  height: 8px;
+  margin-top: 12px;
+}
+.team-maker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* New project */
+.team-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+}
+.team-colors input {
+  width: 30px;
+  height: 30px;
+  appearance: none;
+  border-radius: 50%;
+  background: currentColor;
+  cursor: pointer;
+}
+.team-colors input:checked {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5px var(--color-ink);
+}
+.team-colors input:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 7px;
+}
+
+@container work-list (max-width: 820px) {
+  .team-people {
+    --cols: 36px minmax(0, 1.3fr) minmax(0, 1fr) 72px;
+  }
+  .team-joined {
+    display: none;
+  }
+  .team-projects {
+    --cols: 10px minmax(0, 1.2fr) minmax(60px, 0.8fr) 116px;
+  }
+}
+@container work-list (max-width: 540px) {
+  .team-people {
+    --cols: 36px minmax(0, 1fr) auto;
+  }
+  .team-role {
+    display: none;
+  }
+  .team-projects {
+    --cols: 10px minmax(0, 1fr) auto;
+  }
+  .team-projects .work-row {
+    gap: 6px 14px;
+  }
+  .team-projects .app-meter {
+    grid-row: 2;
+    grid-column: 2 / -1;
+  }
+}
+@media (max-width: 800px) {
+  .team-colors input {
+    width: 34px;
+    height: 34px;
+  }
+  .team-menu-link {
+    min-height: 46px;
+  }
+}

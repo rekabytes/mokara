@@ -21,7 +21,7 @@ import {
 import { CARD_W, cardPosition, frameOf, scrimPanels, type Rect } from "./tour-geometry";
 import { DUR, snap, tourGlide, noMotion } from "@/lib/motion";
 
-// PRD-13: the first-run walkthrough. Dims the app, frames one real control,
+// PRD-13: the walkthrough. Dims the app, frames one real control,
 // explains it — and, on ACT steps, leaves that control LIVE so the user can
 // actually do the thing: open the form, fill it in, create the task, click the
 // task, type in the drawer. The tour advances itself when the app reports the
@@ -50,9 +50,12 @@ import { DUR, snap, tourGlide, noMotion } from "@/lib/motion";
 const SETTLE_FRAMES = 45;
 
 export function TourOverlay({
+  started,
   boardReady,
   progress,
 }: {
+  /** The reader asked for it: "Take the tour" on the empty board. */
+  started: boolean;
   boardReady: boolean;
   progress: TourProgress;
 }) {
@@ -76,8 +79,7 @@ export function TourOverlay({
 
   const open = shouldRunTour({
     authed: session.status === "authed",
-    // `undefined` when there is no session user at all — the gate fails closed.
-    tourState: session.status === "authed" ? session.user.tour_state : undefined,
+    started,
     pathname,
     boardReady,
     viewportWidth: viewport.w,
@@ -93,8 +95,7 @@ export function TourOverlay({
   const dismiss = useCallback((state: TourState) => {
     // Hide first, write second, never block the user on the write — the same
     // fire-and-forget posture as selectContainer -> PUT /me/last-container.
-    // lib/api.ts already logged the failure; if it did not land, the tour
-    // simply comes back on the next load (PRD-13 §7.3).
+    // lib/api.ts already logged the failure (PRD-13 §7.3).
     setDismissed(true);
     setSessionTourState(state);
     void api.patchTourState(state).catch(() => undefined);
@@ -284,7 +285,7 @@ export function TourOverlay({
             initial={false}
             animate={hole}
             transition={glide}
-            className="pointer-events-none absolute rounded-[12px] shadow-[0_0_0_2px_var(--color-surface-solid),0_0_0_9999px_rgba(15,23,42,0.44)]"
+            className="pointer-events-none absolute rounded-[12px] shadow-[0_0_0_2px_var(--color-surface-solid),0_0_0_9999px_rgba(28,20,104,0.5)]"
           />
 
           <motion.div
@@ -320,7 +321,7 @@ export function TourOverlay({
               </p>
               {waiting && (
                 <p className="m-0 mt-1.5 text-[0.72rem] font-semibold text-[var(--color-accent)]">
-                  Waiting for you — the highlighted control is live.
+                  Waiting for you. The highlighted control works.
                 </p>
               )}
 

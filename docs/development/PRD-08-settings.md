@@ -69,6 +69,9 @@ stays inline.
 
 ## 5. Frontend
 
+> The layout below was replaced by five tabs: Profile, Sign-in, Plan, GitHub and
+> Agents. See Settings in [the design system](../design/system.md).
+
 - **`/settings`** — server shell (`page.tsx`) + client view (`settings-view.tsx`):
   a **12-column bento grid** (approved mockup: `settings-redesign-mockup.html`)
   — identity tile (64px avatar, editable display name, @username chip,

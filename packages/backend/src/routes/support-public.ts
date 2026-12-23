@@ -72,7 +72,7 @@ supportPublicRoutes.use("*", async (c, next) => {
 const siteParam = z.object({ id: z.uuid() });
 supportPublicRoutes.get("/sites/:id", validate("param", siteParam), async (c) => {
   const site = await prisma.supportSite.findUnique({ where: { id: c.req.valid("param").id } });
-  if (!site || !site.enabled)
+  if (!site)
     return c.json({ error: "not_found", message: "This ticket form is unavailable." }, 404);
   const protection = signupProtection(env);
   return c.json({
@@ -88,7 +88,8 @@ supportPublicRoutes.get("/sites/:id", validate("param", siteParam), async (c) =>
       required: protection.required,
       site_key: protection.configured ? protection.siteKey : null,
     },
-    available: supportConfigured(),
+    // A paused form still opens, so its page can say so under the site's name.
+    available: site.enabled && supportConfigured(),
     max_file_bytes: SUPPORT_ATTACHMENT_BYTES,
     max_files: SUPPORT_ATTACHMENT_COUNT,
   });
@@ -256,7 +257,7 @@ supportPublicRoutes.get("/tickets/:id", validate("param", siteParam), async (c) 
   });
   const site = await prisma.supportSite.findUnique({
     where: { id: ticket.siteId },
-    select: { name: true },
+    select: { name: true, accent: true, buttonTextColor: true },
   });
   return c.json({
     ticket: {
@@ -268,10 +269,13 @@ supportPublicRoutes.get("/tickets/:id", validate("param", siteParam), async (c) 
       created_at: ticket.createdAt.toISOString(),
     },
     site_name: site?.name ?? "Support",
+    site_accent: site?.accent ?? "#6366f1",
+    site_button_text_color: site?.buttonTextColor ?? null,
     attachments: attachments.map((f) => ({ id: f.id, name: f.name, size_bytes: f.sizeBytes })),
     messages: messages.map((m) => ({
       id: m.id,
       author: m.author,
+      from_customer: m.fromCustomer,
       body: m.body,
       created_at: m.createdAt.toISOString(),
     })),
@@ -312,6 +316,7 @@ supportPublicRoutes.post(
           ticketId: ticket.id,
           requestId: input.request_id,
           author: ticket.customerName,
+          fromCustomer: true,
           body: input.body,
         },
       });

@@ -51,8 +51,8 @@
   --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Self-hosted typefaces, opt-in via font-display/font-body/font-label.
-     Public pages override display and labels to Instrument Sans below;
-     app pages retain their system stack. */
+     Public pages override display and labels to Instrument Sans below; the
+     signed-in app sets font-body on <body>. */
   --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
   --font-body:
     "Instrument Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -219,7 +219,7 @@
   }
 }
 
-/* Public-only palette and type: the task app keeps its existing tokens. */
+/* Public-only palette and type. */
 .public-site {
   --color-surface: #faf9f6;
   --color-surface-2: #f0efeb;
@@ -253,6 +253,50 @@
   outline: 3px solid var(--color-accent);
   outline-offset: 4px;
   border-radius: 4px;
+}
+/* The signed-in app. Scoped to the page, not the shell, because menus and
+   dialogs are portalled to <body> and need the same values. */
+body:has(:is(.app-shell, .app-boot)) {
+  --color-surface: #ffffff;
+  --color-surface-2: #f4f4fb;
+  --color-border-soft: #e4e4f0;
+  --color-border-strong: #cfcee0;
+  --color-ink: #14122b;
+  --color-ink-muted: #56546f;
+  --color-ink-faint: #6b6a84;
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-accent-soft: #e6e7ff;
+  --color-danger: #be123c;
+  --color-danger-soft: #fdeef2;
+  --color-danger-border: #f3c6d2;
+
+  /* App-only roles */
+  --color-accent-ink: #3730a3; /* text on accent-soft and on white buttons */
+  --color-mist: #eff0fe; /* selected row, open menu, hover on white */
+  --color-side: #f8f8fd; /* task panel and form footer */
+  --color-rail-mark: #5b53ec; /* the large mark behind the sidebar */
+  --color-rail-ink: #eceaff;
+  --color-rail-shade: rgba(30, 20, 120, 0.26);
+  --color-rail-shade-strong: rgba(30, 20, 120, 0.4);
+  --color-control: #8e8da6; /* outline of an empty checkbox or switch */
+  --color-prio: #4a4868;
+  --color-in-progress: #c27a10;
+  --color-scrim: rgba(28, 20, 104, 0.5);
+
+  --shadow-card: 0 1px 2px rgba(20, 18, 43, 0.05);
+  --shadow-accent: none;
+  --shadow-menu: 0 0 0 1px #e1e1ef, 0 18px 40px -12px rgba(26, 20, 110, 0.28);
+  --shadow-lift: 0 24px 60px -20px rgba(26, 20, 110, 0.4);
+  --shadow-sheet: 0 1px 2px rgba(20, 18, 43, 0.2), 0 24px 60px -20px rgba(26, 20, 110, 0.6);
+  --shadow-dialog: 0 40px 90px -20px rgba(20, 14, 90, 0.6);
+
+  /* One typeface in the app: no serif display face. */
+  --font-display:
+    "Instrument Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  background: var(--color-accent);
+  font-family: var(--font-body);
 }
 /* Landing ticker — content is duplicated once in the DOM, so a -50% shift
    loops seamlessly. Reduced motion freezes it. */

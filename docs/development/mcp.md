@@ -43,7 +43,7 @@ Redis limits new write requests to30/minute/user in addition to120 MCP requests/
 5. The browser opens Mokara. Sign in with your existing username/password, Google or GitHub. Social registration still uses existing verification. No new provider credentials or callbacks are needed.
 6. Review the **unverified client name**, client ID and exact return address. Select up to 20 workspaces; none are checked by default. Choose permissions, then approve access for30 days or deny. Every new grant requires explicit consent.
 7. The client receives a five-minute, one-use authorization code and exchanges it with its verifier and canonical `resource`. Access tokens last at most 15 minutes. Refresh tokens rotate on use and cannot extend the grant beyond 30 days. Start a new connection after expiry.
-8. **Settings → AI connections** lists OAuth and manual grants together. Revoke removes all access and refresh tokens for that connection. Membership is checked again for every workspace read.
+8. **Settings → Agents** lists OAuth and manual grants together. **Remove access** removes all access and refresh tokens for that connection. Membership is checked again for every workspace read.
 
 Clients must discover the protected resource at `/.well-known/oauth-protected-resource/api/mcp` (also available at the root variant), then the issuer at `/.well-known/oauth-authorization-server`. Unauthenticated MCP responses advertise `resource_metadata` in `WWW-Authenticate`. Public DCR clients use `token_endpoint_auth_method=none`; no client secret is issued. Registered redirects must match exactly and use HTTPS or native loopback HTTP. Client metadata documents and arbitrary URLs are never fetched. Clients requiring another registration mechanism are not supported by this version.
 
@@ -87,7 +87,7 @@ computer name and agents. They choose an access level (Read only, Tasks, or
 Tasks + GitHub; Tasks is preselected) and the workspaces, then approve or deny.
 One approval creates one manual-style connection per agent, named
 `<agent> on <computer>`, valid for 90 days. Each shows separately in
-**Settings → AI connections** and can be revoked on its own. Running setup again
+**Settings → Agents** and can be revoked on its own. Running setup again
 sends the SHA-256 hashes of the tokens already in the agent configs; Mokara
 revokes those connections when it issues the new ones.
 
@@ -150,7 +150,7 @@ documents.
 
 ## Manual connection fallback
 
-For clients that accept a configured Authorization header, open **Settings → AI connections**, name a manual connection, choose workspaces, permissions and an expiry (7, 30 or 90 days). Save the token once in the client's secret configuration and use `Authorization: Bearer <issued-token>` with the same `/api/mcp` endpoint. Tokens are not recoverable. On an uncertain creation response, reload the list and revoke the uncertain entry before retrying. Never put tokens in URLs, prompts or committed files.
+For clients that accept a configured Authorization header, open **Settings → Agents**, choose **Connect an agent**, then **Use a token instead**. Name the agent and choose workspaces, permissions and an expiry (7, 30 or 90 days). Save the token once in the client's secret configuration and use `Authorization: Bearer <issued-token>` with the same `/api/mcp` endpoint. Tokens are not recoverable. On an uncertain creation response, reload the list and revoke the uncertain entry before retrying. Never put tokens in URLs, prompts or committed files.
 
 ## Tools
 

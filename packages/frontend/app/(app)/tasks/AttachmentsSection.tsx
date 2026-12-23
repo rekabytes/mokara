@@ -1,8 +1,9 @@
 "use client";
 
+import { LineIcon } from "@/components/LineIcon";
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { restoreRemovedItems } from "./optimistic-list";
-import { CloseSmallIcon, PaperclipIcon } from "./icons";
+
 import { formatBytes, isImage } from "./task-format";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { useAsyncError } from "@/hooks/useAsyncError";
@@ -94,7 +95,7 @@ export function AttachmentsSection({
 
   return (
     <div
-      className="mt-2 flex flex-wrap items-start gap-1.5"
+      className="mt-3 flex flex-wrap items-start gap-2"
       aria-label="Files"
       data-tour="drawer-files"
     >
@@ -121,9 +122,9 @@ export function AttachmentsSection({
                 href={api.attachmentDownloadUrl(f.id)}
                 download={f.filename}
                 title={`${f.filename} · ${formatBytes(f.size_bytes)}`}
-                className="flex items-center gap-1 rounded-full border border-[var(--color-border-soft)] bg-[var(--color-surface)] px-2 py-[0.2rem] text-[0.72rem] text-[var(--color-ink)] underline-offset-2 hover:bg-[var(--color-surface-2)] hover:underline"
+                className="flex items-center gap-1 rounded-full border border-[var(--color-border-soft)] bg-[var(--color-surface)] px-2 py-[0.2rem] text-[0.86rem] text-[var(--color-ink)] underline-offset-2 hover:bg-[var(--color-surface-2)] hover:underline"
               >
-                <PaperclipIcon />
+                <LineIcon name="paperclip" size={14} />
                 <span className="max-w-[12rem] truncate">{f.filename}</span>
               </a>
             )}
@@ -136,7 +137,7 @@ export function AttachmentsSection({
                 aria-label={`Delete ${f.filename}`}
                 className="touch-action absolute -right-1.5 -top-1.5 grid size-[18px] cursor-pointer place-items-center rounded-full border border-[var(--color-border-soft)] bg-white text-[var(--color-ink-faint)] opacity-0 transition-opacity duration-150 hover:text-[var(--color-danger)] group-hover:opacity-100 group-focus-within:opacity-100"
               >
-                <CloseSmallIcon />
+                <LineIcon name="close" size={12} weight={2.2} />
               </button>
             )}
           </div>
@@ -198,7 +199,7 @@ export function AttachmentLightbox({
             type="button"
             aria-label="Close preview"
             onClick={onClose}
-            className="absolute inset-0 cursor-default border-0 bg-[rgba(15,23,42,0.82)]"
+            className="absolute inset-0 cursor-default border-0 bg-[rgba(20,18,43,0.82)]"
           />
           <motion.figure
             variants={sheetVariants}

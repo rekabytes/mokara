@@ -72,7 +72,13 @@ const db = {
         where.submissionId ? t.submissionId === where.submissionId : t.id === where.id
       ) ?? null,
     findFirst: async ({ where }) => s.tickets.find((t) => match(t, where)) ?? null,
-    findMany: async ({ where }) => s.tickets.filter((t) => t.teamId === where.teamId),
+    findMany: async ({ where }) =>
+      s.tickets.filter(
+        (t) =>
+          t.teamId === where.teamId &&
+          (!where.status ||
+            (where.status.not ? t.status !== where.status.not : t.status === where.status))
+      ),
     count: async ({ where }) => {
       assert.equal(where.ownerId, OWNER);
       assert.equal(where.createdAt.gte.getUTCDate(), 1);
@@ -393,6 +399,9 @@ test("paused sites, honeypot and oversized submissions are rejected", async () =
   );
   s.sites[0].enabled = false;
   assert.equal((await post(pub, `/sites/${SITE}/tickets`, input())).status, 404);
+  const paused = await (await pub.request(`/sites/${SITE}`)).json();
+  assert.equal(paused.available, false);
+  assert.equal(paused.site.id, SITE);
   assert.equal(
     (await post(pub, `/sites/${SITE}/tickets`, { ...input(), details: "x".repeat(70000) })).status,
     413
@@ -435,6 +444,8 @@ test("private ticket reads require unexpired capabilities and exclude internal n
   assert.equal(data.messages.length, 1);
   assert.equal(data.messages[0].body, "Public reply");
   assert.equal(data.ticket.customer_email, undefined);
+  assert.equal(data.site_accent, "#6366f1");
+  assert.equal(data.site_button_text_color, null);
   assert.equal(data.ticket.accessEncrypted, undefined);
   ticket.accessExpiresAt = new Date(0);
   assert.equal((await pub.request(`/tickets/${TICKET}`, { headers: auth })).status, 403);
@@ -493,6 +504,33 @@ test("task conversion creates once, records history and excludes contact details
   assert.equal(s.published.length, 1);
   assert.equal(s.published[0].event, "task_created");
   assert.ok(!s.tasks[0].description.includes("aisha@example"));
+});
+test("messages say who wrote them even when customer and teammate share a name", async () => {
+  const ticket = seed();
+  ticket.customerName = "owner";
+  await post(pub, `/tickets/${TICKET}/messages`, { request_id: id(), body: "Hello" }, TOKEN);
+  await post(team, `${base}/tickets/${TICKET}/messages`, {
+    request_id: id(),
+    body: "Hi",
+    internal: false,
+  });
+  assert.deepEqual(
+    s.messages.map((m) => [m.author, Boolean(m.fromCustomer)]),
+    [
+      ["owner", true],
+      ["owner", false],
+    ]
+  );
+});
+test("the ticket list can be split into open and resolved", async () => {
+  const ticket = seed();
+  const list = async (view) =>
+    (await (await team.request(`${base}/tickets?view=${view}`)).json()).tickets?.length;
+  assert.equal(await list("resolved"), 1);
+  assert.equal(await list("open"), 0);
+  ticket.status = "waiting";
+  assert.equal(await list("open"), 1);
+  assert.equal((await team.request(`${base}/tickets?view=other`)).status, 400);
 });
 test("assignees must belong to the ticket workspace", async () => {
   seed();

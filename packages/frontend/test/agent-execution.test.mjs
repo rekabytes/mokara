@@ -55,7 +55,7 @@ test("initial state explicitly separates authorization, synchronization and ordi
   assert.match(html, /Pause synchronization/);
   assert.doesNotMatch(html, /Request cancellation|Recover and requeue/);
   const ready = render({ ...base, ready: true });
-  assert.match(ready, /Withdraw readiness/);
+  assert.match(ready, /Withdraw<\/button>/);
   assert.doesNotMatch(ready, />Ready for agent<\/button>/);
 });
 test("running, cancellation and unknown outcomes present distinct accessible actions", () => {
@@ -86,7 +86,7 @@ test("results, failures and history are escaped and uncertainty disables additio
   assert.match(html, /&lt;script&gt;/);
   assert.doesNotMatch(html, /<script>/);
   assert.match(html, /Source unavailable/);
-  assert.match(html, /Execution history/);
+  assert.match(html, /History and sync/);
   assert.match(html, /Load more executions/);
   assert.match(html, /disabled=""/);
 });

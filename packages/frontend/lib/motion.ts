@@ -185,10 +185,10 @@ export const reducedCollapseVariants: Variants = {
 };
 export const reducedBannerVariants: Variants = reducedCollapseVariants;
 
-/** Desktop split panel; mobile CSS expands the same mounted panel to the viewport. */
-export const taskDrawerVariants: Variants = {
-  closed: { width: "0%", marginLeft: 0, opacity: 0 },
-  open: { width: "40%", marginLeft: 16, opacity: 1 },
+/** The task panel: tasks.css turns `--open` into how far it has slid in. */
+export const taskPanelVariants: Variants = {
+  closed: { "--open": 0 },
+  open: { "--open": 1 },
 };
 
 /** Quiet modal alternative: no movement or scale for reduced-motion readers. */

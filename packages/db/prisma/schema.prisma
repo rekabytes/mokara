@@ -800,6 +800,7 @@ model SupportMessage {
   requestId String @unique @map("request_id") @db.Uuid
   author String
   internal Boolean @default(false)
+  fromCustomer Boolean @default(false) @map("from_customer")
   body String
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)

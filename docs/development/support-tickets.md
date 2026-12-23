@@ -16,7 +16,8 @@ as a standalone page.
 
 Allowances are shared across all workspaces owned by an account. Existing tickets
 remain readable and replyable after a downgrade or a reached limit. Pausing a
-website stops new submissions without deleting earlier tickets. Configured
+website stops new submissions without deleting earlier tickets; its form stays
+up and says it can't take new tickets. Configured
 websites, including paused ones, count toward the website allowance. Owners can
 edit an existing website instead of creating another. Self-hosted instances use
 unlimited website/ticket allowances, with the same public-form protections.
@@ -31,8 +32,14 @@ still count toward the ticket’s three-file allowance.
 
 ## Deployment settings
 
-Apply migrations `20261017030000_support_tickets` and
-`20261017070000_support_email_sender`, then deploy the matching frontend and backend. The normal deployment migration process owns this step.
+Apply the support migrations, then deploy the matching frontend and backend. The
+normal deployment migration process owns this step.
+
+- `20261017030000_support_tickets`
+- `20261017070000_support_email_sender`
+- `20261029093000_support_button_text_color`
+- `20261223100000_support_message_from_customer`: adds `support_messages.from_customer`
+  and fills it for earlier messages whose author name matches the ticket's customer.
 
 Keep the existing `AUTH_PUBLIC_URL` set to the canonical frontend origin for this
 deployment. Installation snippets and private links use this runtime value;
@@ -66,11 +73,12 @@ Development/self-hosted can opt into the existing Turnstile configuration.
 ## Install on a website
 
 1. Open the intended workspace’s **Support** page.
-2. The workspace owner adds a website name, exact allowed HTTPS origins, accent
-   color and introduction. Origins have no paths, credentials or wildcards;
-   HTTP localhost origins are supported for development.
-3. Expand the saved website and copy its iframe snippet into the website’s Help
-   page. The host site's CSP must allow the discovered form origin in `frame-src`.
+2. The workspace owner selects **Add website** and enters a name, the addresses
+   that may show the form, a color and an introduction. The editor turns a pasted
+   address such as `northwind.example/help` into `https://northwind.example` and
+   refuses wildcards and credentials. HTTP localhost works for development.
+3. Saving opens the website. Select **Copy code** and paste it into the website’s
+   Help page. The host site's CSP must allow the discovered form origin in `frame-src`.
 4. Preview the form and submit a test request from the allowed website.
 5. Open the confirmation email and check the ticket in the workspace inbox.
 
@@ -97,10 +105,11 @@ be treated as proof of identity for sensitive account requests.
 Teams can assign members of the same workspace, change priority/status and add
 public replies or private notes. Public replies set **Waiting for customer**;
 customer replies reopen the ticket. Internal notes never appear in customer
-responses or customer emails. Refresh the inbox to see new submissions/replies;
-new submissions and customer replies also create an owner notification.
-Messages and ticket lists are paginated with explicit load-more controls. Search
-and status filters apply to loaded tickets and are labeled accordingly.
+responses or customer emails. The inbox reads again when its tab gets focus and
+every minute while it is visible; new submissions and customer replies also
+create an owner notification. **Inbox** and **Resolved** are separate lists
+(`GET` tickets with `view=open` or `view=resolved`), each with **Load older
+tickets**. Search and the website filter cover the tickets loaded so far.
 
 Creating a linked task is an explicit, repeat-safe action. It copies the subject,
 request details and ticket reference, not contact fields or internal notes. Teams
@@ -122,8 +131,8 @@ The worker sends text-only mail with a stable provider idempotency key, retries
 bounded failures and discards queued work for removed tickets. Delivered private
 content is removed from its queue row. Attempts stop before the provider's
 24-hour idempotency window expires; exhausted deliveries remain **Failed**, never
-reported as sent. The inbox shows **Queued**, **Sent** or **Failed** for the latest
-customer email. Provider responses and credentials are not shown to customers.
+reported as sent. The ticket panel says so when the latest customer email failed.
+Provider responses and credentials are not shown to customers.
 
 Emails direct customers to their private ticket page to reply. Inbound email
 replies are not implemented. Upload failures do not undo an already-created
@@ -147,18 +156,16 @@ separate check from local automated tests.
 
 ## Website setup and color preview
 
-The owner’s Add/Edit website form includes a three-step setup guide, brand accent
-and button text color pickers, editable hex values, presets and an inline customer
-form preview. The preview shares request/contact fields with the real form and is
-inert: it does not submit tickets, upload files or run email delivery. After saving,
-the saved website opens its generated embed instructions. Copying advances the
-instructions to testing; it does not report installation or a test ticket as complete.
+The owner’s website editor has color presets, an editable hex value, **Text on your
+color** and a live preview. The preview is the first step of the real customer card
+and is inert: it does not submit tickets, upload files or send email. Saving opens
+the website with its embed code.
 
-Apply migration `20261029093000_support_button_text_color` with the matching backend.
 The nullable `support_sites.button_text_color` column is exposed as optional nullable
 `button_text_color` in the site/config API. Omission preserves the setting on updates
 for older clients; explicit null selects automatic contrast. A custom six-digit hex
-color is used exactly as chosen. The editor shows the pair’s contrast ratio and a
-warning below 4.5:1. Automatic mode uses white text and darkens very light backgrounds
-when necessary. The real customer form and preview use the same color helper.
+color is used exactly as chosen. The editor warns when the pair is below 4.5:1. Automatic mode uses white text and darkens very light backgrounds
+when necessary. The customer form, private ticket page and preview use the same
+color helper; the ticket response carries `site_accent` and
+`site_button_text_color` for this.
 No new environment variables or email provider settings are required.

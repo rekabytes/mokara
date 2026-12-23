@@ -27,7 +27,7 @@ const QUESTIONS: SiteQuestion[] = [
   {
     question: "How do I disconnect an agent?",
     answer:
-      "Open Settings, then AI connections, and revoke it. Each agent has its own connection, so the others keep working.",
+      "Open Settings, then Agents, pick it and choose Remove access. Each agent has its own connection, so the others keep working.",
   },
   {
     question: "How long does a connection last?",

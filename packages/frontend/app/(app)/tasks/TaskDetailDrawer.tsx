@@ -1,26 +1,20 @@
 "use client";
+import { MenuAction, PropertyMenu } from "@/components/PropertyMenu";
+import { LineIcon } from "@/components/LineIcon";
 import { AgentExecutionPanel } from "./AgentExecutionPanel";
 
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { AttachmentsSection } from "./AttachmentsSection";
-import { PRIORITY_IDS, STATUS_IDS, STATUS_LABEL, containerMembersAtom } from "./board-model";
-import { AssigneeChip, KpiChip, ProjectChip } from "./chips";
-import { ChipShell, Dropdown, MenuItem, PriorityBars } from "./chrome";
+import { containerMembersAtom } from "./board-model";
+
 import { CommentsSection } from "./CommentsSection";
 import { DescriptionField } from "./DescriptionField";
 import { TASK_TITLE_MAX_CHARACTERS } from "./task-content";
 import { DatePicker } from "./DatePicker";
-import {
-  CalendarIcon,
-  ChevronIcon,
-  CloseSmallIcon,
-  DotsIcon,
-  FlagIcon,
-  StatusGlyph,
-  TrashIcon,
-} from "./icons";
+
+import { AssigneeMenu, KpiMenu, PriorityMenu, ProjectMenu, StatusMenu } from "./property-menus";
 import { SubtasksSection } from "./SubtasksSection";
-import { shortId } from "./task-format";
+import { isClosed, shortId } from "./task-format";
 import {
   type BindingDraft,
   type Kpi,
@@ -29,25 +23,19 @@ import {
   type TaskPatch,
   type User,
 } from "@/lib/api";
-import { cn } from "@/lib/cn";
 import { ERROR_RULES } from "@/lib/errors";
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 
 import { useAtomValue } from "jotai";
-// The task detail drawer: `TaskDetailDrawer` (header, chips, description,
-// checklist, files, comment thread) and `DescriptionField` (the inline
-// save-on-blur textarea).
+// The task panel: title, description, files, every property, checklist, agent
+// work and comments, with the comment box fixed to the bottom.
 //
-// Rules that live here: the drawer animates `width: "40%"` against the
-// `@container` row that STAYS in `page.tsx`, and its inner card is sized
-// `w-[min(40cqw,640px)]` against that same row — so the row must not move or
-// both numbers resolve against a different element. At <=1100px the responsive
-// stylesheet removes that containment and expands the panel to the viewport.
-// Read-only by design where the modal is the builder: steps and files are
+// Rules that live here: page.tsx owns the wrapper that slides in and its width.
+// Read-only by design where the form is the builder: steps and files are
 // creation-time affordances in the UI (the API still accepts later uploads),
 // and sections hide when empty. Clearing a due date sends `null`, never
-// `undefined` — JSON.stringify drops the latter.
+// `undefined`: JSON.stringify drops the latter.
 
 export function TaskDetailDrawer({
   task,
@@ -80,10 +68,9 @@ export function TaskDetailDrawer({
   // effect that used to copy `task.title` into `titleDraft` therefore only ever
   // ran while the draft was invisible — it was a useState->useState chain, not
   // a sync with anything outside React.
-  const detailFocus = useDialogFocus({ mediaQuery: "(max-width: 1100px)" });
+  const detailFocus = useDialogFocus({ mediaQuery: "(max-width: 800px)" });
   const [titleEditing, setTitleEditing] = useState(false);
   const [titleDraft, setTitleDraft] = useState(task.title);
-  const titleInputRef = useRef<HTMLInputElement>(null);
 
   // ---- PRD-10/11: container members, read from the shared atom — the page
   // effect keeps the current container's list warm; the drawer manages no
@@ -104,9 +91,7 @@ export function TaskDetailDrawer({
       if (e.key !== "Escape" || e.defaultPrevented) return;
       // A higher overlay/menu owns Escape; never close the task behind it.
       if (
-        document.querySelector(
-          "[data-focus-scope]:not([data-task-detail]), [data-dropdown-menu], [data-date-menu]"
-        )
+        document.querySelector("[data-focus-scope]:not([data-task-detail]), [data-dropdown-menu]")
       )
         return;
       const active = document.activeElement;
@@ -125,6 +110,10 @@ export function TaskDetailDrawer({
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
+
+  const own = kpis.filter((k) => k.owner_id === currentUser?.id);
+  const isOwn = (kpiId: string) => own.some((k) => k.id === kpiId);
+  const titleLength = titleDraft.trim().length;
 
   function startRename() {
     setTitleDraft(task.title);
@@ -165,62 +154,55 @@ export function TaskDetailDrawer({
       tabIndex={-1}
       role="complementary"
       aria-label="Task detail"
-      // Fixed width in container units (resolves against the row, not the
-      // animating wrapper) + ml-auto pins the card to the wrapper's right
-      // edge, so as the wrapper's width animates 0 → full the card slides
-      // in from the right instead of squishing. Body is flex-1 +
-      // overflow-hidden + a scrollable content body — the drawer
-      // keeps its own scrollable body. Visual card look (bg,
-      // border, radius, shadow) comes from the wrapper.
-      className="task-detail ml-auto flex h-full w-[min(40cqw,640px)] shrink-0 flex-col overflow-hidden"
+      className="work-detail"
     >
-      {/* Top bar */}
-      <div className="flex shrink-0 items-center justify-between border-b border-[var(--color-border-soft)] px-4 py-2.5">
-        <div className="flex items-center gap-2 text-[0.85rem]">
-          <span className="block size-2 rounded-full bg-[var(--color-accent)] shadow-[0_0_0_4px_var(--color-accent-soft)]" />
-          <span className="text-[var(--color-ink-muted)]">Task</span>
-          <span className="font-mono text-[0.76rem] tracking-[0.02em] text-[var(--color-ink-faint)]">
-            {shortId(task)}
-          </span>
-        </div>
-        <button
-          type="button"
-          aria-label="Close"
-          onClick={onClose}
-          className="grid size-6 shrink-0 cursor-pointer max-[800px]:size-10 place-items-center rounded text-[var(--color-ink-faint)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-ink)]"
+      <div className="work-detail-top">
+        <span className="work-detail-id">{shortId(task)}</span>
+        {/* Delete has no confirmation, so it sits behind this menu. */}
+        <PropertyMenu
+          look="icon"
+          label="Task actions"
+          kind="form"
+          size="narrow"
+          tour="drawer-more"
+          value={<LineIcon name="dots" size={20} weight={3} />}
         >
-          <CloseSmallIcon />
+          {/* POST /tasks/:id/flag: PATCH is .strict() and rejects `flagged`. */}
+          <MenuAction onClick={onToggleFlag}>
+            <LineIcon name="flag" />
+            {task.flagged ? "Remove flag" : "Flag"}
+          </MenuAction>
+          <hr />
+          <MenuAction danger onClick={onDelete}>
+            <LineIcon name="trash" />
+            Delete
+          </MenuAction>
+        </PropertyMenu>
+        <button type="button" aria-label="Close task" onClick={onClose} className="app-icon-button">
+          <LineIcon name="close" size={18} weight={2} />
         </button>
       </div>
 
-      {/* Body — flex column: fixed title/description/chips/checklist up top,
-          comments take the remaining height (shrink-0 on the checklist keeps
-          that true however many steps exist). Descriptions render in full; the outer body scrolls when the brief grows. */}
-      <div className="task-detail-body flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-4">
-        {/* Title — double-click to rename inline */}
+      <div className="work-detail-body">
         {titleEditing ? (
           <>
             <input
-              ref={titleInputRef}
               autoFocus
               onFocus={(event) => event.currentTarget.select()}
               value={titleDraft}
               onChange={(e) => setTitleDraft(e.target.value)}
               aria-label="Task title"
-              aria-describedby="task-title-limit"
-              aria-invalid={titleDraft.trim().length > TASK_TITLE_MAX_CHARACTERS}
+              aria-describedby={titleLength > 450 ? "task-title-limit" : undefined}
+              aria-invalid={titleLength > TASK_TITLE_MAX_CHARACTERS}
               onBlur={commitRename}
               onKeyDown={onTitleKey}
-              className="block w-full rounded-md border border-[var(--color-border-soft)] bg-white px-2 py-1.5 text-[1.3rem] font-semibold tracking-[-0.012em] text-[var(--color-ink)] outline-none focus:border-[var(--color-accent)]"
+              className="task-title-input"
             />
-            <p
-              id="task-title-limit"
-              role="status"
-              className="mt-1 text-[0.7rem] text-[var(--color-ink-muted)]"
-            >
-              {titleDraft.trim().length.toLocaleString()} / {TASK_TITLE_MAX_CHARACTERS} characters.
-              Shorten the title to save if it exceeds the limit.
-            </p>
+            {titleLength > 450 && (
+              <p id="task-title-limit" role="status" className="task-limit">
+                {titleLength} of {TASK_TITLE_MAX_CHARACTERS} characters
+              </p>
+            )}
           </>
         ) : (
           <h2
@@ -234,93 +216,15 @@ export function TaskDetailDrawer({
               }
             }}
             title="Double-click or press Enter to rename"
-            className={cn(
-              "cursor-text rounded-md px-1 py-0.5 -mx-1 text-[1.3rem] font-semibold tracking-[-0.012em] transition-colors duration-150 hover:bg-[var(--color-surface-2)] line-clamp-2",
-              task.status === "done"
-                ? "text-[var(--color-ink-faint)] line-through"
-                : "text-[var(--color-ink)]"
-            )}
+            className="task-title"
           >
             {task.title}
           </h2>
         )}
-        {task.creator && (
-          <p className="m-0 mt-0.5 px-1 text-[0.72rem] text-[var(--color-ink-faint)]">
-            Created by {task.creator.display_name || task.creator.username}
-            {task.creator.id === currentUser?.id ? " (you)" : ""}
-          </p>
-        )}
-        {task.github_issue && (
-          <div className="mt-2 flex items-center gap-2 rounded-[var(--radius-btn)] border border-[var(--color-border-soft)] bg-[var(--color-surface)] px-2.5 py-2 text-[0.76rem]">
-            {task.github_issue.status === "linked" && task.github_issue.issue_url ? (
-              <a
-                href={task.github_issue.issue_url}
-                target="_blank"
-                rel="noreferrer"
-                className="min-w-0 truncate font-semibold text-[var(--color-accent)] hover:underline"
-              >
-                {task.github_issue.repository_full_name}#{task.github_issue.issue_number}
-              </a>
-            ) : (
-              <span className="min-w-0 flex-1 truncate text-[var(--color-ink-muted)]">
-                GitHub issue {task.github_issue.status === "creating" ? "is publishing" : "failed"}
-                {` · ${task.github_issue.repository_full_name}`}
-              </span>
-            )}
-            {task.github_issue.status === "failed" &&
-              task.github_issue.created_by_user_id === currentUser?.id && (
-                <button
-                  type="button"
-                  onClick={onRetryGitHub}
-                  className="btn-base btn-ghost btn-small shrink-0"
-                >
-                  Retry
-                </button>
-              )}
-          </div>
-        )}
 
-        {task.github_issue?.status === "linked" && (
-          <div className="mt-1.5 px-1 text-[0.72rem] text-[var(--color-ink-muted)]">
-            <p className="m-0" role="status">
-              {task.github_issue.sync_status === "pending"
-                ? "Syncing GitHub status…"
-                : task.github_issue.sync_status === "failed" ||
-                    task.github_issue.sync_status === "paused"
-                  ? (ERROR_RULES[task.github_issue.sync_error_code ?? ""]?.message ??
-                    "GitHub status sync needs attention.")
-                  : "With webhooks enabled, closing the issue or a linked PR completes this task. Reopening either moves it to In progress."}
-            </p>
-            {(task.github_issue.sync_status === "failed" ||
-              task.github_issue.sync_status === "paused") && (
-              <div className="mt-1 flex items-center gap-3">
-                {task.github_issue.sync_status === "failed" && (
-                  <button
-                    type="button"
-                    onClick={onRetryGitHub}
-                    className="font-semibold text-[var(--color-accent)] hover:underline"
-                  >
-                    Retry sync
-                  </button>
-                )}
-                <Link
-                  href="/settings"
-                  className="font-semibold text-[var(--color-accent)] hover:underline"
-                >
-                  GitHub settings
-                </Link>
-              </div>
-            )}
-            <p className="mb-0 mt-1">
-              Start work with branch <code>issue-{task.github_issue.issue_number}-name</code> or a
-              PR linked with <code>Closes #{task.github_issue.issue_number}</code>.
-            </p>
-          </div>
-        )}
-
-        {/* Description — click to edit. Both render branches carry the same
-            tour target (PRD-13): only one is ever on screen, and the edit box
-            must be frameable too. */}
+        {/* Click to edit. Both render branches carry the same tour target
+            (PRD-13): only one is ever on screen, and the edit box must be
+            frameable too. */}
         <DescriptionField
           value={task.description ?? ""}
           onSave={(text) => {
@@ -329,162 +233,147 @@ export function TaskDetailDrawer({
             onUpdate({ description: trimmed || null });
           }}
         />
-
-        {/* Files — PRD-11, creation-time only. Part of the description area;
-            renders nothing when the task has none. */}
         <AttachmentsSection key={`files-${task.id}`} taskId={task.id} currentUser={currentUser} />
 
-        {/* Chip row — ONE line (owner): status / priority / due date / assignee
-            stay inline; project, KPIs and flag fold into the "…" panel, which
-            keeps them fully editable (each chip still opens its own menu). */}
-        <div className="mt-5 flex flex-wrap items-center gap-1.5" data-tour="drawer-chips">
-          <Dropdown
-            trigger={(open) => (
-              <ChipShell open={open}>
-                <StatusGlyph status={task.status} />
-                <span>{STATUS_LABEL[task.status]}</span>
-                <ChevronIcon />
-              </ChipShell>
-            )}
-          >
-            {STATUS_IDS.map((s) => (
-              <MenuItem
-                key={s}
-                selected={s === task.status}
-                icon={<StatusGlyph status={s} />}
-                onClick={() => onUpdate({ status: s })}
-              >
-                {STATUS_LABEL[s]}
-              </MenuItem>
-            ))}
-          </Dropdown>
+        <dl className="app-props" data-tour="drawer-chips">
+          <dt>Status</dt>
+          <dd>
+            <StatusMenu
+              look="row"
+              value={task.status}
+              onChange={(status) => onUpdate({ status })}
+            />
+          </dd>
+          <dt>Priority</dt>
+          <dd>
+            <PriorityMenu
+              look="row"
+              value={task.priority}
+              onChange={(priority) => onUpdate({ priority })}
+            />
+          </dd>
+          <dt>Due</dt>
+          <dd>
+            <DatePicker
+              look="row"
+              value={task.due_date ?? null}
+              closed={isClosed(task)}
+              onChange={(due_date) => onUpdate({ due_date })}
+            />
+          </dd>
+          <dt>Assignee</dt>
+          <dd>
+            <AssigneeMenu
+              look="row"
+              members={members}
+              value={task.assignee}
+              currentUserId={currentUser?.id ?? null}
+              onChange={(assignee_id) => onUpdate({ assignee_id })}
+            />
+          </dd>
+          <dt>Project</dt>
+          <dd>
+            <ProjectMenu
+              look="row"
+              projects={projects}
+              value={task.project_id}
+              onChange={(project_id) => onUpdate({ project_id })}
+            />
+          </dd>
+          <dt>KPIs</dt>
+          <dd>
+            <KpiMenu
+              look="row"
+              kpis={own}
+              value={task.kpis
+                .filter((b) => isOwn(b.kpi_id))
+                .map((b) => ({ kpi_id: b.kpi_id, weight: b.weight }))}
+              others={task.kpis.filter((b) => !isOwn(b.kpi_id))}
+              onChange={onSetKpis}
+            />
+          </dd>
+          {task.creator && (
+            <>
+              <dt>Created by</dt>
+              <dd className="app-prop-text">
+                {task.creator.display_name || task.creator.username}
+                {task.creator.id === currentUser?.id ? " (you)" : ""}
+              </dd>
+            </>
+          )}
+        </dl>
 
-          <Dropdown
-            trigger={(open) => (
-              <ChipShell open={open}>
-                <PriorityBars priority={task.priority} />
-                <span className="capitalize">{task.priority}</span>
-                <ChevronIcon />
-              </ChipShell>
-            )}
-          >
-            {PRIORITY_IDS.map((p) => (
-              <MenuItem
-                key={p}
-                selected={p === task.priority}
-                icon={<PriorityBars priority={p} />}
-                onClick={() => onUpdate({ priority: p })}
-              >
-                <span className="capitalize">{p}</span>
-              </MenuItem>
-            ))}
-          </Dropdown>
-
-          <DatePicker
-            value={task.due_date ?? null}
-            onChange={(iso) =>
-              // null clears the due date (undefined would be dropped by
-              // JSON.stringify and leave the old value in place).
-              onUpdate({ due_date: iso })
-            }
-            trigger={(open, summary) => (
-              <ChipShell open={open}>
-                <CalendarIcon />
-                <span>{summary}</span>
-                <ChevronIcon />
-              </ChipShell>
-            )}
-          />
-
-          <AssigneeChip
-            members={members}
-            creator={task.creator}
-            value={task.assignee}
-            currentUserId={currentUser?.id ?? null}
-            onChange={(assigneeId) => onUpdate({ assignee_id: assigneeId })}
-          />
-
-          {/* The "…" — everything below the owner's priority line lives here,
-              still editable. The span only carries the tour target (PRD-13):
-              ChipShell forwards no extra props. */}
-          <Dropdown
-            trigger={(open) => (
-              <span data-tour="drawer-more" className="inline-flex">
-                <ChipShell open={open}>
-                  <DotsIcon />
-                  <ChevronIcon />
-                </ChipShell>
-              </span>
-            )}
-          >
-            <div className="flex flex-col items-start gap-1 p-1.5">
-              <ProjectChip
-                projects={projects}
-                value={task.project_id}
-                onChange={(id) => onUpdate({ project_id: id })}
-              />
-              <KpiChip
-                // Only the actor's own KPIs are offered; bindings teammates
-                // made are frozen from here (the server preserves them).
-                kpis={kpis.filter((k) => k.owner_id === currentUser?.id)}
-                value={task.kpis.filter((b) =>
-                  kpis.some((k) => k.owner_id === currentUser?.id && k.id === b.kpi_id)
+        {task.github_issue && (
+          <section className="task-section" aria-label="GitHub issue">
+            <div className="flex items-center gap-2">
+              {task.github_issue.status === "linked" && task.github_issue.issue_url ? (
+                <a
+                  href={task.github_issue.issue_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="min-w-0 truncate font-semibold text-[var(--color-accent)] hover:underline"
+                >
+                  {task.github_issue.repository_full_name}#{task.github_issue.issue_number}
+                </a>
+              ) : (
+                <span className="min-w-0 flex-1 truncate text-[var(--color-ink-muted)]">
+                  GitHub issue{" "}
+                  {task.github_issue.status === "creating" ? "is publishing" : "failed"}
+                  {` · ${task.github_issue.repository_full_name}`}
+                </span>
+              )}
+              {task.github_issue.status === "failed" &&
+                task.github_issue.created_by_user_id === currentUser?.id && (
+                  <button type="button" onClick={onRetryGitHub} className="app-button is-quiet">
+                    Retry
+                  </button>
                 )}
-                onChange={(next) =>
-                  onSetKpis(next.map((b) => ({ kpi_id: b.kpi_id, weight: b.weight })))
-                }
-              />
-              {/* Flag chip — uses onToggleFlag (POST /tasks/:id/flag), since
-                  PATCH /tasks/:id is .strict() and rejects `flagged`. */}
-              <button
-                type="button"
-                onClick={onToggleFlag}
-                aria-pressed={task.flagged}
-                className={cn(
-                  "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.78rem] font-medium transition-colors duration-150",
-                  task.flagged
-                    ? "border-[var(--color-danger-border)] bg-[var(--color-danger-soft)] text-[var(--color-danger)]"
-                    : "border-[var(--color-border-soft)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-ink)]"
-                )}
-              >
-                <FlagIcon filled={task.flagged} />
-                <span>{task.flagged ? "Flagged" : "Flag"}</span>
-              </button>
             </div>
-          </Dropdown>
-        </div>
+            {task.github_issue.status === "linked" && (
+              <div className="mt-1.5 text-[0.9rem] text-[var(--color-ink-muted)]">
+                <p className="m-0" role="status">
+                  {task.github_issue.sync_status === "pending"
+                    ? "Syncing GitHub status…"
+                    : task.github_issue.sync_status === "failed" ||
+                        task.github_issue.sync_status === "paused"
+                      ? (ERROR_RULES[task.github_issue.sync_error_code ?? ""]?.message ??
+                        "GitHub status sync needs attention.")
+                      : "With webhooks enabled, closing the issue or a linked PR completes this task. Reopening either moves it to In progress."}
+                </p>
+                {(task.github_issue.sync_status === "failed" ||
+                  task.github_issue.sync_status === "paused") && (
+                  <div className="mt-1 flex items-center gap-3">
+                    {task.github_issue.sync_status === "failed" && (
+                      <button
+                        type="button"
+                        onClick={onRetryGitHub}
+                        className="font-semibold text-[var(--color-accent)] hover:underline"
+                      >
+                        Retry sync
+                      </button>
+                    )}
+                    <Link
+                      href="/settings#github"
+                      className="font-semibold text-[var(--color-accent)] hover:underline"
+                    >
+                      GitHub settings
+                    </Link>
+                  </div>
+                )}
+                <p className="mb-0 mt-1">
+                  Start work with branch <code>issue-{task.github_issue.issue_number}-name</code> or
+                  a PR linked with <code>Closes #{task.github_issue.issue_number}</code>.
+                </p>
+              </div>
+            )}
+          </section>
+        )}
 
-        {/* Checklist — PRD-11 Phase 1.2: creation-time only, so this is a
-            viewer for steps that exist. `key` remounts it per task so the
-            seeded list can never bleed from one task to the next. */}
-        <AgentExecutionPanel key={task.id} task={task} onChange={onAgentChange} />
-        <SubtasksSection key={task.id} task={task} />
-
-        {/* Comments — fills remaining drawer height (PRD-03 Phase 1) */}
-        <CommentsSection key={task.id} taskId={task.id} currentUser={currentUser} />
-      </div>
-
-      {/* Footer — the walkthrough frames this on a LOOK step on purpose: the
-          Delete button has no confirmation, so it must stay out of reach. */}
-      <div
-        className="flex shrink-0 items-center justify-between border-t border-[var(--color-border-soft)] px-5 py-3"
-        data-tour="drawer-footer"
-      >
-        <span className="text-[0.74rem] text-[var(--color-ink-faint)]">
-          Press{" "}
-          <kbd className="rounded border border-[var(--color-border-soft)] bg-[var(--color-surface)] px-1 font-mono text-[0.7rem]">
-            Esc
-          </kbd>{" "}
-          to close
-        </span>
-        <button
-          type="button"
-          onClick={onDelete}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-transparent px-2.5 py-1 text-[0.78rem] font-medium text-[var(--color-ink-muted)] transition-colors hover:bg-[var(--color-danger-soft)] hover:text-[var(--color-danger)]"
-        >
-          <TrashIcon />
-          Delete
-        </button>
+        {/* `key` remounts each section per task, so seeded lists and drafts
+            can never bleed from one task to the next. */}
+        <SubtasksSection key={`steps-${task.id}`} task={task} />
+        <AgentExecutionPanel key={`agent-${task.id}`} task={task} onChange={onAgentChange} />
+        <CommentsSection key={`comments-${task.id}`} taskId={task.id} currentUser={currentUser} />
       </div>
     </aside>
   );

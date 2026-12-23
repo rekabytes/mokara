@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { PRIVATE_ROBOTS } from "@/lib/seo.server";
+import "./shell.css";
+import "./work.css";
 import "./mobile.css";
 import { AppShell } from "@/components/AppShell";
 

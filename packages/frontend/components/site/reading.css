@@ -210,6 +210,10 @@
   font-size: 0.88rem;
   line-height: 1.7;
 }
+/* Sentences to copy, not code: show every word. */
+.site-prose pre.site-pre-text {
+  white-space: pre-wrap;
+}
 .site-prose pre code {
   padding: 0;
   background: none;

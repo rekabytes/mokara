@@ -4,6 +4,7 @@ import Link from "next/link";
 import { DocPage } from "../DocPage";
 import { ToolCatalog } from "./ToolCatalog";
 import { getMcpConnectionUrl } from "@/lib/mcp-connection.server";
+import { MOKARA_DEFAULT_RULE } from "@/lib/mokara-rule";
 
 export function generateMetadata(): Metadata {
   return getPublicMetadata("/docs/mcp");
@@ -43,8 +44,9 @@ export default async function McpGuidePage() {
             access level and workspaces, then approve. One approval covers every agent listed.
           </li>
           <li>
-            The command adds Mokara to each agent’s settings, installs the Mokara skill for each one
-            and checks the connection by listing your workspaces.
+            The command adds Mokara to each agent’s settings, makes it{" "}
+            <a href="#default">the default for task work</a>, installs the Mokara skill and checks
+            the connection by listing your workspaces.
           </li>
         </ol>
         <p>
@@ -66,6 +68,82 @@ export default async function McpGuidePage() {
           Open any connected agent and ask: “List my Mokara workspaces.” If it answers with your
           workspaces, you are done. If it says the connection is read-only, run setup again and
           choose <strong>Tasks</strong> or <strong>Tasks + GitHub</strong>.
+        </p>
+      </section>
+      <section aria-labelledby="default">
+        <h2 id="default">Use Mokara by default</h2>
+        <p>
+          Setup adds a short rule to each agent’s global rules file, so your agents use Mokara for
+          task work in every project:
+        </p>
+        <pre className="site-pre-text">
+          <code>{MOKARA_DEFAULT_RULE}</code>
+        </pre>
+        <p>
+          The rest of the file stays as it is, and running setup again updates the rule instead of
+          adding a second one. Agents usually follow these rules, but no rule is a guarantee. If an
+          agent misses it, say “use Mokara” in your request.
+        </p>
+        <div className="site-table">
+          <table>
+            <caption>Where the rule goes</caption>
+            <tbody>
+              <tr>
+                <th scope="row">Claude Code</th>
+                <td>
+                  <code>~/.claude/CLAUDE.md</code>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Codex</th>
+                <td>
+                  <code>~/.codex/AGENTS.md</code>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">OpenCode</th>
+                <td>
+                  <code>~/.config/opencode/AGENTS.md</code>, or Claude Code’s file if OpenCode has
+                  none of its own
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Pi</th>
+                <td>
+                  <code>~/.pi/agent/AGENTS.md</code>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">VS Code</th>
+                <td>
+                  <code>~/.copilot/copilot-instructions.md</code>, used by Copilot sessions
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Gemini CLI</th>
+                <td>
+                  <code>~/.gemini/GEMINI.md</code>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Cursor</th>
+                <td>Paste the rule under Customize → Rules</td>
+              </tr>
+              <tr>
+                <th scope="row">Windsurf</th>
+                <td>Paste the rule into your global rules</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Turn it off</h3>
+        <p>
+          Tell the agent during setup that you don’t want Mokara as the default. To remove it later,
+          run setup again and say the same, or delete the lines from <code>mokara:start</code> to{" "}
+          <code>mokara:end</code> in the file above. Your connection keeps working either way.
+        </p>
+        <p>
+          If you connected Mokara by hand, paste the rule into your agent’s rules file yourself.
         </p>
       </section>
       <section aria-labelledby="server">

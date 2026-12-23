@@ -16,8 +16,8 @@ can revoke in **Settings → AI connections**.
 ## Commands
 
 ```text
-mokara setup plan   --server <mcp-url> [--agents a,b] [--json]
-mokara setup start  --server <mcp-url> [--agents a,b] [--no-open] [--json]
+mokara setup plan   --server <mcp-url> [--agents a,b] [--default on|off] [--json]
+mokara setup start  --server <mcp-url> [--agents a,b] [--default on|off] [--no-open] [--json]
 mokara setup finish [--wait <seconds>] [--json]
 mokara setup        --server <mcp-url>      (interactive, in a terminal)
 ```
@@ -27,10 +27,35 @@ mokara setup        --server <mcp-url>      (interactive, in a terminal)
 - `plan` lists the agents it found and the config file each one uses.
 - `start` asks Mokara for an approval code and prints the link.
 - `finish` waits for your approval (120 seconds by default, up to 900), writes
-  each agent's MCP config, installs the Mokara skill and checks the connection.
+  each agent's MCP config, adds the rule below, installs the Mokara skill and
+  checks the connection.
 
 Exit codes: 0 done, 1 error, 2 still waiting (run `finish` again), 3 declined,
 4 expired (run `start` again).
+
+## Use Mokara by default
+
+Setup adds this rule to each agent's global rules file, so the agent uses Mokara
+for task work in every project:
+
+> When I ask about tasks, projects, KPIs or planned work, use Mokara unless I
+> name another tool. Don't create or change anything in Mokara unless I ask.
+
+The rule sits between `mokara:start` and `mokara:end` comments. Running setup
+again updates it, and the rest of the file is kept as it is. Pass
+`--default off` to `start` to leave it out, or to remove it if an earlier setup
+added it. You can also delete those lines yourself.
+
+| Agent       | Rules file                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| Claude Code | `~/.claude/CLAUDE.md`                                                                       |
+| Codex       | `~/.codex/AGENTS.md`, or `AGENTS.override.md` when it is in use                             |
+| OpenCode    | `~/.config/opencode/AGENTS.md`, or `~/.claude/CLAUDE.md` if OpenCode has no file of its own |
+| Pi          | `~/.pi/agent/AGENTS.md`, or `CLAUDE.md` there if that is the one you have                   |
+| VS Code     | `~/.copilot/copilot-instructions.md` (Copilot sessions)                                     |
+| Gemini CLI  | `~/.gemini/GEMINI.md`                                                                       |
+| Cursor      | Add it by hand under **Customize → Rules**                                                  |
+| Windsurf    | Add it by hand to your global rules                                                         |
 
 ## Supported agents
 

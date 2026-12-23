@@ -35,6 +35,11 @@ const QUESTIONS: SiteQuestion[] = [
       "Connections made with the setup prompt last 90 days. Run the setup again to renew them.",
   },
   {
+    question: "Will my agent use Mokara without being told?",
+    answer:
+      "Yes, for task work. Setup adds a short rule to each agent’s global rules, so questions about tasks, projects and KPIs go to Mokara. You can say no during setup, or remove it later.",
+  },
+  {
     question: "Does my agent see my password?",
     answer:
       "No. You sign in to Mokara in your own browser and approve the access there. The setup saves a token in the agent’s settings file on your computer, so treat that file like a password.",

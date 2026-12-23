@@ -1,204 +1,503 @@
+/* What's new: the notice in the corner and the window with every release.
+   Loaded by AppShell, so the app's own colors, buttons and mark apply. */
 .release-toast {
   position: fixed;
-  right: max(24px, env(safe-area-inset-right));
-  bottom: max(24px, env(safe-area-inset-bottom));
+  right: max(28px, env(safe-area-inset-right));
+  bottom: max(28px, env(safe-area-inset-bottom));
   z-index: 40;
-  width: min(350px, calc(100vw - 32px));
-  border: 1px solid var(--color-border-soft);
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  width: min(372px, calc(100vw - 32px));
+  padding: 18px 12px 18px 20px;
   border-radius: 16px;
-  background: var(--color-surface-solid);
-  box-shadow: var(--shadow-lift);
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--color-border-soft),
+    0 22px 50px -18px rgba(40, 32, 130, 0.45);
+}
+.release-toast > div {
+  flex: 1;
+  min-width: 0;
+}
+.release-toast b {
+  display: block;
+  font-size: 1.04rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.release-toast p {
+  margin-top: 4px;
+  color: var(--color-ink-muted);
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+.release-toast .app-button {
+  margin-top: 13px;
+}
+.release-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--color-ink-muted);
+}
+.release-close:hover {
+  background: var(--color-mist);
   color: var(--color-ink);
 }
-.release-toast-open {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 9px;
-  padding: 20px 48px 20px 20px;
-  width: 100%;
-  text-align: left;
-  cursor: pointer;
-  border-radius: inherit;
+.release-toast .release-close {
+  margin-top: -8px;
 }
-.release-toast-title {
-  font-size: 0.92rem;
-  line-height: 1.45;
-  font-weight: 500;
-}
-.release-toast-link {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 4px;
-  font-size: 0.8rem;
-  color: var(--color-accent);
-}
-.release-toast-close {
-  position: absolute;
-  right: 9px;
-  top: 9px;
-}
-.release-version {
-  color: var(--color-accent);
-  font-size: 0.75rem;
-}
+
+/* The window */
 .release-modal {
+  width: min(960px, calc(100vw - 48px));
+  height: min(680px, calc(100dvh - 48px));
   margin: auto;
   padding: 0;
-  width: min(640px, calc(100vw - 32px));
-  max-height: calc(100dvh - 48px);
-  border: 1px solid var(--color-border-soft);
+  overflow: hidden;
+  border: 0;
   border-radius: 20px;
-  background: var(--color-surface-solid);
+  background: #fff;
+  box-shadow: var(--shadow-dialog);
   color: var(--color-ink);
-  box-shadow: var(--shadow-lift);
+}
+.release-modal:has(.release-state) {
+  width: min(440px, calc(100vw - 32px));
+  height: auto;
 }
 .release-modal::backdrop {
   background: var(--color-scrim);
 }
-.release-modal-header {
+body:has(.release-modal[open]) {
+  overflow: hidden;
+}
+.release-modal > .release-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+}
+.release-error {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 2;
+}
+.release-state {
+  padding: 22px 26px 26px;
+}
+.release-state h2,
+.release-list h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.release-state > :not(h2) {
+  margin-top: 12px;
+}
+.release-state p {
+  color: var(--color-ink-muted);
+}
+.release-window {
+  display: grid;
+  grid-template-columns: 292px minmax(0, 1fr);
+  height: 100%;
+}
+.release-list {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px;
-  gap: 16px;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--color-border-soft);
+  background: var(--color-side);
 }
-.release-modal-header p {
-  margin: 0 0 6px;
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
+.release-list h2 {
+  padding: 22px 24px 12px;
 }
-.release-modal-header h2 {
-  margin: 0;
-  font-size: 1.3rem;
-  font-weight: 500;
-}
-.release-modal-state {
-  padding: 20px;
-}
-.release-dismiss {
-  display: grid;
-  place-items: center;
-  flex: 0 0 32px;
-  height: 32px;
-  border-radius: 8px;
-  color: var(--color-ink-muted);
-  cursor: pointer;
-}
-.release-dismiss:hover {
-  background: var(--color-surface-2);
-}
-.release-history {
-  max-height: min(65dvh, 580px);
+.release-list nav {
+  flex: 1;
+  min-height: 0;
+  padding: 0 12px 16px;
   overflow-y: auto;
+}
+:is(.release-list nav, .release-note) {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-border-soft) transparent;
-  border-top: 1px solid var(--color-border-soft);
-  padding: 20px;
+  scrollbar-color: var(--color-border-strong) transparent;
 }
-.release-history .release-meta {
-  color: var(--color-ink-muted);
-  font-size: 0.75rem;
-  margin: 0 0 8px;
-}
-.release-history h3 {
-  font-size: 0.84rem;
+.release-list h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 12px 6px;
+  background: var(--color-side);
+  color: var(--color-ink-faint);
+  font-size: 0.88rem;
   font-weight: 500;
-  margin: 0 0 8px;
 }
-.release-history p {
-  font-size: 0.84rem;
-  line-height: 1.65;
-  color: var(--color-ink-muted);
-  margin: 0;
-}
-.release-history ul {
-  list-style: none;
-  padding: 0;
-  margin: 20px 0 0;
-  display: grid;
-  gap: 16px;
-}
-.release-history h4 {
-  font-size: 0.84rem;
+.release-list nav button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 9px 26px 10px 12px;
+  border-radius: 11px;
   font-weight: 500;
-  margin: 0 0 4px;
+  line-height: 1.35;
+  text-align: left;
+}
+.release-list nav button:hover {
+  background: var(--color-mist);
+}
+.release-list nav button[aria-current] {
+  background: var(--color-accent-soft);
+}
+.release-list small {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-ink-muted);
+  font-size: 0.86rem;
+  font-weight: 400;
+}
+.release-list nav i {
+  position: absolute;
+  top: 16px;
+  right: 11px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
 }
 
-@media (max-width: 600px) {
+/* One release */
+.release-reader {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.release-back {
+  display: none;
+}
+.release-note {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+.release-note > header {
+  padding: 26px 44px 0 40px;
+}
+.release-date {
+  padding-right: 40px;
+  color: var(--color-ink-muted);
+  font-size: 0.94rem;
+}
+.release-note h2 {
+  margin-top: 6px;
+  font-size: 1.85rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.release-summary {
+  margin-top: 10px;
+  color: var(--color-ink-muted);
+  font-size: 1.06rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.release-changes {
+  display: grid;
+  gap: 20px;
+  padding: 26px 44px 40px 40px;
+}
+.release-changes h3 {
+  font-size: 1.04rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.release-changes p {
+  margin-top: 3px;
+  color: #45435f;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* Without a picture: a cover cut from the Mokara mark. It takes the room a
+   short release leaves, and the changes sit in two columns under it. */
+.release-note > .release-cover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 236px;
+  padding: 64px 120px 30px 40px;
+  overflow: hidden;
+  background: var(--color-accent);
+  color: #fff;
+}
+.release-cover .app-mark {
+  --mark: 520px;
+
+  position: absolute;
+  top: -150px;
+  right: -150px;
+  z-index: -1;
+  width: var(--mark);
+  height: var(--mark);
+  color: var(--color-rail-mark);
+}
+.release-cover[data-crop="1"] .app-mark {
+  top: -250px;
+  right: -60px;
+  rotate: 90deg;
+}
+.release-cover[data-crop="2"] .app-mark {
+  --mark: 600px;
+
+  top: -60px;
+  right: -190px;
+}
+.release-cover .release-date {
+  padding: 0;
+  color: #dcdaff;
+}
+.release-cover h2 {
+  max-width: 15em;
+  font-size: 2.15rem;
+}
+.release-cover .release-summary {
+  max-width: 34em;
+  color: var(--color-rail-ink);
+}
+.release-cover + .release-changes {
+  flex: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 36px;
+  padding: 8px 44px 28px 40px;
+}
+.release-cover + .release-changes > section {
+  padding: 20px 0;
+  border-top: 1px solid var(--color-border-soft);
+}
+.release-cover + .release-changes:not(.is-odd) > section:nth-child(-n + 2),
+.release-cover + .is-odd > section:first-child {
+  border-top: 0;
+}
+.release-cover + .is-odd > section:first-child {
+  grid-column: 1 / -1;
+}
+.release-cover + .is-odd > section:first-child h3 {
+  font-size: 1.25rem;
+  letter-spacing: -0.025em;
+}
+.release-cover + .is-odd > section:first-child p {
+  max-width: 62ch;
+  margin-top: 5px;
+  font-size: 1.06rem;
+}
+
+/* Pictures */
+.release-picture {
+  margin-top: 22px;
+  padding: 26px 28px;
+  border-radius: 16px;
+  background: var(--color-mist);
+}
+.release-picture > div {
+  padding: 16px 20px 14px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 14px 34px -18px rgba(60, 50, 170, 0.45);
+}
+.release-picture b {
+  font-weight: 600;
+}
+.release-timeline {
+  margin-top: 12px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--color-mist);
+}
+.release-timeline-days {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  color: var(--color-ink-muted);
+  font-size: 0.82rem;
+}
+.release-timeline-bars {
+  position: relative;
+  height: 14px;
+  margin-top: 8px;
+}
+.release-timeline [data-kind="planned"] {
+  background: #cfcffa;
+}
+.release-timeline [data-kind="active"] {
+  background: var(--color-accent);
+}
+.release-timeline-bars i {
+  position: absolute;
+  inset: 0 12.5% 0 0;
+  border-radius: 5px;
+}
+.release-timeline-bars [data-kind="active"] {
+  right: 50%;
+  left: 25%;
+}
+.release-timeline-bars [data-kind="due"] {
+  inset: -5px auto -5px 87.5%;
+  width: 2px;
+  border-radius: 0;
+  background: var(--color-ink);
+}
+.release-timeline-key {
+  display: flex;
+  gap: 18px;
+  margin-top: 12px;
+  color: var(--color-ink-muted);
+  font-size: 0.88rem;
+}
+.release-timeline-key span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.release-timeline-key i {
+  width: 16px;
+  height: 8px;
+  border-radius: 3px;
+}
+
+@media (min-width: 801px) {
+  .release-modal:has(.release-cover) > .release-close {
+    background: rgba(48, 40, 170, 0.55);
+    color: #fff;
+  }
+  .release-modal:has(.release-cover) > .release-close:hover {
+    background: rgba(38, 30, 150, 0.85);
+  }
+  .release-modal:has(.release-note[data-picture]) > .release-close:not(:hover) {
+    background: #fff;
+  }
+  /* A tall cover shows more of the mark. */
+  .release-cover:has(+ .is-short) .app-mark {
+    --mark: 760px;
+
+    top: -210px;
+    right: -230px;
+  }
+  .release-cover[data-crop="1"]:has(+ .is-short) .app-mark {
+    top: -330px;
+    right: -120px;
+  }
+}
+
+@media (max-width: 800px) {
   .release-toast {
     right: 16px;
     bottom: max(16px, env(safe-area-inset-bottom));
   }
-  .release-modal {
-    max-height: calc(100dvh - 32px);
+  .release-close {
+    width: 44px;
+    height: 44px;
   }
-  .release-history {
-    padding: 16px;
-    max-height: calc(100dvh - 160px);
+  .release-toast .release-close {
+    margin: -11px -4px 0 0;
   }
-  .release-modal-header {
-    padding: 16px;
+  .release-toast .app-button {
+    min-height: 44px;
   }
-}
+  .release-modal:not(:has(.release-state)) {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+  .release-modal > .release-close {
+    top: 8px;
+    right: 10px;
+  }
+  .release-window {
+    display: block;
+  }
+  .release-list {
+    height: 100%;
+    border: 0;
+    background: #fff;
+  }
+  .release-list h2 {
+    padding: 16px 20px 10px;
+  }
+  .release-list h3 {
+    background: #fff;
+  }
+  .release-list nav {
+    padding: 0 8px 16px;
+  }
+  .release-list nav button[aria-current] {
+    background: none;
+  }
+  .release-window:not([data-listing]) .release-list,
+  .release-window[data-listing] .release-reader {
+    display: none;
+  }
+  .release-reader {
+    height: 100%;
+  }
+  .release-back {
+    display: flex;
+    flex: none;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+    height: 60px;
+    padding: 0 14px;
+    font-weight: 600;
+  }
+  .release-note > header {
+    padding: 10px 20px 0;
+  }
+  .release-note h2 {
+    font-size: 1.6rem;
+  }
+  .release-changes {
+    padding: 26px 20px 36px;
+  }
+  .release-note > .release-cover {
+    flex: none;
+    min-height: 220px;
+    padding: 44px 24px 26px 20px;
+  }
+  .release-cover h2 {
+    font-size: 1.75rem;
+  }
+  .release-cover .app-mark.app-mark {
+    --mark: 400px;
 
-body:has(.release-modal[open]) {
-  overflow: hidden;
-}
-
-.release-history .release-history-count {
-  margin-bottom: 16px;
-  font-size: 0.75rem;
-}
-.release-entry + .release-entry {
-  border-top: 1px solid var(--color-border-soft);
-}
-.release-entry-summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 0;
-  cursor: pointer;
-  list-style: none;
-}
-.release-entry-summary::-webkit-details-marker {
-  display: none;
-}
-.release-entry-summary::marker {
-  content: "";
-}
-.release-entry-heading {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  flex-direction: column;
-  gap: 6px;
-}
-.release-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.release-latest {
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-size: 0.68rem;
-}
-.release-entry-title {
-  font-size: 0.92rem;
-  font-weight: 500;
-}
-.release-entry-chevron {
-  flex-shrink: 0;
-  color: var(--color-ink-muted);
-}
-.release-entry[open] > summary .release-entry-chevron {
-  transform: rotate(90deg);
-}
-.release-entry-content {
-  padding: 0 0 20px;
+    top: -130px;
+    right: -150px;
+  }
+  .release-cover + .release-changes {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px 20px 28px;
+  }
+  .release-cover + .release-changes:not(.is-odd) > section:nth-child(2) {
+    border-top: 1px solid var(--color-border-soft);
+  }
+  .release-picture {
+    margin-inline: -4px;
+    padding: 14px;
+  }
+  .release-picture > div {
+    padding: 14px 12px;
+  }
 }

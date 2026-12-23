@@ -2,8 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { changelogSchema, hasNewRelease, isDismissedReleases } from "../lib/changelog.ts";
-import { ReleaseNotes } from "../components/changelog/ReleaseNotes.tsx";
+import {
+  changelogSchema,
+  firstRead,
+  hasNewRelease,
+  isDismissedReleases,
+  isReadReleases,
+  unreadReleases,
+} from "../lib/changelog.ts";
+import { ReleaseNote, ReleaseNotes } from "../components/changelog/ReleaseNotes.tsx";
 import { api } from "../lib/api.ts";
 const feed = {
   releases: [
@@ -32,7 +39,9 @@ test("contract validates and renders escaped notes", () => {
     changelogSchema.safeParse({ releases: [{ ...feed.releases[0], date: "2026-02-31" }] }).success,
     false
   );
-  const html = renderToStaticMarkup(React.createElement(ReleaseNotes, feed));
+  const html = renderToStaticMarkup(
+    React.createElement(ReleaseNotes, { ...feed, unread: [], onRead: () => {} })
+  );
   assert.match(html, /&lt;script&gt;unsafe&lt;\/script&gt;/);
   assert.match(html, /dateTime="2026-10-29"/);
   assert.match(html, /Ready for agent/);
@@ -58,6 +67,7 @@ test("release popup is compact, opens a dialog and has a separate close action",
   const html = renderToStaticMarkup(
     React.createElement(ReleaseToast, {
       release: feed.releases[0],
+      more: 2,
       onOpen: () => {},
       onDismiss: () => {},
     })
@@ -65,7 +75,8 @@ test("release popup is compact, opens a dialog and has a separate close action",
   assert.match(html, /class="release-toast"/);
   assert.match(html, /aria-haspopup="dialog"/);
   assert.match(html, /aria-label="Dismiss release notice"/);
-  assert.match(html, /Read the update/);
+  assert.match(html, /See what&#x27;s new/);
+  assert.match(html, /And 2 more updates you haven&#x27;t read\./);
   assert.doesNotMatch(html, /You choose which tasks/);
 });
 test("ignored popup hides after 30 seconds and unmount cancels its timer", async (t) => {
@@ -88,13 +99,56 @@ test("ignored popup hides after 30 seconds and unmount cancels its timer", async
   assert.equal(dismissed, 1);
 });
 
-test("history displays every release with the latest expanded and older entries readable on demand", async () => {
+test("history lists every release and opens the newest", async () => {
   const { releases } = await import("../../backend/src/routes/changelog.ts");
   assert.equal(changelogSchema.safeParse({ releases }).success, true);
-  const html = renderToStaticMarkup(React.createElement(ReleaseNotes, { releases }));
-  assert.equal((html.match(/<details /g) ?? []).length, releases.length);
-  assert.equal((html.match(/ open=""/g) ?? []).length, 1);
-  assert.match(html, /v0.1.0/);
-  assert.match(html, /v0.2.18/);
-  assert.match(html, /Release history/);
+  const html = renderToStaticMarkup(
+    React.createElement(ReleaseNotes, {
+      releases,
+      unread: [releases[1].version],
+      onRead: () => {},
+    })
+  );
+  assert.equal((html.match(/, version /g) ?? []).length, releases.length + 1);
+  assert.equal((html.match(/<article /g) ?? []).length, 1);
+  assert.equal((html.match(/aria-current="true"/g) ?? []).length, 1);
+  assert.equal((html.match(/Not read yet/g) ?? []).length, 1);
+  assert.match(html, /<h3>December 2026<\/h3>/);
+});
+
+test("a release has its picture, or a cover when it has none", () => {
+  const draw = (version, changes = 1) =>
+    renderToStaticMarkup(
+      React.createElement(ReleaseNote, {
+        release: {
+          ...feed.releases[0],
+          version,
+          changes: Array.from({ length: changes }, (_, at) => ({ title: `T${at}`, body: "B" })),
+        },
+      })
+    );
+  assert.match(draw("0.2.29", 3), /release-picture/);
+  assert.doesNotMatch(draw("0.2.29", 3), /release-cover/);
+  assert.match(draw("0.2.28", 2), /release-cover/);
+  assert.doesNotMatch(draw("0.2.28", 2), /is-odd/);
+  assert.match(draw("0.2.28", 3), /is-odd/);
+});
+
+test("unread releases are newer, later than joining and not opened", () => {
+  const releases = ["0.2.10", "0.2.9", "0.2.8", "0.2.7"].map((version, at) => ({
+    ...feed.releases[0],
+    version,
+    date: `2026-12-${20 - at}`,
+  }));
+  const unread = (record, joined = "2026-01-01T00:00:00Z") =>
+    unreadReleases(releases, record, joined);
+  assert.deepEqual(unread({ since: "0.2.8", read: [] }), ["0.2.10", "0.2.9"]);
+  assert.deepEqual(unread({ since: "0.2.8", read: ["0.2.10"] }), ["0.2.9"]);
+  assert.deepEqual(unread({ since: "0.2.7", read: [] }, "2026-12-19T10:00:00Z"), ["0.2.10"]);
+  // Nothing saved: only the newest is unread, whatever the account's age.
+  assert.deepEqual(unread(firstRead(releases, undefined)), ["0.2.10"]);
+  assert.deepEqual(unread(firstRead(releases, "0.2.7")), ["0.2.10", "0.2.9", "0.2.8"]);
+  assert.equal(isReadReleases({ alice: { since: "0.2.8", read: ["0.2.9"] } }), true);
+  for (const value of [null, { alice: "0.2.8" }, { alice: { since: "0.2.8" } }])
+    assert.equal(isReadReleases(value), false);
 });

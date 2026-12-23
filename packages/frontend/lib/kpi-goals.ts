@@ -104,22 +104,13 @@ export type KpiGoalCheckInInput = {
 };
 export function goalValue(goal: Pick<KpiGoal, "measurement" | "unit">, value: string) {
   const [whole = "0", fraction = ""] = value.split(".");
-  const tail = fraction.replace(/0+$/, "");
+  const digits = fraction.replace(/0+$/, "");
+  // Nobody writes MYR 31,000.5.
+  const tail = goal.measurement === "money" && digits.length === 1 ? `${digits}0` : digits;
   const formatted = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (tail ? `.${tail}` : "");
   return goal.measurement === "money"
     ? `${goal.unit} ${formatted}`
     : goal.measurement === "percentage"
       ? `${formatted}%`
       : `${formatted}${goal.unit ? ` ${goal.unit}` : ""}`;
-}
-export function goalState(goal: KpiGoal, today = new Date().toISOString().slice(0, 10)) {
-  if (goal.archived) return "Archived";
-  if (goal.progress === 100) return "Target reached";
-  if (today < goal.start_date) return "Starts soon";
-  if (today > goal.end_date) return "Period ended";
-  return goal.current_value === null ? "No check-ins" : "In progress";
-}
-export function goalPeriod(goal: Pick<KpiGoal, "start_date" | "end_date">) {
-  const format = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
-  return `${format.format(new Date(goal.start_date + "T00:00:00Z"))} – ${format.format(new Date(goal.end_date + "T00:00:00Z"))}`;
 }

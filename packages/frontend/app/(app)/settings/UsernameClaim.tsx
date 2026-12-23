@@ -1,63 +1,56 @@
 "use client";
-
-import { useState, useRef, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { ErrorBanner } from "@/components/ErrorBanner";
+import { useAction } from "@/hooks/use-action";
 import { api } from "@/lib/api";
 import { setSessionUser } from "@/lib/session";
-import { useAsyncError } from "@/hooks/useAsyncError";
-import { ErrorBanner } from "@/components/ErrorBanner";
+import { Section } from "./Section";
 
-export function UsernameClaim({ temporaryUsername }: { temporaryUsername: string }) {
+/** People who signed up with Google or GitHub start with a made-up username. */
+export function UsernameClaim({ temporary }: { temporary: string }) {
   const [username, setUsername] = useState("");
-  const [busy, setBusy] = useState(false);
-  const pending = useRef(false);
-  const { error, run, clearError } = useAsyncError();
+  const { act, busy, error } = useAction();
   const valid = /^[a-z0-9_]{3,20}$/.test(username);
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!valid || busy) return;
-    if (pending.current) return;
-    pending.current = true;
-    try {
-      clearError();
-      setBusy(true);
-      const result = await run(() => api.claimUsername(username));
-      if (result) setSessionUser(result.user);
-    } finally {
-      pending.current = false;
-      setBusy(false);
-    }
+    if (!valid) return;
+    const result = await act(() => api.claimUsername(username), {
+      fallback: "Couldn’t save that username. Try again.",
+    });
+    if (result) setSessionUser(result.user);
   }
   return (
-    <div className="mt-4 border-t border-[var(--color-border-soft)] pt-4">
-      <h3 className="m-0 text-sm font-semibold">Claim your username</h3>
-      <p className="mb-3 mt-1 text-sm text-[var(--color-ink-muted)]">
-        Choose how teammates find and invite you. Your temporary username is{" "}
-        <span className="break-all">@{temporaryUsername}</span>. You can claim a username once.
-      </p>
-      <form onSubmit={submit} className="flex flex-col gap-2.5">
-        <label className="flex min-w-0 flex-col gap-1 text-sm">
+    <Section
+      title="Pick your username"
+      help="Teammates use it to invite you. You can only pick it once."
+    >
+      <form className="settings-line" onSubmit={submit}>
+        <label className="app-dialog-field">
           Username
-          <input
-            className="field"
-            required
-            autoComplete="username"
-            minLength={3}
-            maxLength={20}
-            pattern="[a-z0-9_]{3,20}"
-            value={username}
-            onChange={(event) =>
-              setUsername(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))
-            }
-          />
-          <span className="text-xs text-[var(--color-ink-muted)]">
-            3–20 lowercase letters, digits or underscores.
+          <span className="app-at">
+            @
+            <input
+              maxLength={20}
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-describedby="username-rule"
+              disabled={busy}
+              value={username}
+              onChange={(event) =>
+                setUsername(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))
+              }
+            />
           </span>
         </label>
-        <ErrorBanner message={error?.message} />
-        <button className="btn-base btn-primary self-start" disabled={!valid || busy}>
-          {busy ? "Claiming…" : "Claim username"}
+        <button className="app-button" disabled={!valid || busy}>
+          {busy ? "Saving…" : "Use this name"}
         </button>
       </form>
-    </div>
+      <p className="settings-hint" id="username-rule">
+        3 to 20 small letters, numbers or underscores. Until then you’re @{temporary}.
+      </p>
+      <ErrorBanner className="mt-4" message={error?.message} />
+    </Section>
   );
 }

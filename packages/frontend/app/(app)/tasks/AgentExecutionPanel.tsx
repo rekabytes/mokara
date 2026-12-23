@@ -86,41 +86,32 @@ export function AgentExecutionPanel({
       void change({ ...base, action, paused: value, expected_revision: detail.revision });
     else void change({ ...base, action, expected_revision: detail.revision });
   }
+  function reload() {
+    setSaved(null);
+    refresh();
+    setNotice("");
+  }
   return (
-    <section
-      className="mx-5 my-4 rounded-[var(--radius-btn)] border border-[var(--color-border-soft)] p-4"
-      aria-labelledby={`agent-${task.id}`}
-    >
-      <div className="flex items-center justify-between gap-3">
-        <h3 id={`agent-${task.id}`} className="m-0 text-sm font-medium">
-          Agent work
-        </h3>
-        <button
-          type="button"
-          className="btn-base btn-ghost btn-small"
-          disabled={busy}
-          onClick={() => {
-            setSaved(null);
-            refresh();
-            setNotice("");
-          }}
-        >
-          Refresh
-        </button>
-      </div>
+    <section className="task-section" aria-label="Agent work">
       {!detail && state.state === "loading" && (
-        <p role="status" className="text-xs text-[var(--color-ink-muted)]">
+        <p role="status" className="text-[0.9rem] text-[var(--color-ink-muted)]">
           Loading agent status…
         </p>
       )}
       {state.state === "hasError" && !detail && (
-        <ErrorBanner message={normalizeError(state.error).message} />
+        <>
+          <ErrorBanner message={normalizeError(state.error).message} />
+          <button type="button" className="app-button is-quiet mt-2" onClick={reload}>
+            Try again
+          </button>
+        </>
       )}
       {detail && (
         <AgentExecutionDetails
           detail={detail}
           blocked={busy || pending.current !== null}
           onAction={act}
+          onRefresh={reload}
           onMore={() =>
             void run(() =>
               api.agentHistory(task.team_id, task.id, detail.next_history_cursor ?? undefined)
@@ -143,7 +134,7 @@ export function AgentExecutionPanel({
       {error && pending.current && (
         <button
           type="button"
-          className="btn-base btn-ghost btn-small mt-2"
+          className="app-button is-quiet mt-2"
           disabled={busy}
           onClick={() => {
             const input = pending.current;
@@ -153,7 +144,7 @@ export function AgentExecutionPanel({
           Retry same request
         </button>
       )}
-      <p role="status" aria-live="polite" className="mb-0 text-xs text-[var(--color-ink-muted)]">
+      <p role="status" aria-live="polite" className="agent-notice">
         {busy ? "Saving…" : notice}
       </p>
     </section>

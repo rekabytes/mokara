@@ -1,15 +1,48 @@
 "use client";
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { useDialogFocus } from "@/hooks/use-dialog-focus";
-import { backdropVariants, sheetVariants, reducedSheetVariants } from "@/lib/motion";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { LineIcon } from "@/components/LineIcon";
+import { useDialogFocus } from "@/hooks/use-dialog-focus";
+import { backdropVariants, reducedSheetVariants, sheetVariants } from "@/lib/motion";
 import type { WorkspaceFolder } from "@/lib/api-types";
-import type { FileDialog as Dialog } from "./file-model";
-import { breadcrumbs, moveDestinations } from "./file-model";
+import { folderTree, moveDestinations, type FileDialog as Dialog } from "./file-model";
+import { FolderMark } from "./file-icons";
+
+function wording(dialog: Dialog, inFolder: string | null, days: number) {
+  if (dialog.action === "create")
+    return {
+      title: "New folder",
+      body: inFolder ? `It goes inside ${inFolder}.` : null,
+      submit: "Create folder",
+    };
+  const { name, kind } = dialog.item;
+  const folder = kind === "folders";
+  switch (dialog.action) {
+    case "rename":
+      return { title: folder ? "Rename folder" : "Rename file", body: null, submit: "Save name" };
+    case "move":
+      return { title: `Move “${name}”`, body: "Choose where it goes.", submit: "Move here" };
+    case "trash":
+      return {
+        title: `Move “${name}” to Trash?`,
+        body: `You can restore it for ${days} days. ${folder ? "Everything inside goes with it. " : ""}It still uses storage until it is deleted for good.`,
+        submit: "Move to Trash",
+      };
+    case "delete":
+      return {
+        title: `Delete “${name}” for good?`,
+        body: `This can’t be undone.${folder ? " Everything inside is deleted too." : ""} The storage it used is freed.`,
+        submit: "Delete for good",
+      };
+  }
+}
+
 export function FileDialog({
   dialog,
   folders,
+  inFolder,
+  trashDays,
   busy,
   error,
   onSubmit,
@@ -17,134 +50,134 @@ export function FileDialog({
 }: {
   dialog: Dialog;
   folders: WorkspaceFolder[];
+  /** The open folder, where a new one is made. */
+  inFolder: string | null;
+  trashDays: number;
   busy: boolean;
   error?: string;
   onSubmit: (value: string) => Promise<boolean>;
   onClose: () => void;
 }) {
-  const [value, setValue] = useState(dialog.action === "rename" ? dialog.item.name : "");
+  const [value, setValue] = useState(
+    dialog.action === "rename"
+      ? dialog.item.name
+      : dialog.action === "move"
+        ? (dialog.item.parent ?? "")
+        : ""
+  );
   const focus = useDialogFocus(),
     reduced = useReducedMotion();
-  const title =
-    dialog.action === "create"
-      ? "New folder"
-      : `${dialog.action === "delete" ? "Permanently delete" : dialog.action.charAt(0).toUpperCase() + dialog.action.slice(1)} ${dialog.item.kind === "files" ? "file" : "folder"}`;
+  const { title, body, submit } = wording(dialog, inFolder, trashDays);
   const danger = dialog.action === "delete" || dialog.action === "trash";
+  const named = dialog.action === "create" || dialog.action === "rename";
+  const unchanged =
+    (named && !value.trim()) ||
+    (dialog.action === "move" && value === (dialog.item.parent ?? "")) ||
+    (dialog.action === "rename" && value.trim() === dialog.item.name);
   return (
     <motion.div
-      className="files-overlay"
+      ref={focus}
+      data-focus-scope
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="files-dialog-title"
+      tabIndex={-1}
+      className="app-dialog"
       variants={backdropVariants}
       initial="hidden"
       animate="visible"
       exit="exit"
-      onClick={(event) => {
-        if (event.target === event.currentTarget && !busy) onClose();
+      onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        if (!busy) onClose();
       }}
     >
-      <motion.section
-        ref={focus}
-        data-focus-scope=""
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="files-dialog-title"
-        className="files-dialog"
+      <div className="app-dialog-scrim" onClick={busy ? undefined : onClose} />
+      <motion.form
+        className="app-dialog-card"
         variants={reduced ? reducedSheetVariants : sheetVariants}
-        tabIndex={-1}
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && !busy) {
-            event.stopPropagation();
-            onClose();
-          }
+        onSubmit={async (event) => {
+          event.preventDefault();
+          if (!busy && !unchanged && (await onSubmit(value))) onClose();
         }}
       >
-        <header>
+        <div className="app-dialog-body">
           <h2 id="files-dialog-title">{title}</h2>
-          <button
-            type="button"
-            className="files-icon-button"
-            aria-label="Close dialog"
-            disabled={busy}
-            onClick={onClose}
-          >
-            ×
-          </button>
-        </header>
-        <form
-          onSubmit={async (event) => {
-            event.preventDefault();
-            if (await onSubmit(value)) onClose();
-          }}
-        >
-          {dialog.action !== "create" && <p className="files-dialog-name">{dialog.item.name}</p>}
-          {dialog.action === "create" || dialog.action === "rename" ? (
-            <label>
+          {body && <p>{body}</p>}
+          {named && (
+            <label className="app-dialog-field">
               Name
               <input
                 data-autofocus
                 value={value}
-                onChange={(e) => setValue(e.target.value)}
-                required
+                onChange={(event) => setValue(event.target.value)}
+                // Typing replaces the name and keeps the file's ending.
+                onFocus={(event) => {
+                  const end = event.target.value.lastIndexOf(".");
+                  const file = dialog.action === "rename" && dialog.item.kind === "files";
+                  event.target.setSelectionRange(
+                    0,
+                    file && end > 0 ? end : event.target.value.length
+                  );
+                }}
+                autoComplete="off"
                 maxLength={200}
                 disabled={busy}
               />
             </label>
-          ) : dialog.action === "move" ? (
-            <label>
-              Destination
-              <select
-                data-autofocus
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
-                disabled={busy}
-              >
-                <option value="">All files</option>
-                {moveDestinations(folders, dialog.item).map((folder) => (
-                  <option value={folder.id} key={folder.id}>
-                    {breadcrumbs(folders, folder.id)
-                      .map((f) => f.name)
-                      .join(" / ")}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : (
-            <p className="files-muted">
-              {dialog.action === "trash"
-                ? "Move this item and its contents to Trash? You can restore them for 30 days. Storage remains in use until permanent deletion."
-                : dialog.action === "delete"
-                  ? "This permanently deletes this item and its contents. It cannot be undone. Storage is released after cleanup finishes."
-                  : "Restore this item? If its original parent folder is unavailable, it returns to All files."}
-            </p>
           )}
-          {error && <ErrorBanner message={error} />}
-          <footer>
-            <button type="button" className="btn-base btn-ghost" disabled={busy} onClick={onClose}>
-              Cancel
-            </button>
-            <button
-              className={`btn-base ${danger ? "files-danger" : "btn-primary"}`}
-              disabled={
-                busy ||
-                ((dialog.action === "create" || dialog.action === "rename") && !value.trim())
-              }
-            >
-              {busy
-                ? "Saving…"
-                : dialog.action === "create"
-                  ? "Create folder"
-                  : dialog.action === "move"
-                    ? "Move here"
-                    : dialog.action === "rename"
-                      ? "Save name"
-                      : dialog.action === "delete"
-                        ? "Delete permanently"
-                        : dialog.action === "trash"
-                          ? "Move to Trash"
-                          : "Restore"}
-            </button>
-          </footer>
-        </form>
-      </motion.section>
+          {dialog.action === "move" && (
+            <div className="folder-tree" role="radiogroup" aria-label="Destination">
+              {[
+                { id: "", name: "All files", depth: 0 },
+                ...folderTree(moveDestinations(folders, dialog.item)).map(({ folder, depth }) => ({
+                  id: folder.id,
+                  name: folder.name,
+                  depth,
+                })),
+              ].map((place) => (
+                <label key={place.id} style={{ paddingLeft: 10 + Math.min(place.depth, 6) * 22 }}>
+                  <input
+                    type="radio"
+                    name="destination"
+                    className="sr-only"
+                    data-autofocus={place.id === value || undefined}
+                    checked={place.id === value}
+                    onChange={() => setValue(place.id)}
+                    disabled={busy}
+                  />
+                  <FolderMark />
+                  <span>{place.name}</span>
+                  {place.id === (dialog.item.parent ?? "") ? (
+                    <small>Here now</small>
+                  ) : (
+                    place.id === value && <LineIcon name="tick" weight={2.4} />
+                  )}
+                </label>
+              ))}
+            </div>
+          )}
+          <ErrorBanner className="mt-4" message={error} />
+        </div>
+        <footer>
+          <button
+            type="button"
+            className="app-button is-quiet"
+            data-autofocus={danger || undefined}
+            disabled={busy}
+            onClick={onClose}
+          >
+            Cancel
+          </button>
+          <button
+            className={`app-button ${danger ? "is-danger" : ""}`}
+            disabled={busy || unchanged}
+          >
+            {busy ? "Saving…" : submit}
+          </button>
+        </footer>
+      </motion.form>
     </motion.div>
   );
 }

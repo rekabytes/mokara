@@ -3,7 +3,7 @@ import { useCallback, useDeferredValue, useEffect, useRef, useState } from "reac
 import { api } from "@/lib/api";
 import type { FileList, FileQuery } from "@/lib/api-types";
 import { useAsyncError } from "@/hooks/useAsyncError";
-import type { FileDialog } from "./file-model";
+import { uploadProblem, type FileChange } from "./file-model";
 export type Upload = {
   id: string;
   file: File;
@@ -11,6 +11,8 @@ export type Upload = {
   progress: number;
   status: "queued" | "uploading" | "processing" | "done" | "failed";
   error?: string;
+  /** Refused before sending, so sending it again can't help. */
+  refused?: boolean;
 };
 export function useFiles(teamId: string) {
   const [data, setData] = useState<FileList | null>(null);
@@ -96,24 +98,30 @@ export function useFiles(teamId: string) {
     }
   };
   const addUploads = (files: File[]) => {
-    const entries: Upload[] = files.map((file) => ({
-      id: crypto.randomUUID(),
-      file,
-      folderId: query.folder_id ?? null,
-      progress: 0,
-      status: "queued",
-    }));
-    setUploads((rows) => [...rows, ...entries]);
+    const limit = data?.usage.file_limit_bytes ?? null;
+    const entries: Upload[] = files.map((file) => {
+      const problem = uploadProblem(file, limit);
+      return {
+        id: crypto.randomUUID(),
+        file,
+        folderId: query.folder_id ?? null,
+        progress: 0,
+        status: problem ? "failed" : "queued",
+        ...(problem ? { error: problem, refused: true } : {}),
+      };
+    });
+    // Finished rows make way for the new ones; anything unfinished stays.
+    setUploads((rows) => [...rows.filter((r) => r.status !== "done"), ...entries]);
     // Sequential per selection keeps progress predictable and avoids buffering
     // a whole directory's files on the API server at once.
     void (async () => {
       for (const entry of entries) {
         if (lifetime.current?.signal.aborted) break;
-        await upload(entry);
+        if (!entry.refused) await upload(entry);
       }
     })();
   };
-  const act = async (dialog: FileDialog, value: string) => {
+  const act = async (change: FileChange, value = "") => {
     if (pending.current) return false;
     pending.current = true;
     setBusy(true);
@@ -121,18 +129,18 @@ export function useFiles(teamId: string) {
     try {
       const result = await run(
         async () => {
-          if (dialog.action === "create")
+          if (change.action === "create")
             return api.createFolder(teamId, value.trim(), query.folder_id ?? null);
-          const { item } = dialog;
-          if (dialog.action === "rename")
+          const { item } = change;
+          if (change.action === "rename")
             return item.kind === "files"
               ? api.updateFile(teamId, item.id, { name: value.trim() })
               : api.updateFolder(teamId, item.id, { name: value.trim() });
-          if (dialog.action === "move")
+          if (change.action === "move")
             return item.kind === "files"
               ? api.updateFile(teamId, item.id, { folder_id: value || null })
               : api.updateFolder(teamId, item.id, { parent_id: value || null });
-          return api.manageFileItem(teamId, item.kind, item.id, dialog.action);
+          return api.manageFileItem(teamId, item.kind, item.id, change.action);
         },
         { signal: lifetime.current?.signal, loginFrom: "/files" }
       );
@@ -145,7 +153,10 @@ export function useFiles(teamId: string) {
     }
   };
   return {
+    /** The directory on screen; null until the one asked for has arrived. */
     data: dataKey === directoryKey ? data : null,
+    /** The last answer, whichever directory it was for: folders, usage, role. */
+    drive: data,
     query,
     setQuery,
     search,
@@ -161,7 +172,7 @@ export function useFiles(teamId: string) {
     uploads,
     addUploads,
     retry: upload,
-    clearCompleted: () => setUploads((rows) => rows.filter((r) => r.status !== "done")),
+    clearUploads: () => setUploads([]),
     busy,
     act,
   };

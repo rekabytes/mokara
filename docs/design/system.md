@@ -6,10 +6,14 @@ the Tailwind v4 `@theme` block. Use these names everywhere — never invent a
 one-off hex, shadow, or radius in a component.
 
 > **Stack:** Tailwind v4 (no `tailwind.config.*`) + the small set of `@utility`
-> recipes in `globals.css`. Don't reach for inline styles or per-component CSS
-> modules.
+> recipes in `globals.css`. Don't reach for inline styles or CSS modules.
 
 ---
+
+> **Signed-in app:** the values below are the `@theme` defaults. The app
+> replaces many of them on `body:has(:is(.app-shell, .app-boot))` in
+> `globals.css`; see §1.1. The token names stay the same, so utilities and
+> recipes work in both places.
 
 ## 1 · Color tokens
 
@@ -66,6 +70,25 @@ All names are auto-registered as Tailwind utilities: `bg-{name}`, `text-{name}`,
 | `prio-low`    | `#94a3b8`                | Low priority (gray)     |
 | `pill-bg`     | `rgba(148,163,184,0.16)` | Default pill background |
 
+### 1.1 · Signed-in app
+
+Scoped to `<body>`, because menus and dialogs are portalled there and need the
+same values as the page.
+
+| Token                      | Value                   | Use for                                      |
+| -------------------------- | ----------------------- | -------------------------------------------- |
+| `accent`                   | `#4f46e5`               | Sidebar and page background, primary buttons |
+| `accent-ink`               | `#3730a3`               | Text on `accent-soft` and on white buttons   |
+| `ink` · `ink-muted`        | `#14122b` · `#56546f`   | Text                                         |
+| `ink-faint`                | `#6b6a84`               | Dates, labels, placeholders                  |
+| `mist`                     | `#eff0fe`               | Selected row, open menu, hover on white      |
+| `side`                     | `#f8f8fd`               | Task panel and form footer                   |
+| `rail-ink` · `rail-shade`  | `#eceaff` · translucent | Sidebar text, and its hover and open states  |
+| `control`                  | `#8e8da6`               | Outline of an empty checkbox or switch       |
+| `prio` · `in-progress`     | `#4a4868` · `#c27a10`   | Priority bars, the In progress mark          |
+| `scrim`                    | `rgba(28,20,104,0.5)`   | Behind dialogs                               |
+| `shadow-menu/sheet/dialog` | see `globals.css`       | Menus, the white sheet, dialogs              |
+
 ---
 
 ## 2 · Radius
@@ -117,39 +140,11 @@ canonical class names — no arbitrary values unless genuinely needed.
 | `gap-6` | 24px  | Page-level section spacing     |
 | `gap-9` | 36px  | Page hero → body               |
 
-### Page padding convention
+### Page padding
 
-```
-<main className="px-[clamp(1.5rem,4vw,3rem)] pt-4 pb-16 max-[800px]:pt-[4rem]">
-```
-
-| Slot         | Value                      | Notes                             |
-| ------------ | -------------------------- | --------------------------------- |
-| `main` `px-` | `clamp(1.5rem, 4vw, 3rem)` | Responsive gutter                 |
-| `main` `pt-` | `4` (16px)                 | Aligns with sidebar MOKARA row    |
-| `main` `pb-` | `16` (64px)                | Footer breathing room             |
-| `<aside>`    | `pt-5 pr-4 pb-5 pl-5`      | 20px top, 16px right, 20px bottom |
-
-### Sidebar brand row
-
-```jsx
-<div className="mb-3">
-  {" "}
-  {/* no divider — divider was removed intentionally */}
-  <Link className="inline-flex w-fit items-center gap-[0.55rem] rounded-xl px-[0.7rem] py-[0.4rem]">
-    <span className="block size-2 rounded-full bg-accent shadow-[0_0_0_4px_var(--color-accent-soft)]" />
-    <span className="text-[0.82rem] font-bold tracking-[0.06em] text-ink">MOKARA</span>
-  </Link>
-</div>
-```
-
-### Page breadcrumb row
-
-```jsx
-<div className="flex items-center justify-between border-b border-border-soft py-1">
-  {/* breadcrumb + star on the left, action icons on the right */}
-</div>
-```
+`.app-page` in `app/(app)/shell.css` sets the gutter: 32px on desktop, 16px at
+800px and below. Tasks, mDrive, Support, Analytics, UAT, Team and Settings fill the sheet (`.work-page`) and set their own
+padding.
 
 ---
 
@@ -187,7 +182,7 @@ Buttons are never used bare — always pair `btn-base` with one color variant.
 
 Both apply `--radius-card`, `--shadow-card`, `--color-surface`, and
 `--color-border-soft`. Use `card` for floating elements (login card, task
-composer), `panel-card` for sticky panels (team sidebar).
+composer), `panel-card` for sticky panels.
 
 ### Field
 
@@ -205,8 +200,7 @@ state is set globally in `@layer base` (accent border + 4px accent-soft ring).
 ```
 
 Default `pill` is `pill-bg` + `ink-muted` text. Override bg/text for status
-variants — see the task row in `app/(app)/tasks/page.tsx` for examples
-(`STATUS_PILL` map).
+variants.
 
 ### Badge
 
@@ -222,23 +216,21 @@ variants — see the task row in `app/(app)/tasks/page.tsx` for examples
 <aside class="glass-blur">…</aside>
 ```
 
-Standalone `backdrop-filter` for cases that aren't a card (the sidebar).
+Standalone `backdrop-filter` for cases that aren't a card.
 
 ---
 
 ## 7 · Typography
 
-| Element                | Style                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------ |
-| Page title (`<h1>`)    | `clamp(1.6rem, 4vw, 2.1rem)` · `font-bold` · `tracking-[-0.025em]` · `leading-tight` |
-| Section title (`<h2>`) | `1rem` · `font-bold` · `tracking-[-0.01em]`                                          |
-| Body                   | `0.95rem` · `font-medium`                                                            |
-| Small / hint           | `0.78rem` · `font-semibold` · uppercase + `tracking-[0.06em]` for labels             |
-| Eyebrow                | `0.78rem` · `font-semibold` · uppercase · `ink-faint` · `tracking-[0.08em]`          |
+| Element                | Style                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| Page title (`<h1>`)    | Set by `.page-header` in `app/(app)/shell.css`; use `components/PageHeader.tsx` |
+| Section title (`<h2>`) | `1rem` · `font-bold` · `tracking-[-0.01em]`                                     |
+| Body                   | `0.95rem` · `font-medium`                                                       |
+| Small / hint           | `0.78rem` · `font-semibold` · uppercase + `tracking-[0.06em]` for labels        |
+| Eyebrow                | `0.78rem` · `font-semibold` · uppercase · `ink-faint` · `tracking-[0.08em]`     |
 
-Title uses `clamp()` so it scales smoothly between 1.6rem (mobile) and 2.1rem
-(desktop). Eyebrows above titles are the established hero pattern (see
-`Mokara › Tasks` pages).
+The app uses Instrument Sans throughout.
 
 ---
 
@@ -248,20 +240,85 @@ Title uses `clamp()` so it scales smoothly between 1.6rem (mobile) and 2.1rem
 - **Hover on card / row lift** → `-translate-y-[2px]` + `shadow-lift` + `border-strong`.
 - **Disabled button** → handled inside `btn-base` (`:disabled` selector). Don't add manual `opacity-45` outside the button utilities.
 - **Focused input** → handled globally in `@layer base` (accent ring).
-- **Selected nav link** → `bg-surface-solid text-ink shadow-[0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_var(--color-border-soft)]` + accent-colored icon.
+- **Selected nav link** → white row with accent text (`.rail-*` in `shell.css`).
+- **Expand/collapse** → a chevron, never the browser's default triangle.
 
 ---
 
 ## 9 · Established page patterns
 
-### Linear-inspired list page (`app/(app)/tasks/page.tsx`)
+### Tasks (`app/(app)/tasks/`)
 
-- **Top bar:** breadcrumb row (`py-1`, `border-b`) → filter chips row → status groups
-- **Group header:** chevron + name + count, hover-revealed `+` button on right
-- **Rows:** `checkbox · priority glyph · short ID · status glyph · title · date · hover actions`
-- **Inline add:** per-group `+` opens a focused row at the bottom of the group; Enter saves, Esc cancels; row stays focused for rapid entry
-- **Filters:** `Active · Today · This week · Done` chips control which groups/tasks are visible
-- **Sort:** `Manual · Priority · Due date` dropdown
+- **Header:** page name, open count, bell, New task.
+- **Tools row:** `Active · Today · This week · Done`, then `Sort by`.
+- **Groups:** chevron, name, count.
+- **Rows:** `checkbox · title · project · assignee · priority bars · date`. Clicking a row opens the task panel; on phones the project and date move under the title.
+- **Task panel:** docks beside the list, floats over it at 1100px and below, and fills the screen on phones.
+- **Property menus:** `property-menus.tsx` is used by both the panel (`look="row"`) and the New task form (`look="chip"`). They are popovers on desktop and bottom sheets on phones.
+
+### mDrive (`app/(app)/files/`)
+
+- **Header:** page name, bell, New folder, Upload files (icons only on phones, hidden in Trash).
+- **Tools row:** `Files · Trash`, search, type, sort, list or grid. On phones search and type take a second line.
+- **Path:** shown only inside a folder, with chevrons between names.
+- **Rows:** `thumbnail · name · added by · size or item count · date · …`, folders first.
+- **File panel:** same place and behavior as the task panel. Full size opens over the window on a dark ground.
+- **Line under the list:** counts, and the owner's storage, which opens a breakdown.
+
+### Support (`app/(app)/support/`)
+
+- **Header:** page name, open count, bell, Add website (owner only; icon on phones).
+- **Tools row:** `Inbox · Resolved · Websites`, search, and a website filter once there are two websites.
+- **Inbox groups:** Open, In progress, Waiting for customer. Resolved is one plain list.
+- **Rows:** `initial · customer · subject and first words · assignee · priority bars · age`. In a narrow list the customer moves under the subject.
+- **Ticket panel:** details list, conversation, then the reply box, which stays at the bottom. Customer messages are white, team replies `accent-soft`, notes amber with a **Note** tag.
+- **Website editor:** form on the left, the real customer card as a live preview on the right.
+
+### Analytics (`app/(app)/analytics/`)
+
+- **Tools row:** `Overview · Timeline · KPIs`, with the period menu on Overview and the date controls on Timeline.
+- **Overview:** one large number, three small ones, the activity chart, then tasks that need attention beside today's totals.
+- **Activity chart:** new tasks `#b5b4ca`, finished tasks `accent`, one axis. Pointer or arrow keys show a day's numbers, and the same data is available as a table.
+- **Timeline:** groups run Late, In progress, Not started, Finished. The key under it explains every mark and wraps when it doesn't fit.
+- **KPIs:** Results you record, then Progress from tasks. A row opens the KPI in the side panel, where check-ins and changes live.
+
+### UAT (`app/(app)/uat/`)
+
+- The app says **test**, never "flow". `flow` stays in the API, the database and MCP tool names.
+- **Tools row:** `All · Failing · Passing · Not run` and search.
+- **Rows:** grouped by website: `result mark · name and ID · one bar per step · result · age`.
+- **Test page:** run menu, result box, then the steps. The chosen step opens beside them with what was expected, what happened and the screenshot.
+- **Result colors:** passed `success`, failed `danger`, blocked `warning`, always with a mark and a word.
+- **Full-size viewer:** over the window on a dark ground: Fit, 100%, 200%, arrow keys between steps.
+
+### Team (`app/(app)/teams/[id]/`)
+
+- **Header:** logo, team name, bell, `…` for the logo and leaving, then Invite or New project.
+- **People:** `initial · name and username · open tasks · role · joined`, then who is invited. The line under the list shows places used; its menu explains whose plan pays for them.
+- **Projects:** grouped Team, Yours, then one group per teammate. Archived ones are folded at the end.
+- KPIs are not here. Create them under Analytics.
+
+### Settings (`app/(app)/settings/`)
+
+- **Tools row:** `Profile · Sign-in · Plan · GitHub · Agents`. The tab is in the address (`/settings#plan`), so link to the tab you mean.
+- Profile and Sign-in use a title on the left and the controls on the right. A form saves with its own button; switches save at once.
+- **Plan:** numbers come from the billing API. Prices and perks sit in `billing-copy.ts` and have to match the pricing page.
+- An agent opens in the side panel with everything it is allowed to do.
+
+### Customer support pages (`app/ticket-form`, `app/support-ticket`)
+
+- One card, `components/support/TicketCard.tsx` with `ticket-card.css` (`.ct-*`). The band uses the website's color; Mokara appears only as "Powered by Mokara".
+- `supportTheme` in `lib/support-model.ts` sets `--ct-brand`, `--ct-on-brand` and `--ct-link`. Never put the brand color on small text directly: `--ct-link` is the version that stays readable on white.
+- The form asks one thing at a time: topic, details, contact. Errors sit under their field and take focus.
+- The private ticket page shows `Received · In progress · Resolved`, whose turn it is, the conversation, and files.
+
+### List-and-panel pages (`app/(app)/work.css`)
+
+- Tasks, mDrive, Support, Analytics, UAT, Team and Settings share `.work-*` for the layout, `.app-props` for the details list, `.app-meter`, and `.app-dialog` for small questions.
+- Menus are `components/PropertyMenu.tsx`: one choice (`MenuItem`) or commands (`MenuAction`).
+- Confirmations name the item, say what happens, and put focus on Cancel (`components/ConfirmDialog.tsx`).
+- Lists of people, projects, devices and agents use `.work-rows` with `.work-row`; `--cols` sets the columns and `--line` where the hairline starts.
+- `components/TeamTile.tsx` is the one workspace mark: the logo, or the first letter.
 
 ### Auth pages (`app/login`, `app/signup`)
 
@@ -274,11 +331,11 @@ Title uses `clamp()` so it scales smoothly between 1.6rem (mobile) and 2.1rem
 - Centered, max-width 420px, generous vertical padding.
 - Brand pill at top, then title + subtitle, then form fields, then full-width `btn-primary`, then footer link.
 
-### Glass sidebar (`components/AppShell.tsx`)
+### App shell (`components/AppShell.tsx`, `app/(app)/shell.css`)
 
-- 260px desktop / 280px drawer mobile (slides from left on `<800px`).
-- `sticky top-0 h-screen flex flex-col pt-5 pr-4 pb-5 pl-5 border-r border-border-soft glass-blur`.
-- Brand row at top, `<nav class="mb-auto">` in the middle, user + logout at the bottom separated by `border-t`.
+- An indigo page with the sidebar on it, and a white sheet (`.app-main`) that scrolls on its own.
+- The sidebar has the brand, the workspace switcher, navigation, and the account menu (Settings, What's new, Log out).
+- At 800px and below the sheet fills the screen and the sidebar slides in from the left.
 
 ---
 
@@ -286,6 +343,5 @@ Title uses `clamp()` so it scales smoothly between 1.6rem (mobile) and 2.1rem
 
 - ❌ Hard-coded hex colors (`#6366f1`, `#0f172a`, …) — use the token names.
 - ❌ Custom shadow strings — use `--shadow-*` tokens.
-- ❌ Per-component CSS files or `style={{ … }}` for layout/spacing.
+- ❌ `style={{ … }}` for layout/spacing. A route may own one stylesheet for a dense screen (`tasks.css`, `files.css`); everything else uses utilities.
 - ❌ `max-w-[1100px]` on `main` — was removed intentionally to let content fill the column.
-- ❌ New `border-b` rules without consulting this doc — currently reserved for: top bar (page-level), sidebar footer (user section).

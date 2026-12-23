@@ -61,3 +61,6 @@ stage with rail thumbnails and a full-size viewer with zoom.
 Version 0.2.25 (23 December 2026) redesigns the public site, docs, legal pages
 and footer, adds the Product and Agents pages, and merges overlapping MCP tools
 from 78 to 62 with former names still callable.
+Version 0.2.26 (23 December 2026) redesigns the signed-in app, login, signup and
+customer ticket pages, moves task KPI management to Analytics, makes workspace
+logos free on every plan, and adds the `support_messages.from_customer` migration.

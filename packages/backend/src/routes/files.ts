@@ -120,7 +120,7 @@ fileRoutes.get(
     ];
     const account = await storageAccountForTeam(teamId);
     if (!account) return c.json({ error: "not_found", message: "Workspace not found." }, 404);
-    const [files, total, ownerUsed, workspaceUsed] = await Promise.all([
+    const [files, total, folderFiles, ownerUsed, workspaceUsed] = await Promise.all([
       prisma.workspaceFile.findMany({
         where,
         orderBy,
@@ -128,11 +128,24 @@ fileRoutes.get(
         take: FILE_PAGE_SIZE,
       }),
       prisma.workspaceFile.count({ where }),
+      prisma.workspaceFile.groupBy({
+        by: ["folderId"],
+        where: { teamId, trashedAt: null, folderId: { not: null } },
+        _count: { _all: true },
+      }),
       usedBytesOfOwner(account.ownerId),
       usedBytes(teamId),
     ]);
+    // What a folder shows when it is opened: its own files and folders, one level.
+    const items = new Map(folderFiles.map((row) => [row.folderId, row._count._all]));
+    for (const folder of folders)
+      if (folder.parentId && !folder.trashedAt)
+        items.set(folder.parentId, (items.get(folder.parentId) ?? 0) + 1);
     return c.json({
-      folders: folders.map((f) => folderDto(f, userId, role)),
+      folders: folders.map((f) => ({
+        ...folderDto(f, userId, role),
+        item_count: items.get(f.id) ?? 0,
+      })),
       files: files.map((f) => fileDto(f, userId, role)),
       total,
       page: query.page,

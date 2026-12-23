@@ -1,32 +1,27 @@
 "use client";
-import { PageHeader } from "@/components/PageHeader";
 import { ErrorBanner } from "@/components/ErrorBanner";
+import { PageHeader } from "@/components/PageHeader";
 import { useContainers } from "@/lib/containers";
 import { UatWorkspace } from "./UatWorkspace";
 
-export function UatPage({
-  endpoint,
-  skillUrl,
-}: {
-  endpoint: string | null;
-  skillUrl: string | null;
-}) {
+export type AgentSetup = { endpoint: string | null; skillUrl: string | null };
+
+export function UatPage(setup: AgentSetup) {
   const { selected, error } = useContainers();
+  if (selected) return <UatWorkspace key={selected.id} teamId={selected.id} setup={setup} />;
   return (
-    <>
-      <PageHeader>UAT</PageHeader>
-      {error && <ErrorBanner message={error.message} />}
-      {selected ? (
-        <UatWorkspace
-          key={selected.id}
-          teamId={selected.id}
-          name={selected.name}
-          endpoint={endpoint}
-          skillUrl={skillUrl}
-        />
-      ) : (
-        <p role="status">Loading your workspace…</p>
-      )}
-    </>
+    <div className="work-page">
+      <section className="work-list" aria-label="UAT">
+        <div className="work-head">
+          <PageHeader>UAT</PageHeader>
+          <ErrorBanner message={error?.message} />
+          {!error && (
+            <p className="work-none work-wait" role="status">
+              Loading your tests…
+            </p>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }

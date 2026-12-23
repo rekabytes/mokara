@@ -28,6 +28,9 @@ export function DescriptionField({
     else setDraft(value);
   }
 
+  const length = draft.trim().length;
+  const nearLimit = length > TASK_DESCRIPTION_MAX_CHARACTERS * 0.9;
+
   if (editing) {
     return (
       <>
@@ -52,31 +55,24 @@ export function DescriptionField({
             }
           }}
           aria-label="Task description (Markdown supported)"
-          aria-describedby="task-description-limit"
-          aria-invalid={draft.trim().length > TASK_DESCRIPTION_MAX_CHARACTERS}
+          aria-describedby={nearLimit ? "task-description-limit" : undefined}
+          aria-invalid={length > TASK_DESCRIPTION_MAX_CHARACTERS}
           rows={8}
-          placeholder="Add description…"
-          className="mt-3 min-h-[10rem] shrink-0 w-full resize-y rounded-md border border-[var(--color-border-soft)] bg-white px-2.5 py-2 text-[0.92rem] leading-[1.5] text-[var(--color-ink)] outline-none focus:border-[var(--color-accent)]"
+          placeholder="Add a description"
+          className="task-desc-input"
         />
-        <p
-          id="task-description-limit"
-          role="status"
-          className="mt-1 text-[0.7rem] text-[var(--color-ink-muted)]"
-        >
-          {draft.trim().length.toLocaleString()} /{" "}
-          {TASK_DESCRIPTION_MAX_CHARACTERS.toLocaleString()} characters. Shorten the description to
-          save if it exceeds the limit.
-        </p>
+        {nearLimit && (
+          <p id="task-description-limit" role="status" className="task-limit">
+            {length.toLocaleString()} of {TASK_DESCRIPTION_MAX_CHARACTERS.toLocaleString()}{" "}
+            characters
+          </p>
+        )}
       </>
     );
   }
 
   return (
-    <section
-      className="mt-3 shrink-0 min-w-0"
-      data-tour="drawer-description"
-      aria-label="Description"
-    >
+    <section className="task-desc" data-tour="drawer-description" aria-label="Description">
       {value ? (
         <div
           onClick={(event) => {
@@ -88,31 +84,19 @@ export function DescriptionField({
               return;
             startEdit();
           }}
-          className="-mx-2 cursor-text rounded-md px-2 py-1.5 text-[0.92rem] leading-[1.6] text-[var(--color-ink)] hover:bg-[var(--color-surface-2)]"
+          className="task-desc-text"
         >
           <TaskMarkdown>{value}</TaskMarkdown>
         </div>
-      ) : (
-        <button
-          type="button"
-          onClick={startEdit}
-          className="text-[0.92rem] text-[var(--color-ink-faint)]"
-        >
-          Add description…
-        </button>
-      )}
-      <div className="mt-1 flex items-center gap-2 text-[0.7rem] text-[var(--color-ink-muted)]">
-        {value && (
-          <button
-            type="button"
-            onClick={startEdit}
-            className="cursor-pointer rounded px-1 py-0.5 hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
-          >
-            Edit description
-          </button>
-        )}
-        <span>Markdown supported</span>
-      </div>
+      ) : null}
+      {/* With text, this is the keyboard's way in; it shows on focus. */}
+      <button
+        type="button"
+        onClick={startEdit}
+        className={value ? "task-desc-edit" : "task-desc-add"}
+      >
+        {value ? "Edit description" : "Add a description"}
+      </button>
     </section>
   );
 }

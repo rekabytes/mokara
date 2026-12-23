@@ -160,6 +160,7 @@ export type KpiProgress = {
   id: string;
   name: string;
   owner_username: string;
+  owner_name: string;
   task_count: number;
   weight_sum: number;
   progress: number; // 0–100
@@ -391,8 +392,10 @@ export type WorkspaceFile = {
   trashed_at: string | null;
   can_manage: boolean;
 };
+/** A folder in the directory listing, with what is directly inside it. */
+export type ListedFolder = WorkspaceFolder & { item_count: number };
 export type FileList = {
-  folders: WorkspaceFolder[];
+  folders: ListedFolder[];
   files: WorkspaceFile[];
   total: number;
   page: number;

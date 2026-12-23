@@ -19,3 +19,7 @@ export function isDismissedReleases(value: unknown): value is Record<string, str
 export function hasNewRelease(dismissed: Record<string, string>, userId: string, version: string) {
   return !Object.hasOwn(dismissed, userId) || dismissed[userId] !== version;
 }
+/** A release someone joined on or after is not news to them. */
+export function releasedAfterJoining(release: Pick<Release, "date">, joinedAt: string) {
+  return release.date > joinedAt.slice(0, 10);
+}

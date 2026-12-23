@@ -1,0 +1,494 @@
+/* The signed-in frame: indigo sidebar, white work area. Loaded by the (app)
+   layout; the markup is components/AppShell, AccountMenu, ContainerSwitcher
+   and PageHeader. Phone rules for the frame are at the end of the file. */
+.app-boot {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.app-boot-mark {
+  width: 34px;
+  height: 34px;
+  color: #fff;
+}
+.app-mark {
+  display: block;
+  flex: none;
+  background: currentColor;
+  mask: url("/mokara-mark.svg") center / contain no-repeat;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  height: 100dvh;
+}
+.app-main {
+  position: relative;
+  min-width: 0;
+  margin: 10px 10px 10px 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+  border-radius: 20px;
+  background: var(--color-surface-solid);
+  box-shadow: var(--shadow-sheet);
+}
+.app-page {
+  padding: 0 32px 56px;
+}
+/* Tasks and mDrive fill the sheet and scroll their own list (work.css). */
+.app-main:has(.work-page) {
+  overflow: hidden;
+}
+.app-main:has(.work-page) .app-page {
+  height: 100%;
+  padding: 0;
+}
+
+/* Sidebar */
+.app-navigation {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 20px 12px 14px;
+  color: #fff;
+}
+.app-rail-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.app-rail-art .app-mark {
+  position: absolute;
+  left: -250px;
+  bottom: -96px;
+  width: 640px;
+  height: 640px;
+  color: var(--color-rail-mark);
+}
+.app-navigation :is(a, button):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.app-navigation .rail-menu :is(a, button):focus-visible {
+  outline-color: var(--color-accent);
+  outline-offset: -2px;
+}
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+.app-brand .app-mark {
+  width: 28px;
+  height: 28px;
+}
+.app-nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  /* Room for the focus ring inside the scroller. */
+  margin: 0 -4px;
+  padding: 4px;
+}
+.app-nav a {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 11px;
+  min-height: 40px;
+  padding: 0 11px;
+  border-radius: 11px;
+  color: var(--color-rail-ink);
+  font-weight: 500;
+  transition:
+    background 0.16s var(--ease-snap),
+    color 0.16s var(--ease-snap);
+}
+.app-nav a:hover {
+  background: var(--color-rail-shade);
+  color: #fff;
+}
+.app-nav a[aria-current] {
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+.app-nav-plate {
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(20, 18, 43, 0.16);
+}
+.app-nav a > :not(.app-nav-plate) {
+  position: relative;
+}
+.app-nav hr {
+  flex: none;
+  margin: 10px 11px;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+/* Workspace switcher and account row share one button and one menu. */
+.rail-switch {
+  position: relative;
+  margin: 18px 0 16px;
+}
+.rail-account {
+  position: relative;
+  margin-top: 12px;
+}
+.rail-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s var(--ease-snap);
+}
+.rail-switch .rail-button {
+  background: var(--color-rail-shade);
+}
+.rail-button:is(:hover, [aria-expanded="true"]) {
+  background: var(--color-rail-shade-strong);
+}
+.rail-button > span:not(.rail-tile) {
+  flex: 1;
+  min-width: 0;
+}
+.rail-button :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rail-button b {
+  font-weight: 600;
+}
+.rail-button small {
+  color: var(--color-rail-ink);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+.rail-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-accent-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  object-fit: cover;
+}
+.rail-tile.is-person {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.rail-menu .rail-tile {
+  background: var(--color-accent);
+  color: #fff;
+}
+.rail-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  cursor: default;
+}
+.rail-menu {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 16;
+  padding: 6px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow-menu);
+  color: var(--color-ink);
+}
+.rail-switch .rail-menu {
+  top: calc(100% + 6px);
+}
+.rail-account .rail-menu {
+  bottom: calc(100% + 6px);
+}
+.rail-menu-scroll {
+  max-height: min(320px, 50dvh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.rail-menu :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 4px 10px;
+  border-radius: 9px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.rail-menu :is(a, button):hover,
+.rail-menu [aria-current] {
+  background: var(--color-mist);
+}
+.rail-menu button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.rail-menu-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rail-menu small {
+  margin-left: auto;
+  color: var(--color-ink-faint);
+  font-size: 0.82rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.rail-menu hr {
+  margin: 6px 4px;
+  border: 0;
+  border-top: 1px solid var(--color-border-soft);
+}
+.rail-menu .is-new {
+  color: var(--color-accent);
+  font-size: 0.94rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Page heading, one row on every app page */
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 0 14px;
+}
+.page-header h1 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  /* Descenders are clipped at this tight a line height without the padding. */
+  padding-bottom: 0.1em;
+  font-size: 2.05rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.page-header h1 span {
+  margin-left: 10px;
+  color: var(--color-ink-faint);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.app-icon-button {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition: background 0.16s var(--ease-snap);
+}
+.app-icon-button:is(:hover, [aria-expanded="true"]) {
+  background: var(--color-mist);
+  color: var(--color-ink);
+}
+.app-icon-button b {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+.app-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: 11px;
+  background: var(--color-accent);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: pointer;
+  transition: background 0.16s var(--ease-snap);
+}
+.app-button:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+.app-button.is-quiet {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--color-border-strong);
+  color: var(--color-accent-ink);
+}
+.app-button.is-quiet:hover:not(:disabled) {
+  background: var(--color-mist);
+}
+.app-button.is-danger {
+  background: var(--color-danger);
+}
+.app-button.is-danger:hover:not(:disabled) {
+  background: #9f1239;
+}
+.app-button:disabled {
+  background: var(--color-accent-soft);
+  box-shadow: none;
+  color: #5a55b0;
+  cursor: not-allowed;
+}
+.app-main :is(a, button, h2, [tabindex]):focus-visible,
+[data-dropdown-menu] button:focus-visible,
+:is(.new-task, .app-dialog) button:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
+}
+
+.app-nav-toggle,
+.app-nav-close,
+.app-nav-shade {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .app-shell {
+    display: block;
+    height: auto;
+    min-height: 100dvh;
+  }
+  body:has(.app-navigation[data-open="true"]) {
+    overflow: hidden;
+  }
+  .app-main {
+    min-height: 100dvh;
+    margin: 0;
+    overflow: visible;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .app-page {
+    padding: 0 16px max(24px, env(safe-area-inset-bottom));
+  }
+  .app-main:has(.work-page) .app-page {
+    height: 100dvh;
+  }
+  .app-shell:has(.app-navigation[data-open="true"]) .app-main {
+    pointer-events: none;
+  }
+  .app-nav-toggle {
+    position: absolute;
+    top: 10px;
+    left: 8px;
+    z-index: 2;
+    display: grid;
+  }
+  .app-icon-button {
+    width: 44px;
+    height: 44px;
+  }
+  .app-icon-button b {
+    top: 7px;
+    right: 6px;
+  }
+  .page-header {
+    gap: 4px;
+    min-height: 64px;
+    padding: 10px 0;
+    padding-left: 38px;
+  }
+  .page-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .app-navigation {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    width: 284px;
+    max-width: calc(100vw - 48px);
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+    background: var(--color-accent);
+    transform: translateX(-102%);
+    visibility: hidden;
+    transition:
+      transform 0.22s var(--ease-snap),
+      visibility 0.22s;
+  }
+  .app-navigation[data-open="true"] {
+    transform: none;
+    visibility: visible;
+  }
+  .app-nav-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    display: block;
+    width: 100%;
+    background: rgba(20, 18, 43, 0.4);
+  }
+  .app-nav-close {
+    position: absolute;
+    top: 12px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .app-nav a,
+  .rail-menu :is(a, button) {
+    min-height: 44px;
+  }
+}

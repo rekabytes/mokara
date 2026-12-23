@@ -1,13 +1,13 @@
 # Business KPIs
 
-Business KPIs are available on Analytics and the Team page. They record actual
+Business KPIs are available on Analytics. They record actual
 business measurements alongside the existing weighted-task KPIs. This work does
 not convert existing KPIs or change their calculation, task links, ownership,
 visibility, deletion rules or existing MCP responses.
 
 ## Using business KPIs
 
-1. Open Business KPIs and choose New KPI.
+1. Open Analytics, choose KPIs, then New KPI.
 2. Create a personal goal, or, as the workspace owner, choose Team for a workspace
    that already has a teammate. Personal goals are visible only to their owner.
 3. Choose Number, Percentage or Money, with a starting value, target and period.
@@ -18,7 +18,7 @@ visibility, deletion rules or existing MCP responses.
 5. Check in with an absolute measured result and its observation date, optionally
    explaining the result. MYR 5,000 means the measured total is MYR 5,000, not that
    another MYR 5,000 should be added.
-6. Open History to review the original goal, check-ins, names, notes and changes
+6. Open the KPI and choose Show who changed what to review the original goal, check-ins, names, notes and changes
    to ownership, contributors or archived state. Archive a goal to stop new
    check-ins while retaining its results.
 
@@ -158,11 +158,10 @@ compatible.
 
 ## Phase three: linked reporting periods
 
-Choose More → Reporting periods on a KPI card to open a side-by-side comparison of the selected goal and its
-linked previous and next periods. Navigate those links to review older periods.
-Each column shows its dates, accountable owner, starting value, actual recorded
-result, target, attainment and latest observation. Different targets and missing
-results remain explicit. A comparison in percentage points describes attainment,
+On Analytics, an open KPI shows its result, target and percentage beside the
+period before, with links to the neighboring periods.
+
+Different targets and missing results remain explicit. A comparison in percentage points describes attainment,
 not a ranking of business performance. Shorter or unfinished periods may not be
 comparable to completed periods.
 

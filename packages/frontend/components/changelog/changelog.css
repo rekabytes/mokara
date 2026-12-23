@@ -55,7 +55,7 @@
   box-shadow: var(--shadow-lift);
 }
 .release-modal::backdrop {
-  background: rgba(15, 23, 42, 0.3);
+  background: var(--color-scrim);
 }
 .release-modal-header {
   display: flex;
@@ -86,21 +86,8 @@
   color: var(--color-ink-muted);
   cursor: pointer;
 }
-.release-dismiss:hover,
-.release-sidebar-button:hover {
+.release-dismiss:hover {
   background: var(--color-surface-2);
-}
-.release-sidebar-button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  border-radius: 10px;
-  font-size: 0.82rem;
-  color: var(--color-ink-muted);
-  cursor: pointer;
 }
 .release-history {
   max-height: min(65dvh, 580px);

@@ -292,18 +292,18 @@ Output: a "Phase 0 decisions" block appended to this PRD — value + date each.
 
 **1.4 Workspace logo/icon**
 
-- Goal: per-workspace image — the visible Starter perk.
+- Goal: per-workspace image. It was planned as a Starter perk; every plan has it,
+  and the pricing page no longer lists it.
 - BUILT: `teams.logo_key` / `logo_bytes` / `logo_type` (three columns, not an
   attachments row: a logo has no uploader-visible history, exactly one object
   per workspace, and hangs off the container not a task). `logo_bytes` exists
   so `lib/quota.ts` can honestly count it against the owner's shared account storage.
   `has_logo: boolean` on team responses (not a URL — the client builds
-  `/api/teams/:id/logo`), leader-only PUT/DELETE, served `no-cache` so a
-  replaced logo shows on the next load.
+  `/api/teams/:id/logo`), leader-only PUT/DELETE, served `no-cache`. After a
+  change the client adds a version to the address, so open pages show it too.
 - Reuses 1.3's plumbing (`putObject`/`getObjectBytes`/`deleteObject`) but not
-  its table. Frontend: `ContainerIcon` in the switcher (logo over kind glyph)
-  - `LogoCard` at the head of the team page's right rail — deliberately NOT in
-    the breadcrumb bar, which stays a verbatim copy app-wide (§8 house rule).
+  its table. Frontend: `TeamTile` in the switcher, on the
+  Team page and in Settings. The Team page's `…` menu sets and removes it.
 - Done when: leader sets and removes it; members see it everywhere the
   workspace is named.
 

@@ -1,45 +1,82 @@
 "use client";
-import { useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { api } from "@/lib/api";
-import type { SupportConfig } from "@/lib/support-types";
-import { supportButtonStyle } from "@/lib/support-model";
-import { useAsyncError } from "@/hooks/useAsyncError";
-import { manualError } from "@/lib/errors";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 import { ErrorBanner } from "@/components/ErrorBanner";
-import { TicketRequestFields, TicketContactFields } from "@/components/support/ticket-fields";
 import { SupportVerification } from "@/components/support/SupportVerification";
+import { TicketBand, TicketCard, TicketStart, TicketSteps } from "@/components/support/TicketCard";
+import type { TicketTopic } from "@/components/support/ticket-topics";
+import { useAsyncError } from "@/hooks/useAsyncError";
+import { api } from "@/lib/api";
+import { manualError } from "@/lib/errors";
+import type { SupportConfig } from "@/lib/support-types";
+import { AttachmentPicker, type PendingFile } from "./AttachmentPicker";
+import { TicketField } from "./TicketField";
+import { TicketSent, type CreatedTicket } from "./TicketSent";
 
-type PendingFile = { file: File; id: string; done: boolean };
+const EMPTY = { subject: "", details: "", area: "", name: "", email: "" };
+type Values = typeof EMPTY;
+type Errors = Partial<Record<keyof Values, string>>;
+type Step = "topic" | "details" | "contact";
+const FILE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"];
+
 export function TicketForm({ config }: { config: SupportConfig }) {
   const { run, error, setError, clearError } = useAsyncError();
+  const [step, setStep] = useState<Step>("topic");
+  const [topic, setTopic] = useState<TicketTopic | null>(null);
+  const [values, setValues] = useState(EMPTY),
+    [errors, setErrors] = useState<Errors>({});
   const [files, setFiles] = useState<PendingFile[]>([]),
     [busy, setBusy] = useState(false);
   const [token, setToken] = useState<string>(),
     [verification, setVerification] = useState(0);
-  const [created, setCreated] = useState<{
-    id: string;
-    reference: string;
-    url: string;
-    email: string;
-  } | null>(null);
+  const [created, setCreated] = useState<CreatedTicket | null>(null);
+  // One id per version of the ticket: a retry after a lost answer finds the
+  // ticket it already made, and any edit starts a new one.
   const requestId = useRef<string | null>(null),
-    pending = useRef(false);
-  const theme: CSSProperties & { "--color-accent": string } = {
-    "--color-accent": config.site.accent,
+    pending = useRef(false),
+    moved = useRef(false);
+
+  // Focus follows the customer to the new step. The first page load keeps it
+  // where it was, so an embedded form never takes over the website.
+  const arrive = useCallback((node: HTMLElement | null) => {
+    if (!node || !moved.current) return;
+    node.querySelector<HTMLElement>("input, textarea, button")?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, []);
+  const go = (next: Step) => {
+    moved.current = true;
+    clearError();
+    setErrors({});
+    setToken(undefined);
+    setStep(next);
   };
+  const edit = (key: keyof Values, value: string) => {
+    requestId.current = null;
+    setValues((old) => ({ ...old, [key]: value }));
+    setErrors((old) => ({ ...old, [key]: undefined }));
+  };
+  function check(form: HTMLFormElement, rules: Errors) {
+    const found: Errors = {};
+    for (const [key, message] of Object.entries(rules) as [keyof Values, string][]) {
+      const value = values[key].trim();
+      if (key === "email" ? !/^\S+@\S+\.\S+$/.test(value) : !value) found[key] = message;
+    }
+    setErrors(found);
+    const first = Object.keys(found)[0];
+    if (!first) return true;
+    form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    return false;
+  }
   const addFiles = (selected: File[]) => {
     clearError();
     if (
       files.length + selected.length > config.max_files ||
-      selected.some(
-        (f) =>
-          f.size > config.max_file_bytes ||
-          !["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"].includes(
-            f.type
-          )
-      )
+      selected.some((file) => file.size > config.max_file_bytes || !FILE_TYPES.includes(file.type))
     ) {
-      setError(manualError("Choose up to 3 images or PDFs, no larger than 3 MB each."));
+      setError(
+        manualError(
+          `Choose up to ${config.max_files} images or PDFs, no larger than ${Math.round(config.max_file_bytes / 1024 ** 2)} MB each.`
+        )
+      );
       return;
     }
     setFiles((old) => [
@@ -47,43 +84,49 @@ export function TicketForm({ config }: { config: SupportConfig }) {
       ...selected.map((file) => ({ file, id: crypto.randomUUID(), done: false })),
     ]);
   };
-  async function uploadRemaining(ticket: { id: string; url: string }) {
+  async function once(work: () => Promise<void>) {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    clearError();
+    try {
+      await work();
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+  async function uploadRemaining(ticket: CreatedTicket) {
     const capability = new URL(ticket.url).hash.slice(1);
     for (const item of files.filter((f) => !f.done)) {
       const uploaded = await run(() =>
         api.uploadSupportFile(ticket.id, capability, item.id, item.file)
       );
-      if (!uploaded) return false;
+      if (!uploaded) return;
       setFiles((old) => old.map((f) => (f.id === item.id ? { ...f, done: true } : f)));
     }
-    return true;
   }
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending.current) return;
-    pending.current = true;
-    setBusy(true);
-    clearError();
-    const data = new FormData(event.currentTarget),
-      field = (name: string) => String(data.get(name) ?? "");
-    requestId.current ??= crypto.randomUUID();
-    try {
+  const submit = (form: HTMLFormElement, about: TicketTopic) =>
+    once(async () => {
+      requestId.current ??= crypto.randomUUID();
+      const id = requestId.current;
       const result = await run(() =>
         api.submitSupportTicket(config.site.id, {
-          request_id: requestId.current ?? "",
-          subject: field("subject"),
-          details: field("details"),
-          request_type: field("request_type"),
-          area: field("area"),
-          customer_name: field("customer_name"),
-          customer_email: field("customer_email"),
-          website: field("website"),
+          request_id: id,
+          subject: values.subject.trim(),
+          details: values.details.trim(),
+          request_type: about.type,
+          area: values.area.trim(),
+          customer_name: values.name.trim(),
+          customer_email: values.email.trim(),
+          website: String(new FormData(form).get("website") ?? ""),
           turnstile_token: token,
         })
       );
       if (!result) {
+        // A verification answer works once.
         setToken(undefined);
-        setVerification((v) => v + 1);
+        setVerification((n) => n + 1);
         return;
       }
       const ticket = {
@@ -92,179 +135,181 @@ export function TicketForm({ config }: { config: SupportConfig }) {
         url: result.ticket_url,
         email: result.ticket.customer_email,
       };
+      moved.current = true;
       setCreated(ticket);
+      window.scrollTo(0, 0);
       await uploadRemaining(ticket);
-    } finally {
-      pending.current = false;
-      setBusy(false);
-    }
-  }
-  const remaining = files.filter((f) => !f.done);
+    });
+  const restart = () => {
+    setCreated(null);
+    setFiles([]);
+    setTopic(null);
+    setValues((old) => ({ ...EMPTY, name: old.name, email: old.email }));
+    requestId.current = null;
+    go("topic");
+  };
+  const brand = config.site;
+  const field = (key: keyof Values) => ({
+    name: key,
+    value: values[key],
+    error: errors[key],
+    disabled: busy,
+    onChange: (value: string) => edit(key, value),
+  });
+
   if (created)
     return (
-      <section className="support-card" style={theme} aria-live="polite">
-        <div className="support-check">
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden="true"
-          >
-            <path d="m5 12 4 4L19 6" />
-          </svg>
-        </div>
-        <h1>Ticket submitted</h1>
-        <p className="support-muted">Ticket reference</p>
-        <p className="text-xl font-mono break-all">{created.reference}</p>
-        <p>
-          Your confirmation email is queued for{" "}
-          <strong className="font-medium break-all">{created.email}</strong>.
-        </p>
-        <p className="support-muted">
-          You can follow progress and reply using your private ticket link.
-        </p>
-        {error && <ErrorBanner message={error.message} />}{" "}
-        {remaining.length > 0 && (
-          <div className="support-drop">
-            <p>
-              {remaining.length} attachment{remaining.length === 1 ? "" : "s"} still need uploading.
-              Your ticket has already been saved.
-            </p>
-            <button
-              type="button"
-              className="btn-base btn-ghost"
-              disabled={busy}
-              onClick={async () => {
-                if (pending.current) return;
-                pending.current = true;
-                setBusy(true);
-                clearError();
-                try {
-                  await uploadRemaining(created);
-                } finally {
-                  pending.current = false;
-                  setBusy(false);
-                }
-              }}
-            >
-              Retry attachments
-            </button>
-          </div>
-        )}
-        <div className="support-actions mt-6">
-          <a
-            className="btn-base btn-primary"
-            style={supportButtonStyle(config.site.accent, config.site.button_text_color)}
-            href={created.url}
-            target="_blank"
-            rel="noreferrer"
-          >
-            View ticket
-          </a>
-          <button
-            className="btn-base btn-ghost"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              setCreated(null);
-              setFiles([]);
-              requestId.current = null;
-              setToken(undefined);
-              setVerification((v) => v + 1);
-              clearError();
+      <TicketCard brand={brand}>
+        <TicketSent
+          brand={brand}
+          ticket={created}
+          remaining={files.filter((f) => !f.done).length}
+          busy={busy}
+          error={error?.message}
+          onRetry={() => void once(() => uploadRemaining(created))}
+          onAnother={restart}
+        />
+      </TicketCard>
+    );
+  if (step === "topic" || !topic || !config.available)
+    return (
+      <TicketCard brand={brand}>
+        <div key="topic" ref={arrive}>
+          <TicketStart
+            brand={brand}
+            greeting={brand.greeting}
+            available={config.available}
+            selected={topic?.type}
+            onPick={(next) => {
+              if (next !== topic) requestId.current = null;
+              setTopic(next);
+              go("details");
             }}
-          >
-            Submit another ticket
-          </button>
+          />
         </div>
-        <p className="support-muted support-divider mt-6">Powered by Mokara</p>
-      </section>
+      </TicketCard>
+    );
+  if (step === "details")
+    return (
+      <TicketCard brand={brand}>
+        <TicketBand brand={brand} title={topic.question} />
+        <form
+          key="details"
+          className="ct-body"
+          noValidate
+          onSubmit={(event: FormEvent<HTMLFormElement>) => {
+            event.preventDefault();
+            if (
+              check(event.currentTarget, {
+                subject: "Add a few words so we know what this is.",
+                details: "Tell us a little more.",
+                area: "Tell us where to look.",
+              })
+            )
+              go("contact");
+          }}
+        >
+          <TicketSteps step={2} onBack={() => go("topic")} />
+          <div ref={arrive}>
+            <TicketField
+              {...field("subject")}
+              label="In a few words"
+              placeholder={topic.subject}
+              maxLength={200}
+            />
+            <TicketField
+              {...field("details")}
+              label="The details"
+              placeholder={topic.details}
+              note="Never include passwords or card details."
+              maxLength={10000}
+              long
+            />
+            <TicketField
+              {...field("area")}
+              label="Which part of our site?"
+              placeholder="Checkout, orders, my account"
+              maxLength={100}
+            />
+          </div>
+          <AttachmentPicker
+            files={files}
+            maxFiles={config.max_files}
+            maxBytes={config.max_file_bytes}
+            accept={FILE_TYPES.join(",")}
+            onAdd={addFiles}
+            onRemove={(id) => {
+              clearError();
+              setFiles((old) => old.filter((item) => item.id !== id));
+            }}
+          />
+          <ErrorBanner className="mt-3" message={error?.message} />
+          <div className="ct-end">
+            <button className="ct-button">Continue</button>
+          </div>
+        </form>
+      </TicketCard>
     );
   return (
-    <section className="support-card" style={theme}>
-      <p className="support-muted mb-3">{config.site.name}</p>
-      <h1>Submit a support ticket</h1>
-      <p className="support-muted mb-6">{config.site.greeting}</p>
-      {!config.available && (
-        <ErrorBanner message="This business cannot receive tickets right now. Please contact them directly." />
-      )}
-      {error && <ErrorBanner message={error.message} />}
+    <TicketCard brand={brand}>
+      <TicketBand brand={brand} title="Where should we reply?" />
       <form
-        className="support-form"
-        onSubmit={submit}
-        onChange={() => {
-          requestId.current = null;
+        key="contact"
+        className="ct-body"
+        noValidate
+        onSubmit={(event: FormEvent<HTMLFormElement>) => {
+          event.preventDefault();
+          if (
+            check(event.currentTarget, {
+              name: "Add your name.",
+              email: "Enter an email we can reply to.",
+            })
+          )
+            void submit(event.currentTarget, topic);
         }}
       >
-        <fieldset
-          disabled={busy || !config.available}
-          className="support-form border-0 min-w-0 p-0 m-0"
-        >
-          <TicketRequestFields />
-          <div
-            className="support-drop"
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              if (!busy) addFiles(Array.from(e.dataTransfer.files));
-            }}
-          >
-            <label className="support-field">
-              Attach screenshots or files
-              <input
-                type="file"
-                multiple
-                accept="image/png,image/jpeg,image/gif,image/webp,application/pdf"
-                onChange={(e) => {
-                  addFiles(Array.from(e.currentTarget.files ?? []));
-                  e.currentTarget.value = "";
-                }}
-              />
-              <span className="support-muted">Optional · up to 3 images or PDFs · 3 MB each</span>
-            </label>
-            <div className="support-actions mt-3">
-              {files.map((f) => (
-                <span className="support-chip max-w-full" key={f.id}>
-                  <span className="truncate">{f.file.name}</span>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${f.file.name}`}
-                    onClick={() => setFiles((old) => old.filter((item) => item.id !== f.id))}
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
+        <TicketSteps step={3} onBack={busy ? undefined : () => go("details")} />
+        <div className="ct-pair" ref={arrive}>
+          <TicketField {...field("name")} label="Your name" autoComplete="name" maxLength={100} />
+          <TicketField
+            {...field("email")}
+            label="Email address"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            maxLength={254}
+          />
+        </div>
+        <p className="ct-hint">We only use your email for this ticket.</p>
+        <div className="ct-review">
+          <div>
+            <b>{values.subject}</b>
+            <p>{values.details}</p>
           </div>
-          <TicketContactFields />
-          <label className="support-honeypot" aria-hidden="true">
-            Leave empty
-            <input name="website" tabIndex={-1} autoComplete="off" />
-          </label>
-          {config.protection.required && (
+          <button type="button" disabled={busy} onClick={() => go("details")}>
+            Edit
+          </button>
+        </div>
+        <label className="ct-trap" aria-hidden="true">
+          Leave empty
+          <input name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+        {config.protection.required && (
+          <div className="ct-verify">
             <SupportVerification
               key={verification}
               siteKey={config.protection.site_key}
               onToken={setToken}
             />
-          )}
-          <div className="support-actions support-divider justify-between">
-            <span className="support-muted">Powered by Mokara</span>
-            <button
-              type="submit"
-              className="btn-base btn-primary"
-              style={supportButtonStyle(config.site.accent, config.site.button_text_color)}
-              disabled={busy || (config.protection.required && !token)}
-            >
-              {busy ? "Submitting…" : "Submit ticket"}
-            </button>
           </div>
-        </fieldset>
+        )}
+        <ErrorBanner className="mt-3" message={error?.message} />
+        <div className="ct-end">
+          <button className="ct-button" disabled={busy || (config.protection.required && !token)}>
+            {busy ? "Submitting…" : "Submit ticket"}
+          </button>
+        </div>
       </form>
-    </section>
+    </TicketCard>
   );
 }

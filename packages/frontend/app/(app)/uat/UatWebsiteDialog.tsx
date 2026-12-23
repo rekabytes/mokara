@@ -1,125 +1,75 @@
 "use client";
 import { useState } from "react";
-import { api } from "@/lib/api";
+import { AppDialog } from "@/components/AppDialog";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { useAsyncError } from "@/hooks/useAsyncError";
-import { UAT_ENVIRONMENTS, type UatEnvironment, type UatWebsite } from "@/lib/uat";
-import { ENVIRONMENT_LABELS } from "./uat-model";
-import { UatDialog } from "./UatDialog";
+import { api } from "@/lib/api";
+import type { UatWebsite, UatWebsiteDraft } from "@/lib/uat";
+import { DeleteButton } from "./DeleteButton";
+import { trimmed, UatWebsiteFields, websiteProblem } from "./UatWebsiteFields";
+import { count } from "./uat-model";
 
 export function UatWebsiteDialog({
   teamId,
   website,
-  flowCount,
+  tests,
   onClose,
   onSaved,
 }: {
   teamId: string;
   website: UatWebsite;
-  flowCount: number;
+  tests: number;
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const [name, setName] = useState(website.name),
-    [url, setUrl] = useState(website.base_url),
-    [environment, setEnvironment] = useState<UatEnvironment>(website.environment);
-  const [busy, setBusy] = useState(false),
-    [confirmDelete, setConfirmDelete] = useState(false);
-  const { run, error } = useAsyncError();
-
+  const [draft, setDraft] = useState<UatWebsiteDraft>({
+    name: website.name,
+    base_url: website.base_url,
+    environment: website.environment,
+  });
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const { run, error, clearError } = useAsyncError();
   async function act(work: () => Promise<unknown>) {
     setBusy(true);
-    const done = await run(work);
+    clearError();
+    const done = await run(work, { loginFrom: "/uat" });
     setBusy(false);
     if (done) onSaved();
   }
-
+  function save() {
+    const wrong = websiteProblem(draft);
+    setProblem(wrong);
+    if (!wrong) void act(() => api.updateUatWebsite(teamId, website.id, trimmed(draft)));
+  }
   return (
-    <UatDialog
-      title={`Edit ${website.name}`}
-      description="Changing the address points every flow on this website at the new one."
+    <AppDialog
+      size="medium"
+      title="Edit website"
+      help="A new address applies to every test on this website."
       busy={busy}
+      onSubmit={save}
       onClose={onClose}
-      onSubmit={() =>
-        act(() =>
-          api.updateUatWebsite(teamId, website.id, {
-            name: name.trim(),
-            base_url: url.trim(),
-            environment,
-          })
-        )
-      }
       footer={
         <>
-          {confirmDelete ? (
-            <button
-              type="button"
-              className="btn-base btn-ghost btn-danger"
-              disabled={busy}
-              onClick={() => act(() => api.deleteUatWebsite(teamId, website.id))}
-            >
-              {flowCount === 0
-                ? "Delete website"
-                : `Delete website and ${flowCount} ${flowCount === 1 ? "flow" : "flows"}`}
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="btn-base btn-ghost"
-              disabled={busy}
-              onClick={() => setConfirmDelete(true)}
-            >
-              Delete
-            </button>
-          )}
-          <span className="uat-grow" />
-          <button type="button" className="btn-base btn-ghost" disabled={busy} onClick={onClose}>
+          <DeleteButton
+            sure={tests ? `Delete website and ${count(tests, "test")}` : "Delete website"}
+            busy={busy}
+            onDelete={() => void act(() => api.deleteUatWebsite(teamId, website.id))}
+          />
+          <button type="button" className="app-button is-quiet" disabled={busy} onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" className="btn-base btn-primary" disabled={busy || !name.trim()}>
+          <button className="app-button" disabled={busy}>
             {busy ? "Saving…" : "Save"}
           </button>
         </>
       }
     >
-      <div className="uat-grid-2">
-        <label className="uat-label">
-          Website name
-          <input
-            className="field"
-            value={name}
-            maxLength={80}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </label>
-        <label className="uat-label">
-          Environment
-          <select
-            className="field"
-            value={environment}
-            onChange={(event) => {
-              const value = UAT_ENVIRONMENTS.find((item) => item === event.target.value);
-              if (value) setEnvironment(value);
-            }}
-          >
-            {UAT_ENVIRONMENTS.map((item) => (
-              <option key={item} value={item}>
-                {ENVIRONMENT_LABELS[item]}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <label className="uat-label">
-        Base URL
-        <input
-          className="field uat-mono"
-          type="url"
-          value={url}
-          onChange={(event) => setUrl(event.target.value)}
-        />
-      </label>
-      <ErrorBanner message={error?.message} />
-    </UatDialog>
+      <fieldset disabled={busy}>
+        <UatWebsiteFields value={draft} onChange={setDraft} />
+      </fieldset>
+      <ErrorBanner className="mt-4" message={problem ?? error?.message} />
+    </AppDialog>
   );
 }

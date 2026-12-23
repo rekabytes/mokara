@@ -24,7 +24,7 @@ must belong to that workspace. Every operation and retry rechecks access.
 
 Existing grants receive **no new permissions**. Request the new scopes through a
 new OAuth consent flow and have the user approve them, or create a new manual
-connection in Settings → AI connections. Access-token scopes remain restricted by
+connection in Settings → Agents. Access-token scopes remain restricted by
 both the token and its parent grant; refresh does not expand consent.
 
 Claims take a generic `client_id` label and stable `installation_id` UUID. This

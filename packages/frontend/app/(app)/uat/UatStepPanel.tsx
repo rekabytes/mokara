@@ -1,17 +1,10 @@
 "use client";
-import { useState } from "react";
-import { api } from "@/lib/api";
+import Image from "next/image";
+import { LineIcon } from "@/components/LineIcon";
+import { PanelContent } from "@/components/SidePanel";
 import type { UatFlowDetail, UatRunDetail, UatStepResult, UatStepStatus } from "@/lib/uat";
-import { diffWords, type DiffPart } from "./uat-model";
-import { StatusPill } from "./UatBits";
-
-export type StepView = {
-  position: number;
-  action: string;
-  expected: string;
-  result: UatStepResult | null;
-  state: UatStepStatus | "running" | "pending" | "unreached" | "earlier";
-};
+import type { Shot } from "./UatShotViewer";
+import { diffWords, logLevel, STEP_WORDS, type DiffPart, type StepView } from "./uat-model";
 
 const ISSUE_ERRORS: Record<string, string> = {
   github_repository_forbidden: "You no longer have access to that repository. Pick another one.",
@@ -20,97 +13,113 @@ const ISSUE_ERRORS: Record<string, string> = {
   github_connection_required: "Connect GitHub in Settings, then try again.",
 };
 
+/** Each step starts at its top. Runs when the title mounts. */
+const toTop = (node: HTMLElement | null) =>
+  node?.closest(".work-detail-body")?.scrollTo({ top: 0 });
+
 export function UatStepPanel({
   view,
   total,
   flow,
   run,
-  teamId,
-  onPrompt,
+  shot,
+  onStep,
+  onRun,
   onFileIssue,
   onOpenShot,
+  onClose,
 }: {
   view: StepView;
   total: number;
   flow: UatFlowDetail;
   run: UatRunDetail | null;
-  teamId: string | null;
-  onPrompt: (fromStep: number | null) => void;
-  onFileIssue: ((position: number) => void) | null;
-  onOpenShot: (position: number) => void;
+  shot: Shot | null;
+  onStep: (position: number) => void;
+  onRun: (fromStep: number) => void;
+  onFileIssue: () => void;
+  onOpenShot: () => void;
+  onClose: () => void;
 }) {
-  const result = view.result;
-  const problem = result?.status === "failed" || result?.status === "blocked";
+  const { position, result, state } = view;
+  const problem = state === "failed" || state === "blocked";
   const issue = result?.issue ?? null;
-  const canFile = problem && onFileIssue && (!issue || issue.status === "failed");
-
+  // An edited test may no longer have this step to start from.
+  const canRun =
+    run?.status !== "running" &&
+    (result !== null || state === "unreached") &&
+    position <= flow.steps.length;
+  const canFile = problem && (!issue || issue.status === "failed");
   return (
-    <div className="uat-panel">
-      <div className="uat-panel-head">
-        <div className="min-w-0">
-          <p className="uat-eyebrow">
-            Step {view.position} of {total}
-          </p>
-          <h2>{view.action}</h2>
-          {result && <StatusPill status={result.status} label={STATUS_LABELS[result.status]} />}
-        </div>
-        <div className="uat-actions">
+    <PanelContent
+      label="Step"
+      onClose={onClose}
+      top={
+        <div className="work-detail-top">
+          <span className="uat-place">
+            Step {position} of {total}
+          </span>
           <button
             type="button"
-            className="btn-base btn-ghost btn-small"
-            onClick={() => onPrompt(view.position)}
+            className="app-icon-button"
+            aria-label="Previous step"
+            disabled={position <= 1}
+            onClick={() => onStep(position - 1)}
           >
-            Re-run from here
+            <LineIcon name="back" size={17} weight={2.2} />
           </button>
+          <button
+            type="button"
+            className="app-icon-button"
+            aria-label="Next step"
+            disabled={position >= total}
+            onClick={() => onStep(position + 1)}
+          >
+            <LineIcon name="forward" size={17} weight={2.2} />
+          </button>
+          <button type="button" className="app-icon-button" aria-label="Close" onClick={onClose}>
+            <LineIcon name="close" size={18} weight={2} />
+          </button>
+        </div>
+      }
+    >
+      <h2 key={position} ref={toTop}>
+        {view.action}
+      </h2>
+      <p className="uat-state uat-result" data-state={state}>
+        {STEP_WORDS[state]}
+      </p>
+      {(canFile || canRun) && (
+        <div className="work-buttons">
           {canFile && (
-            <button
-              type="button"
-              className="btn-base btn-primary btn-small"
-              onClick={() => onFileIssue(view.position)}
-            >
-              {flow.open_issue ? "Report to GitHub" : "File GitHub issue"}
+            <button type="button" className="app-button" onClick={onFileIssue}>
+              File GitHub issue
+            </button>
+          )}
+          {canRun && (
+            <button type="button" className="app-button is-quiet" onClick={() => onRun(position)}>
+              {result ? "Run again from here" : "Run from here"}
             </button>
           )}
         </div>
-      </div>
-
+      )}
       {issue && <IssueNotice issue={issue} />}
-
-      {result ? (
-        <div className="uat-evidence">
-          <Outcome view={view} result={result} />
-          {result.has_screenshot && run && teamId && (
-            <Stage
-              key={view.position}
-              src={api.uatScreenshotUrl(teamId, run.id, view.position)}
-              url={result.observed_url}
-              box={result.box}
-              tone={result.status}
-              alt={`Screenshot of step ${view.position}: ${view.action}`}
-              onOpen={() => onOpenShot(view.position)}
-            />
-          )}
-        </div>
+      <Outcome view={view} />
+      {!result && <Waiting view={view} run={run} />}
+      {shot ? (
+        <Screenshot key={shot.src} shot={shot} onOpen={onOpenShot} />
       ) : (
-        <Waiting view={view} hasRun={run !== null} onPrompt={() => onPrompt(null)} />
+        result?.observed_url && (
+          <p className="uat-page">
+            Page:{" "}
+            <a href={result.observed_url} target="_blank" rel="noreferrer noopener">
+              {result.observed_url}
+            </a>
+          </p>
+        )
       )}
-      {result && !result.has_screenshot && result.observed_url && (
-        <p className="uat-muted">
-          Page:{" "}
-          <a
-            className="uat-mono"
-            href={result.observed_url}
-            target="_blank"
-            rel="noreferrer noopener"
-          >
-            {result.observed_url}
-          </a>
-        </p>
-      )}
-
       {result && result.log.length > 0 && (
         <section>
-          <p className="uat-eyebrow">Console and network</p>
+          <h3>Browser errors and requests</h3>
           <pre className="uat-log">
             {result.log.map((line, index) => (
               <span key={index} data-level={logLevel(line)}>
@@ -121,213 +130,150 @@ export function UatStepPanel({
           </pre>
         </section>
       )}
-    </div>
+    </PanelContent>
   );
 }
 
-const STATUS_LABELS: Record<UatStepStatus, string> = {
-  passed: "Passed",
-  failed: "Failed",
-  blocked: "Blocked",
-  skipped: "Skipped",
+const NOTE_TITLES: Record<UatStepStatus, string> = {
+  passed: "What happened",
+  failed: "What happened",
+  blocked: "Why the agent stopped",
+  skipped: "Why it was skipped",
 };
 
-function logLevel(line: string) {
-  if (/\b(error|exception|uncaught|failed)\b|\s5\d\d\b/i.test(line)) return "error";
-  if (/\b(warn|warning)\b|\s4\d\d\b/i.test(line)) return "warn";
-  return "info";
-}
-
-function Outcome({ view, result }: { view: StepView; result: UatStepResult }) {
-  if (result.status === "failed" && view.expected && result.note) {
-    const [expected, observed] = diffWords(view.expected, result.note);
-    return (
-      <div className="uat-compare">
-        <div className="uat-compare-box" data-kind="expected">
-          <p className="uat-compare-label">Expected</p>
-          <p>
-            <Diff parts={expected} kind="add" />
-          </p>
-        </div>
-        <div className="uat-compare-box" data-kind="failed">
-          <p className="uat-compare-label">Observed</p>
-          <p>
-            <Diff parts={observed} kind="del" />
-          </p>
-        </div>
-      </div>
-    );
-  }
+function Outcome({ view: { expected, result } }: { view: StepView }) {
+  const note = result?.note;
+  if (!expected && !note) return null;
+  // Only a failure has a difference worth pointing at.
+  const [wanted, got] =
+    result?.status === "failed" && expected && note ? diffWords(expected, note) : [null, null];
   return (
-    <div className="uat-compare" data-single={!view.expected || !result.note}>
-      {view.expected && (
-        <div className="uat-compare-box" data-kind="expected">
-          <p className="uat-compare-label">Expected</p>
-          <p>{view.expected}</p>
+    <dl className="uat-outcome" data-single={!expected || !note || undefined}>
+      {expected && (
+        <div>
+          <dt>Expected</dt>
+          <dd>{wanted ? <Words parts={wanted} /> : expected}</dd>
         </div>
       )}
-      {result.note && (
-        <div className="uat-compare-box" data-kind={result.status}>
-          <p className="uat-compare-label">
-            {result.status === "blocked"
-              ? "Why the agent stopped"
-              : result.status === "failed"
-                ? "Observed"
-                : "Agent note"}
-          </p>
-          <p>{result.note}</p>
+      {result && note && (
+        <div data-got="">
+          <dt>{NOTE_TITLES[result.status]}</dt>
+          <dd>{got ? <Words parts={got} /> : note}</dd>
         </div>
       )}
-    </div>
+    </dl>
   );
 }
 
-function Diff({ parts, kind }: { parts: DiffPart[]; kind: "add" | "del" }) {
-  return parts.map((part, index) =>
-    part.changed ? (
-      <mark key={index} data-kind={kind}>
-        {part.text}
-      </mark>
-    ) : (
-      <span key={index}>{part.text}</span>
-    )
+/** Neighbouring changed words share one highlight. */
+function Words({ parts }: { parts: DiffPart[] }) {
+  const joined: DiffPart[] = [];
+  parts.forEach((part, index) => {
+    const last = joined.at(-1);
+    const changed =
+      part.changed || (!part.text.trim() && !!last?.changed && !!parts[index + 1]?.changed);
+    if (last && last.changed === changed) last.text += part.text;
+    else joined.push({ text: part.text, changed });
+  });
+  return joined.map((part, index) =>
+    part.changed ? <mark key={index}>{part.text}</mark> : <span key={index}>{part.text}</span>
   );
 }
 
 function IssueNotice({ issue }: { issue: NonNullable<UatStepResult["issue"]> }) {
-  if (issue.status === "filing") return <p className="uat-notice">Filing the GitHub issue…</p>;
   if (issue.status === "failed")
     return (
-      <p className="uat-notice" data-tone="danger">
-        The GitHub issue could not be filed.{" "}
-        {(issue.error && ISSUE_ERRORS[issue.error]) ?? "Try again from this step."}
+      <p className="uat-issue" data-bad="">
+        The GitHub issue wasn’t filed. {(issue.error && ISSUE_ERRORS[issue.error]) ?? "Try again."}
       </p>
     );
   return (
-    <p className="uat-notice">
-      {issue.status === "commented" ? "Added to GitHub issue" : "Filed GitHub issue"}{" "}
-      {issue.url ? (
-        <a href={issue.url} target="_blank" rel="noreferrer noopener">
-          #{issue.number}
-        </a>
+    <p className="uat-issue">
+      <Image src="/auth/github.svg" width={16} height={16} alt="" />
+      {issue.status === "filing" ? (
+        "Filing the GitHub issue…"
       ) : (
-        `#${issue.number}`
+        <span>
+          {issue.status === "commented" ? "Added to issue " : "Filed as issue "}
+          {issue.url ? (
+            <a href={issue.url} target="_blank" rel="noreferrer noopener">
+              #{issue.number}
+            </a>
+          ) : (
+            `#${issue.number}`
+          )}
+        </span>
       )}
     </p>
   );
 }
 
-function Waiting({
-  view,
-  hasRun,
-  onPrompt,
+function Waiting({ view, run }: { view: StepView; run: UatRunDetail | null }) {
+  const text: Partial<Record<StepView["state"], string>> = {
+    running: "The result and screenshot show up here when the agent reports them.",
+    waiting: "This step runs after the ones before it.",
+    unreached: run?.failed_step
+      ? `The run stopped at step ${run.failed_step}, before this one.`
+      : "The run stopped before this step.",
+    earlier: `This run started at step ${run?.from_step}.`,
+    untried: "Your agent hasn’t tried this step yet.",
+  };
+  return <p className="uat-waiting">{text[view.state]}</p>;
+}
+
+function Screenshot({ shot, onOpen }: { shot: Shot; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      className="uat-shot"
+      aria-label="Open the screenshot at full size"
+      onClick={onOpen}
+    >
+      <span className="uat-address">
+        <span>{shot.url?.replace(/^https?:\/\//, "") ?? "Screenshot"}</span>
+        <em>
+          <LineIcon name="expand" size={14} weight={2} />
+          Full size
+        </em>
+      </span>
+      <ShotPicture shot={shot} />
+    </button>
+  );
+}
+
+/** The picture with the agent's outline around what it checked. The outline is
+ * in fractions of the image. */
+export function ShotPicture({
+  shot,
+  width,
+  onSize,
 }: {
-  view: StepView;
-  hasRun: boolean;
-  onPrompt: () => void;
+  shot: Shot;
+  width?: number;
+  onSize?: (size: { width: number; height: number }) => void;
 }) {
-  const copy =
-    view.state === "running"
-      ? {
-          title: "The agent is on this step",
-          body: "The result appears here as soon as it reports.",
+  const { box } = shot;
+  return (
+    <span className="uat-picture" style={{ width }}>
+      <img
+        src={shot.src}
+        alt={`Screenshot of step ${shot.position}: ${shot.action}`}
+        onLoad={({ currentTarget: image }) =>
+          onSize?.({ width: image.naturalWidth, height: image.naturalHeight })
         }
-      : view.state === "unreached"
-        ? { title: "Not reached", body: "The run stopped before this step." }
-        : view.state === "earlier"
-          ? { title: "Not in this run", body: "This run started from a later step." }
-          : hasRun
-            ? { title: "Waiting for the agent", body: "This step runs after the earlier ones." }
-            : { title: "Not run yet", body: "Copy the run prompt and paste it into your agent." };
-  return (
-    <div className="uat-state-box">
-      <h3>{copy.title}</h3>
-      <p className="uat-muted">{copy.body}</p>
-      {!hasRun && (
-        <button type="button" className="btn-base btn-primary btn-small" onClick={onPrompt}>
-          Copy run prompt
-        </button>
+      />
+      {box && (
+        <i
+          data-state={shot.status}
+          aria-hidden="true"
+          style={{
+            left: `${box.x * 100}%`,
+            top: `${box.y * 100}%`,
+            width: `${box.width * 100}%`,
+            height: `${box.height * 100}%`,
+          }}
+        />
       )}
-      {view.expected && (
-        <p className="uat-muted">
-          <b>Expect:</b> {view.expected}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function Stage({
-  src,
-  url,
-  box,
-  tone,
-  alt,
-  onOpen,
-}: {
-  src: string;
-  url: string | null;
-  box: UatStepResult["box"];
-  tone: UatStepStatus;
-  alt: string;
-  onOpen: () => void;
-}) {
-  const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
-  return (
-    <figure className="uat-stage">
-      <figcaption className="uat-stage-bar">
-        <span className="uat-stage-url">{url ?? "Screenshot"}</span>
-        <span className="uat-stage-tools">
-          {natural && (
-            <span className="uat-stage-size">
-              {natural.w} × {natural.h}
-            </span>
-          )}
-          <button type="button" className="btn-base btn-ghost btn-small" onClick={onOpen}>
-            View full size
-          </button>
-        </span>
-      </figcaption>
-      <div className="uat-stage-canvas">
-        <button
-          type="button"
-          className="uat-stage-shot"
-          aria-label="View the screenshot at full size"
-          onClick={onOpen}
-          // Never wider than the real image, so the preview is never upscaled.
-          style={natural ? { maxWidth: natural.w } : undefined}
-        >
-          <img
-            src={src}
-            alt={alt}
-            onLoad={(event) =>
-              setNatural({
-                w: event.currentTarget.naturalWidth,
-                h: event.currentTarget.naturalHeight,
-              })
-            }
-          />
-          <ShotOutline box={box} tone={tone} />
-        </button>
-      </div>
-    </figure>
-  );
-}
-
-/** The agent's outline around the element it checked, in fractions of the image. */
-export function ShotOutline({ box, tone }: { box: UatStepResult["box"]; tone: UatStepStatus }) {
-  if (!box) return null;
-  return (
-    <span
-      className="uat-outline"
-      data-tone={tone}
-      aria-hidden="true"
-      style={{
-        left: `${box.x * 100}%`,
-        top: `${box.y * 100}%`,
-        width: `${box.width * 100}%`,
-        height: `${box.height * 100}%`,
-      }}
-    />
+    </span>
   );
 }

@@ -276,7 +276,12 @@
     padding: 34px 0 0 28px;
     background: var(--site-mist);
   }
-  .site-pic-task .site-row {
+  .site-pic-task > div {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding-right: 16px;
+    font-weight: 500;
     width: 440px;
     height: 62px;
     padding-left: 20px;
@@ -284,12 +289,12 @@
     font-size: 1rem;
     border-top: 1px solid var(--site-line);
   }
-  .site-pic-task .site-row .site-id,
-  .site-pic-task .site-row .site-p {
-    display: none;
-  }
-  .site-pic-task .site-row:first-child {
+  .site-pic-task > div:first-child {
     border-radius: 16px 0 0;
+  }
+  .site-pic-task .is-done span {
+    color: var(--site-faint);
+    text-decoration: line-through;
   }
   .site-pic-agent {
     display: flex;

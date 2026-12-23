@@ -1,6 +1,6 @@
 {
   "name": "@mokara/backend",
-  "version": "0.2.26",
+  "version": "0.2.27",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
     "test:github": "node --import tsx --experimental-test-module-mocks --test test/github-sync.test.mjs test/github-renewal.test.mjs test/github-issue-references.test.mjs",
-    "test:auth": "node --import tsx --experimental-test-module-mocks --test test/auth-protection.test.mjs test/social-auth.test.mjs test/social-routes.test.mjs test/events-security.test.mjs test/admin-login.test.mjs test/password-change.test.mjs test/password-policy.test.mjs test/collection-pages.test.mjs test/browser-origin.test.mjs",
+    "test:auth": "node --import tsx --experimental-test-module-mocks --test test/auth-protection.test.mjs test/social-auth.test.mjs test/social-routes.test.mjs test/events-security.test.mjs test/admin-login.test.mjs test/password-change.test.mjs test/password-policy.test.mjs test/collection-pages.test.mjs test/browser-origin.test.mjs test/site-access.test.mjs",
     "test:changelog": "node --import tsx --test test/changelog.test.mjs",
     "test:support": "node --import tsx --experimental-test-module-mocks --test test/support.test.mjs test/support-email.test.mjs",
     "test:analytics": "node --import tsx --experimental-test-module-mocks --test test/analytics-history.test.mjs",

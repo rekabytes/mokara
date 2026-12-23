@@ -9,6 +9,8 @@ import { startSupportEmailWorker } from "./lib/support-email.ts";
 import { serve, type ServerType } from "@hono/node-server";
 import { Hono } from "hono";
 import { corsMiddleware } from "./middleware/cors.ts";
+import { siteAccessGuard } from "./middleware/site-access.ts";
+import { siteAccessRoutes } from "./routes/site-access.ts";
 import { requestLogger } from "./middleware/request-log.ts";
 import { authRequired, type Vars } from "./middleware/auth.ts";
 import { authRoutes, meHandler, updateMe, setLastContainer, setTourState } from "./routes/auth.ts";
@@ -92,6 +94,8 @@ async function main() {
   app.get("/health", (c) => c.json({ status: "ok" }));
 
   const api = new Hono<{ Variables: Vars }>();
+  api.use("*", siteAccessGuard);
+  api.route("/site-access", siteAccessRoutes);
   api.route("/changelog", changelogRoutes);
   api.route("/auth", authRoutes);
   api.route("/support-public", supportPublicRoutes);

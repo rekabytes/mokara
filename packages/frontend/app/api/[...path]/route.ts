@@ -96,6 +96,7 @@ async function proxy(request: NextRequest): Promise<Response> {
         "/api/auth/login",
         "/api/auth/social/complete",
         "/api/auth/social/username/claim",
+        "/api/site-access",
       ].includes(request.nextUrl.pathname)) ||
     /^\/api\/auth\/social\/(google|github)\/(start|callback)$/.test(request.nextUrl.pathname) ||
     request.nextUrl.pathname.startsWith("/api/support-public/") ||

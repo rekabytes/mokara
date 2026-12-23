@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Bars, Status } from "@/components/site/SiteBoard";
+import { Avatar, Checklist, Message, Meter, Project } from "@/components/site/SiteApp";
+import { SiteIcon } from "@/components/site/SiteIcons";
+import { Bars, Status } from "@/components/site/SiteMarks";
 
 const PICKS = [
   {
     title: "Break it down",
-    text: "Turn a bigger task into smaller steps, and see how far along it is.",
+    text: "Turn a bigger task into a checklist, and see how far along it is.",
   },
   { title: "Talk it through", text: "Comments and replies sit under the task they’re about." },
   { title: "Bring it together", text: "Files, priority and due date, all in reach." },
@@ -19,72 +21,70 @@ export function HomeTask() {
 
   return (
     <div className="site-task-in">
-      <div className="site-drawer">
-        <h3>Audit design tokens across surfaces</h3>
-        <p className="site-d">
-          Walk every screen, list hardcoded colors and radii, map each to the token it should read.
+      <div className="demo-panel">
+        <span className="demo-id">BF851C</span>
+        <h3>Audit design tokens</h3>
+        <p className="demo-desc">
+          Walk every screen and list the colors that don’t match the design system.
         </p>
-        <div className="site-chips">
-          <span>
+        <dl className="demo-props">
+          <dt>Status</dt>
+          <dd>
             <Status value="going" />
             In progress
-          </span>
-          <span>
+          </dd>
+          <dt>Priority</dt>
+          <dd>
             <Bars priority="high" />
             High
-          </span>
-          <span>Due Sep 6</span>
-        </div>
+          </dd>
+          <dt>Due</dt>
+          <dd>
+            <SiteIcon name="calendar" size={16} />
+            Today, Dec 23
+          </dd>
+          <dt>Assignee</dt>
+          <dd>
+            <Avatar name="Mira Tan" />
+            Mira Tan
+          </dd>
+          <dt>Project</dt>
+          <dd>
+            <Project id="website" />
+          </dd>
+        </dl>
         <div className={part(0)}>
           <h4>
-            Steps<span>1 of 3</span>
+            Checklist <span>1 of 3</span>
+            <Meter percent={33} />
           </h4>
-          <ul className="site-steps">
-            <li className="site-x">
-              <Status value="done" />
-              List hardcoded colors
-            </li>
-            <li>
-              <Status value="todo" />
-              Check spacing and radii
-            </li>
-            <li>
-              <Status value="todo" />
-              Map each value to a token
-            </li>
-          </ul>
+          <Checklist
+            items={[
+              ["List hardcoded colors", true],
+              ["Check spacing and radii", false],
+              ["Map each value to a token", false],
+            ]}
+          />
         </div>
         <div className={part(1)}>
           <h4>
-            Comments<span>2</span>
+            Comments <span>2</span>
           </h4>
-          <div className="site-msg">
-            <span className="site-av">J</span>
-            <div>
-              <b>Jonas Weber</b>
-              <small>9h ago</small>
-              <br />
-              Colors are consistent. Spacing still has hard-coded values in the drawer.
-            </div>
-          </div>
-          <div className="site-msg">
-            <span className="site-av">M</span>
-            <div>
-              <b>Mira Tan</b>
-              <small>8h ago</small>
-              <br />
-              Good catch. Let’s fix the drawer first.
-            </div>
-          </div>
+          <Message name="Jonas Weber" time="9h ago">
+            <p>Colors are consistent. Spacing still has hard-coded values in the drawer.</p>
+          </Message>
+          <Message name="Mira Tan" time="8h ago">
+            <p>Good catch. Let’s fix the drawer first.</p>
+          </Message>
         </div>
         <div className={part(2)}>
           <h4>
-            Files<span>1</span>
+            Files <span>1</span>
           </h4>
-          <div className="site-file">
-            <i>PDF</i>
+          <div className="demo-file">
+            <i className="demo-type">PDF</i>
             <div>
-              token-inventory.pdf<small>Added by Jonas</small>
+              token-inventory.pdf<small>640 KB, added by Jonas</small>
             </div>
           </div>
         </div>

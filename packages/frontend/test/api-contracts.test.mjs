@@ -472,6 +472,7 @@ const cases = [
   ["signupProtection", [], { required: false, site_key: null }],
   ["signUp", [{ username: "kai", password: "example" }], { user }],
   ["login", [{ username: "kai", password: "example" }], { user }],
+  ["openSite", ["example"], undefined],
   ["logout", [], undefined],
   ["listNotifications", [], { notifications: [], unread_count: 0 }],
   ["markNotificationsRead", [null], { marked: 1 }],

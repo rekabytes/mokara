@@ -154,8 +154,8 @@ then commit and tag that version:
 
 ```bash
 pnpm release:bump patch
-git commit -am "chore(release): 0.2.26"
-git tag v0.2.26 && git push origin v0.2.26
+git commit -am "chore(release): 0.2.27"
+git tag v0.2.27 && git push origin v0.2.27
 ```
 
 The tag must equal `version` in the root `package.json` and every workspace
@@ -168,9 +168,9 @@ frontend build · every migration applied to an empty Postgres · synchronized
 release version matches the tag), then publishes:
 
 ```
-ghcr.io/<owner>/mokara-frontend:0.2.26   (+ :0.2, :latest)
-ghcr.io/<owner>/mokara-backend:0.2.26    (+ :0.2, :latest)
-ghcr.io/<owner>/mokara-admin:0.2.26      (+ :0.2, :latest)
+ghcr.io/<owner>/mokara-frontend:0.2.27   (+ :0.2, :latest)
+ghcr.io/<owner>/mokara-backend:0.2.27    (+ :0.2, :latest)
+ghcr.io/<owner>/mokara-admin:0.2.27      (+ :0.2, :latest)
 ```
 
 Coolify runs all three as **Docker Image** services and pulls them. Full design and
@@ -283,12 +283,16 @@ The environment **mode** is the same, but the environment **values** are not:
 | `DATABASE_URL`          | Separate staging database and credentials; never the production database.         |
 | `REDIS_URL`             | Separate staging Redis instance.                                                  |
 | `AUTH_SECRET`           | Fresh staging-only secret, at least 32 characters.                                |
+| `DEV_ACCESS_PASSWORD`   | Backend only, 8+ characters. Locks the site; leave empty in production.           |
 | `ADMIN_*`               | Staging-only credentials and secrets; shared keys must match within staging.      |
 | `S3_*`                  | Separate staging bucket and access credentials.                                   |
 | `STRIPE_*`              | Test-mode API key, test price, and a separate test webhook secret—or leave unset. |
 | `NEXT_PUBLIC_SITE_URL`  | `https://dev.mokara.my`.                                                          |
 | `GITHUB_CALLBACK_URL`   | `https://dev.mokara.my/api/integrations/github/callback`, if enabled.             |
 | `GITHUB_PUBLIC_APP_URL` | `https://dev.mokara.my`, if enabled.                                              |
+
+`DEV_ACCESS_PASSWORD` puts one shared password in front of the whole site and its
+API. See [Site password](docs/development/auth-protection.md#site-password).
 
 For the admin console, set all four backend `ADMIN_*` values. Copy the staging
 backend's `ADMIN_TOKEN_SECRET` and `ADMIN_URL_KEY` into the staging admin

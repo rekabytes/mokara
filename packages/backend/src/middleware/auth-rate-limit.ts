@@ -4,7 +4,9 @@ import { env } from "../env.ts";
 import { getRedis } from "../redis.ts";
 import { authClientIp, consumeAuthLimit, ipBucket } from "../lib/auth-protection.ts";
 
-export function authRateLimit(scope: "signup" | "login" | "oauth"): MiddlewareHandler {
+export function authRateLimit(
+  scope: "signup" | "login" | "oauth" | "siteAccess"
+): MiddlewareHandler {
   return async (c, next) => {
     let peer: string | undefined;
     // In-process Hono tests have no socket; they intentionally share one bucket.

@@ -3,15 +3,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { Status } from "@/components/site/SiteBoard";
+import { Status } from "@/components/site/SiteMarks";
 import { SiteIcon } from "@/components/site/SiteIcons";
 import { SiteClose, SiteHero, SiteIntro } from "@/components/site/SiteSections";
 import { SITE_TEST_RUN } from "@/components/site/site-test-run";
 import { AUTH_COOKIE } from "@/lib/cookies";
-import { ProductBoard } from "./ProductBoard";
-import { ProductHeatmap } from "./ProductHeatmap";
+import { FolderIcon } from "./FolderIcon";
 import { ProductProgress } from "./ProductProgress";
 import { ProductSupport } from "./ProductSupport";
+import { ProductTour } from "./ProductTour";
 import "./product.css";
 
 export function generateMetadata(): Metadata {
@@ -23,12 +23,14 @@ const DRIVE_POINTS = [
   "Folders and search across the workspace",
   "Deleted files can be restored for 30 days",
 ];
+const FOLDERS = [
+  ["Brand", "12 items"],
+  ["Contracts", "4 items"],
+];
 const FILES = [
-  { kind: "dir", name: "Brand", by: "12 items", size: "" },
-  { kind: "dir", name: "Contracts", by: "4 items", size: "" },
-  { kind: "pdf", name: "brand-guide.pdf", by: "Mira Tan", size: "4.2 MB" },
-  { kind: "img", name: "homepage-draft.png", by: "Jonas Weber", size: "1.8 MB" },
-  { kind: "pdf", name: "token-inventory.pdf", by: "Jonas Weber", size: "640 KB" },
+  { name: "homepage-draft.png", note: "1.8 MB, Jonas", image: SITE_TEST_RUN[0].image },
+  { name: "brand-guide.pdf", note: "4.2 MB, Mira" },
+  { name: "projects-page.png", note: "920 KB, Siti", image: SITE_TEST_RUN[2].image },
 ];
 
 export default async function ProductPage() {
@@ -60,25 +62,24 @@ export default async function ProductPage() {
         }
         note="Free for up to 3 people per team. No credit card."
       >
-        <ProductBoard />
+        <ProductTour />
       </SiteHero>
 
       <section>
         <div className="site-wrap">
           <SiteIntro title="Progress adds itself up.">
-            Finish a task and its project and goals move with it. Nobody has to write a status
+            Finish a task and its project and KPIs move with it. Nobody has to write a status
             report.
           </SiteIntro>
           <ProductProgress />
-          <ProductHeatmap />
         </div>
       </section>
 
       <section>
         <div className="site-wrap">
           <SiteIntro title="A customer asks. It becomes work.">
-            Put a form on your website and requests land in your support inbox. Reply there, or turn
-            one into a task.
+            Put a form on your website, in your own color. Requests land in your support inbox,
+            where you can reply or turn one into a task.
           </SiteIntro>
           <ProductSupport />
           <p className="site-fine">
@@ -107,24 +108,25 @@ export default async function ProductPage() {
               ))}
             </ul>
           </div>
-          <div className="site-fbox">
-            <div className="site-fbox-h">
-              <b>mDrive</b>
-              <span>Atlas Studio</span>
+          <div className="demo-card demo-files">
+            <h3>mDrive</h3>
+            <div className="demo-folders">
+              {FOLDERS.map(([name, count]) => (
+                <div key={name}>
+                  <FolderIcon />
+                  <span>
+                    {name}
+                    <small>{count}</small>
+                  </span>
+                </div>
+              ))}
             </div>
-            <ul>
+            <ul className="demo-grid">
               {FILES.map((file) => (
                 <li key={file.name}>
-                  <i className={`site-${file.kind}`}>
-                    {file.kind === "dir" ? (
-                      <SiteIcon name="folder" size={20} />
-                    ) : (
-                      file.kind.toUpperCase()
-                    )}
-                  </i>
+                  <div>{file.image ? <Image src={file.image} alt="" sizes="190px" /> : <i />}</div>
                   <b>{file.name}</b>
-                  <span>{file.by}</span>
-                  <span>{file.size}</span>
+                  <small>{file.note}</small>
                 </li>
               ))}
             </ul>

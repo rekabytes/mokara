@@ -687,6 +687,8 @@ export const api = {
       method: "POST",
       body: JSON.stringify(data),
     }),
+  openSite: (password: string) =>
+    req(emptySchema, "/site-access", { method: "POST", body: JSON.stringify({ password }) }),
   logout: () => req(emptySchema, "/auth/logout", { method: "POST" }),
   // PRD-05: the notification drawer's REST surface (live delivery rides SSE).
   listNotifications: (signal?: AbortSignal) =>

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { Bars, Status, type SitePriority, type SiteStatus } from "@/components/site/SiteBoard";
+import { Bars, Status, type SitePriority, type SiteStatus } from "@/components/site/SiteMarks";
 import { SiteIcon } from "@/components/site/SiteIcons";
 import { SiteMark } from "@/components/site/SiteMark";
 import { SiteClose, SiteFaq, SiteHero, SiteIntro } from "@/components/site/SiteSections";
@@ -79,10 +79,10 @@ export default async function PricingPage() {
             <article>
               <div className="site-pic site-pic-task" aria-hidden="true">
                 {EXAMPLE_TASKS.map(([title, priority, status]) => (
-                  <div key={title} className={`site-row${status === "done" ? " site-done" : ""}`}>
+                  <div key={title} className={status === "done" ? "is-done" : undefined}>
                     <Bars priority={priority} />
                     <Status value={status} />
-                    <span className="site-t">{title}</span>
+                    <span>{title}</span>
                   </div>
                 ))}
               </div>

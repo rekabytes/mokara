@@ -64,3 +64,7 @@ from 78 to 62 with former names still callable.
 Version 0.2.26 (23 December 2026) redesigns the signed-in app, login, signup and
 customer ticket pages, moves task KPI management to Analytics, makes workspace
 logos free on every plan, and adds the `support_messages.from_customer` migration.
+
+Version 0.2.27 (23 December 2026) updates the homepage and Product page previews
+to match the redesigned app. It also adds an optional site password for private
+deployments, which must stay empty in production.

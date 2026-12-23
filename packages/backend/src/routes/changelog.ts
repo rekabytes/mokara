@@ -4,6 +4,22 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.27",
+    date: "2026-12-23",
+    title: "See the new workspace before you sign up",
+    summary: "The homepage and Product page now show Mokara as it looks today.",
+    changes: [
+      {
+        title: "Try the app on the Product page",
+        body: "Open Tasks, mDrive, Support, Analytics, UAT and Team in a working example, and pick a task to see its details.",
+      },
+      {
+        title: "Updated homepage",
+        body: "The examples of tasks, website tests and the timeline now match the workspace you get after signing in.",
+      },
+    ],
+  },
+  {
     version: "0.2.26",
     date: "2026-12-23",
     title: "A new design for your workspace",

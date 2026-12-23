@@ -2,13 +2,13 @@
 
 import { MenuItem, PropertyMenu } from "@/components/PropertyMenu";
 import { LineIcon } from "@/components/LineIcon";
+import { SizeSlider } from "@/components/SizeSlider";
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { containerMembersAtom } from "./board-model";
 
 import { DatePicker } from "./DatePicker";
 
 import { PlanNote } from "./PlanNote";
-import { SizeSlider } from "./SizeSlider";
 import { AssigneeMenu, KpiMenu, PriorityMenu, ProjectMenu, StatusMenu } from "./property-menus";
 import { TASK_DESCRIPTION_MAX_CHARACTERS, TASK_TITLE_MAX_CHARACTERS } from "./task-content";
 import type {

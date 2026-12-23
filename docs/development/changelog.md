@@ -76,3 +76,7 @@ Version 0.2.29 (23 December 2026) adds optional task sizes and start dates,
 suggested due dates and a planned bar on the timeline. Agents suggest sizes and
 keep task status up to date. It includes the `20261223140000_task_size_and_start`
 migration.
+
+Version 0.2.30 (23 December 2026) redesigns the What's new window and notice. A
+release can have a picture in `components/changelog/release-pictures.tsx`; any
+other gets a cover. Opened releases are remembered in the browser.

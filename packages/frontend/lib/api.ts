@@ -829,7 +829,9 @@ export const api = {
       description?: string;
       status?: TaskStatus;
       priority?: TaskPriority;
-      due_date?: string;
+      size?: number;
+      start_date?: string;
+      due_date?: string | null;
       project_id?: string | null;
       // PRD-10: assignable at creation — mirrors createTaskSchema.
       assignee_id?: string | null;

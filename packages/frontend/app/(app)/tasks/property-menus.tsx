@@ -1,9 +1,10 @@
 "use client";
 
-import { MenuItem, PropertyMenu, type PropertyLook } from "@/components/PropertyMenu";
+import { MenuAction, MenuItem, PropertyMenu, type PropertyLook } from "@/components/PropertyMenu";
 import { Avatar } from "@/components/Avatar";
 import { LineIcon } from "@/components/LineIcon";
 import { PriorityBars } from "@/components/PriorityBars";
+import { SizeBadge } from "@/components/SizeBadge";
 import { StatusMark } from "@/components/StatusMark";
 import { PRIORITY_IDS, PRIORITY_LABEL, STATUS_IDS, STATUS_LABEL } from "./board-model";
 import { ProjectDot, SectionLabel } from "./chrome";
@@ -17,6 +18,7 @@ import type {
   UserRef,
 } from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { SIZES, sizeOf } from "@/lib/task-plan";
 // The task's property menus. The new-task form and the task panel both use
 // them, with a different `look`, so the two can never offer different choices.
 //
@@ -93,6 +95,55 @@ export function PriorityMenu({
           {PRIORITY_LABEL[priority]}
         </MenuItem>
       ))}
+    </PropertyMenu>
+  );
+}
+
+export function SizeMenu({
+  look,
+  value,
+  onChange,
+}: {
+  look: PropertyLook;
+  value: number | null;
+  onChange: (size: number | null) => void;
+}) {
+  const current = sizeOf(value);
+  return (
+    <PropertyMenu
+      look={look}
+      label="Size"
+      empty={!current}
+      value={
+        current ? (
+          <>
+            <SizeBadge size={current.size} />
+            <span>{current.label}</span>
+          </>
+        ) : (
+          <>
+            <span className="size-badge" aria-hidden="true" />
+            <span>No size</span>
+          </>
+        )
+      }
+    >
+      {SIZES.map(({ size, label }) => (
+        <MenuItem
+          key={size}
+          selected={size === value}
+          icon={<SizeBadge size={size} />}
+          onClick={() => onChange(size)}
+        >
+          {label}
+        </MenuItem>
+      ))}
+      {current && (
+        <>
+          <hr />
+          <MenuAction onClick={() => onChange(null)}>Remove size</MenuAction>
+        </>
+      )}
     </PropertyMenu>
   );
 }

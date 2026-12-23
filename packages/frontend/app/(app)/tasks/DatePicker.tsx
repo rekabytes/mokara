@@ -5,10 +5,11 @@ import { LineIcon } from "@/components/LineIcon";
 import { useState } from "react";
 import { dueDay, dueText, formatDate } from "./task-format";
 import { cn } from "@/lib/cn";
+import { toIso } from "@/lib/task-plan";
 
-// Single-date picker used for a task's due date. There is deliberately no
-// start date: when work actually begins is derived from the task's first
-// todo -> in_progress transition (see GET /teams/:id/analytics progress).
+// Single-date picker for a task's due date and planned start date. When work
+// really began is separate: it comes from the task's first move to in_progress
+// (see GET /teams/:id/progress).
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const PRESETS = [
@@ -16,20 +17,17 @@ const PRESETS = [
   { label: "Tomorrow", days: 1 },
   { label: "In a week", days: 7 },
 ];
-
-function toIso(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
+/** Days from today to the coming Monday, a full week when today is one. */
+const toMonday = (today: Date) => (8 - today.getDay()) % 7 || 7;
 
 export function DatePicker({
+  kind = "due",
   look,
   value,
   closed = false,
   onChange,
 }: {
+  kind?: "due" | "start";
   look: PropertyLook;
   value: string | null;
   /** The task is finished, so a past date is not late. */
@@ -47,22 +45,37 @@ export function DatePicker({
   const month = new Date(anchor.getFullYear(), anchor.getMonth() + monthOffset, 1);
   const lead = (month.getDay() + 6) % 7; // Monday first
   const length = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-  const due = value ? dueText(value, closed) : null;
+  const starts = kind === "start";
+  // A start date that has passed isn't late.
+  const due = value && !starts ? dueText(value, closed) : null;
+  const presets = starts
+    ? [...PRESETS.slice(0, 2), { label: "Next Monday", days: toMonday(today) }]
+    : PRESETS;
   const near = value && due && (due.text === "Today" || due.text === "Tomorrow");
   const is = (a: Date, b: Date | null) => b !== null && toIso(a) === toIso(b);
 
   return (
     <PropertyMenu
       look={look}
-      label="Due date"
+      label={starts ? "Start date" : "Due date"}
       kind="days"
       size="wide"
       empty={!value}
       onOpen={() => setMonthOffset(0)}
       value={
         <>
-          <LineIcon name="calendar" />
-          {due ? (
+          <LineIcon name={starts ? "start" : "calendar"} />
+          {starts ? (
+            <span>
+              {look === "chip"
+                ? value
+                  ? `Starts ${is(today, selected) ? "today" : formatDate(value)}`
+                  : "Start date"
+                : value
+                  ? formatDate(value)
+                  : "When created"}
+            </span>
+          ) : due ? (
             <span className={cn(due.late && "is-late")}>
               {due.text}
               {look === "row" && near && `, ${formatDate(value)}`}
@@ -74,7 +87,7 @@ export function DatePicker({
       }
     >
       <div className="cal-quick">
-        {PRESETS.map(({ label, days }) => {
+        {presets.map(({ label, days }) => {
           const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + days);
           return (
             <MenuAction

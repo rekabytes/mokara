@@ -12,7 +12,15 @@ import { DescriptionField } from "./DescriptionField";
 import { TASK_TITLE_MAX_CHARACTERS } from "./task-content";
 import { DatePicker } from "./DatePicker";
 
-import { AssigneeMenu, KpiMenu, PriorityMenu, ProjectMenu, StatusMenu } from "./property-menus";
+import { TaskPlanNote } from "./TaskPlanNote";
+import {
+  AssigneeMenu,
+  KpiMenu,
+  PriorityMenu,
+  ProjectMenu,
+  SizeMenu,
+  StatusMenu,
+} from "./property-menus";
 import { SubtasksSection } from "./SubtasksSection";
 import { isClosed, shortId } from "./task-format";
 import {
@@ -80,8 +88,8 @@ export function TaskDetailDrawer({
   // ---- Due date: read straight off the task, persisted via PATCH on every
   //      change. DatePicker is fully controlled by `task.due_date`, so a
   //      server-side change lands on the chip with no mirroring (and no local
-  //      copy to fall out of step). There is no start date: work starts when
-  //      the status moves to in_progress. ----
+  //      copy to fall out of step). The start date is only the plan: work
+  //      starts when the status moves to in_progress. ----
 
   // ---- Global ESC closes the drawer, but only when no input/textarea is
   //      focused — inputs handle their own ESC semantics locally. A document
@@ -113,6 +121,8 @@ export function TaskDetailDrawer({
 
   const own = kpis.filter((k) => k.owner_id === currentUser?.id);
   const isOwn = (kpiId: string) => own.some((k) => k.id === kpiId);
+  // Changing the dates by hand settles an agent's suggestion.
+  const accepted = task.size_reason ? { size_reason: null } : {};
   const titleLength = titleDraft.trim().length;
 
   function startRename() {
@@ -252,13 +262,26 @@ export function TaskDetailDrawer({
               onChange={(priority) => onUpdate({ priority })}
             />
           </dd>
+          <dt>Size</dt>
+          <dd>
+            <SizeMenu look="row" value={task.size} onChange={(size) => onUpdate({ size })} />
+          </dd>
+          <dt>Start</dt>
+          <dd>
+            <DatePicker
+              kind="start"
+              look="row"
+              value={task.start_date}
+              onChange={(start_date) => onUpdate({ start_date, ...accepted })}
+            />
+          </dd>
           <dt>Due</dt>
           <dd>
             <DatePicker
               look="row"
               value={task.due_date ?? null}
               closed={isClosed(task)}
-              onChange={(due_date) => onUpdate({ due_date })}
+              onChange={(due_date) => onUpdate({ due_date, ...accepted })}
             />
           </dd>
           <dt>Assignee</dt>
@@ -302,6 +325,7 @@ export function TaskDetailDrawer({
             </>
           )}
         </dl>
+        <TaskPlanNote task={task} onUpdate={onUpdate} />
 
         {task.github_issue && (
           <section className="task-section" aria-label="GitHub issue">

@@ -29,6 +29,8 @@ const taskSelect = {
   priority: true,
   projectId: true,
   assigneeId: true,
+  size: true,
+  startDate: true,
   dueDate: true,
   createdAt: true,
   updatedAt: true,
@@ -310,6 +312,8 @@ function taskSummary(row: {
   priority: string;
   projectId: string | null;
   assigneeId: string | null;
+  size: number | null;
+  startDate: Date | null;
   dueDate: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -322,6 +326,8 @@ function taskSummary(row: {
     priority: row.priority,
     project_id: row.projectId,
     assignee_id: row.assigneeId,
+    size: row.size ?? null,
+    start_date: row.startDate?.toISOString() ?? null,
     due_date: row.dueDate?.toISOString() ?? null,
     created_at: row.createdAt.toISOString(),
     updated_at: row.updatedAt.toISOString(),

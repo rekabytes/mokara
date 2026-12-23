@@ -189,8 +189,8 @@ export const SECTIONS: LegalSection[] = [
               Projects and KPIs: names, a colour, an archived flag, and KPI ownership and weight.
             </>,
             <>
-              Tasks: title, free-text description, status, priority, due date, an “needs attention”
-              flag, and which project and KPIs the task is bound to.
+              Tasks: title, free-text description, status, priority, size, start date, due date, a
+              “needs attention” flag, and which project and KPIs the task is bound to.
             </>,
             <>
               Comments: the text you post (up to 2,000 characters) and the thread structure of

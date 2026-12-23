@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { McpPrincipal } from "./access.ts";
+import { SIZE_MEANING } from "../lib/task-plan.ts";
 
 export const MCP_WORKFLOW_INSTRUCTIONS = `Reading, synchronizing, or changing ordinary task status never authorizes external execution. For agent work, discover get_agent_execution_capabilities, list_ready_agent_tasks and get_agent_task. Only claim an explicitly ready task with its current revision, then read the immutable accepted snapshot and authorized attachments before starting. Use the claiming connection and stable installation_id for execution updates. Renew leases, check cancellation and new_information, and stop on lost ownership. Never requeue an expired or unknown execution without explicit user recovery. Agent execution writes use their own transactional retry ledger: retry the same request_id and payload, then read current execution state; list_operations covers ordinary task writes only.
 
@@ -9,6 +10,10 @@ Resolve destinations before writing. Use list_workspaces for workspaces, list_pr
 GitHub access follows the user's active repositories without reconnecting. The connection needs GitHub permission, and the user must still have repository access. Access alone does not authorize publishing. Do not treat a screenshot as a publishing preference. If a name could mean a project or a repository and publishing intent is unclear, ask one short question before creating anything.
 
 For a new task and GitHub issue, call create_task with github_repository_id. Check completion, github_issue and follow_up_errors. Never create an unlinked task when the user requested an issue. For an existing task, use publish_github_issue to create an issue or link_github_issue to link an existing issue. Do not recreate the task. Report task creation and issue publication separately, using returned IDs and URLs. A partial result is not full success.
+
+When you create a task, always suggest a size from 1 to 5 (${SIZE_MEANING}) in data.size and say why in data.size_reason. Add start_date only when the user names a day; otherwise the plan starts today. Leave due_date out unless the user gives a deadline, because Mokara works it out from the size. Tell the user the size and dates and offer to change them.
+
+A request to work on a task covers its status: set in_progress before you begin and done only when the work is finished and checked. If something is left, keep it in_progress and add a comment saying what. If the work turns out bigger, explain why and ask before you move the deadline, then update size and due_date together and add a comment with the reason.
 
 Missing tools may mean the connection lacks a permission. Explain which permission is needed and how to reconnect. Do not substitute an incomplete action. Each mutation needs a request_id UUID. Reuse the same UUID and arguments on retries. For ordinary task/GitHub/file writes with an uncertain outcome, check list_operations and get_task first. Business KPI check-ins use goal/history instead, as described below. Do not retry it with a new ID.
 

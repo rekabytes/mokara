@@ -10,6 +10,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { LineIcon } from "@/components/LineIcon";
+import { SizeBadge } from "@/components/SizeBadge";
 import { StatusMark } from "@/components/StatusMark";
 import type { ProgressTask } from "@/lib/api";
 import { count, dateOf, dayName } from "./days";
@@ -72,8 +73,8 @@ export function Timeline({
         <div className="work-none">
           <h2>No tasks with a due date</h2>
           <p>
-            Give a task a due date and it appears here, from the day it was created to the day it’s
-            due.
+            Give a task a due date and it appears here, from the day it’s planned to start to the
+            day it’s due.
           </p>
           <Link className="app-button" href="/tasks">
             Go to Tasks
@@ -128,6 +129,7 @@ export function Timeline({
                         <span className="timeline-name">
                           <StatusMark status={task.status} />
                           <b>{task.title}</b>
+                          <SizeBadge size={task.size} />
                           <span className="sr-only">
                             {item.finished === null
                               ? `, due ${dayName(item.due, today)}`
@@ -234,7 +236,6 @@ function Track({ item, first, last }: { item: Lane; first: number; last: number 
 }
 
 const KEY = [
-  { kind: "wait", label: "Waiting" },
   { kind: "active", label: "In progress" },
   { kind: "planned", label: "Planned" },
   { kind: "late", label: "Late" },

@@ -17,7 +17,7 @@ import type { TaskStatus } from "@/lib/api";
 // each has exactly one consumer and no reason to outlive the page.
 
 export type TaskFilter = "active" | "today" | "week" | "done";
-export type TaskSort = "manual" | "priority" | "due";
+export type TaskSort = "manual" | "priority" | "size" | "due";
 /** A board column is a status; the alias keeps the group code readable. */
 export type GroupId = TaskStatus;
 

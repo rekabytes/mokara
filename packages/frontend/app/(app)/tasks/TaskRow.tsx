@@ -3,6 +3,7 @@
 import { Avatar } from "@/components/Avatar";
 import { LineIcon } from "@/components/LineIcon";
 import { PriorityBars } from "@/components/PriorityBars";
+import { SizeBadge } from "@/components/SizeBadge";
 import { StatusMark } from "@/components/StatusMark";
 import { useRef, useState } from "react";
 import { ProjectDot } from "./chrome";
@@ -11,8 +12,8 @@ import { dueText, isClosed } from "./task-format";
 import type { Project, Task } from "@/lib/api";
 import { DUR, listItemVariants, snap } from "@/lib/motion";
 import { motion, useReducedMotion } from "framer-motion";
-// One row of the board: status circle, title, project, assignee, priority and
-// due date. Everything else about a task is in its panel.
+// One row of the board: status circle, title, project, assignee, priority, size
+// and due date. Everything else about a task is in its panel.
 //
 // Motion rules that live here: the row animates `layout="position"` ONLY (the
 // house rule for lists: no size projection inside the clipped scroller).
@@ -149,6 +150,9 @@ export function TaskRow({
       <span className="task-row-priority" title={`${PRIORITY_LABEL[task.priority]} priority`}>
         <PriorityBars priority={task.priority} />
         <span className="sr-only">{PRIORITY_LABEL[task.priority]} priority</span>
+      </span>
+      <span className="task-row-size">
+        <SizeBadge size={task.size} />
       </span>
       <span className="task-row-due" data-late={due?.late || undefined}>
         {due?.text}

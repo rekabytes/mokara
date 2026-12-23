@@ -74,8 +74,14 @@ export default function TasksPage() {
     setNewPriority,
     newStatus,
     setNewStatus,
+    newSize,
+    setNewSize,
+    newStartDate,
+    setNewStartDate,
     newDueDate,
     setNewDueDate,
+    ownDueDate,
+    followSize,
     newProjectId,
     setNewProjectId,
     newKpis,
@@ -142,6 +148,10 @@ export default function TasksPage() {
         buckets[k] = [...buckets[k]].sort(
           (a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]
         );
+      }
+    } else if (sort === "size") {
+      for (const k of GROUP_IDS) {
+        buckets[k] = [...buckets[k]].sort((a, b) => (a.size ?? 9) - (b.size ?? 9));
       }
     } else if (sort === "due") {
       for (const k of GROUP_IDS) {
@@ -329,6 +339,12 @@ export default function TasksPage() {
             setPriority={setNewPriority}
             status={newStatus}
             setStatus={setNewStatus}
+            size={newSize}
+            setSize={setNewSize}
+            startDate={newStartDate}
+            setStartDate={setNewStartDate}
+            ownDueDate={ownDueDate}
+            followSize={followSize}
             dueDate={newDueDate}
             setDueDate={setNewDueDate}
             projects={projects}

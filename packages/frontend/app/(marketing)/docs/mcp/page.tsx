@@ -5,6 +5,7 @@ import { DocPage } from "../DocPage";
 import { ToolCatalog } from "./ToolCatalog";
 import { getMcpConnectionUrl } from "@/lib/mcp-connection.server";
 import { MOKARA_DEFAULT_RULE } from "@/lib/mokara-rule";
+import { SIZES } from "@/lib/task-plan";
 
 export function generateMetadata(): Metadata {
   return getPublicMetadata("/docs/mcp");
@@ -220,7 +221,7 @@ export default async function McpGuidePage() {
         <h3>Manual download</h3>
         <p>
           <a href="/skills/mokara/SKILL.md" download="SKILL.md">
-            Download Mokara skill · v1.3.0
+            Download Mokara skill · v1.4.0
           </a>
         </p>
         <p>
@@ -577,10 +578,49 @@ export default async function McpGuidePage() {
           task in one of your active repositories, or find and link an existing issue.
         </p>
         <p>
-          Task creation supports title, description, status, priority, due date, assignee, project,
-          eligible KPI bindings and steps. Your agent can also edit projects, KPIs and comments
-          using the same ownership rules as the web app.
+          Task creation supports title, description, status, priority, size, start date, due date,
+          assignee, project, eligible KPI bindings and steps. Your agent can also edit projects,
+          KPIs and comments using the same ownership rules as the web app.
         </p>
+        <h3>How agents plan and track a task</h3>
+        <ol>
+          <li>
+            <strong>Create.</strong> The agent suggests a size from 1 to 5 and says why. Mokara
+            works out the due date from the size and start date, skipping weekends. Without a start
+            date, the plan starts the day the task is created. You can change any of them.
+          </li>
+          <li>
+            <strong>Start.</strong> Ask it to work on the task. It moves the task to In progress
+            first, so the timeline shows when work really began.
+          </li>
+          <li>
+            <strong>Change.</strong> If the work turns out bigger, it explains why and asks before
+            moving the deadline. The timeline keeps the earlier date.
+          </li>
+          <li>
+            <strong>Finish.</strong> It marks the task Done once the work is finished and checked.
+            Anything left over stays In progress with a comment.
+          </li>
+        </ol>
+        <div className="site-table">
+          <table>
+            <caption>Sizes</caption>
+            <tbody>
+              {SIZES.map(({ size, label, workdays }) => (
+                <tr key={size}>
+                  <th scope="row">
+                    {size}, {label.toLowerCase()}
+                  </th>
+                  <td>
+                    {workdays === 0
+                      ? "Due the day it starts"
+                      : `Due ${workdays} working day${workdays === 1 ? "" : "s"} after it starts`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <p>
           If a task is created but GitHub publishing or another follow-up fails, the agent receives
           the task ID and the follow-up failures. Inspect that task and retry the specific failed

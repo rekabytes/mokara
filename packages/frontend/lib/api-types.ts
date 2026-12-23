@@ -24,6 +24,9 @@ export type TaskPatch = {
   description?: string | null;
   status?: TaskStatus;
   priority?: TaskPriority;
+  size?: number | null;
+  size_reason?: string | null;
+  start_date?: string | null;
   due_date?: string | null;
   project_id?: string | null;
   // PRD-10: member id of this task's container, or null to unassign.
@@ -117,6 +120,11 @@ export type Task = {
   subtasks: SubtaskItem[];
   creator: UserRef | null;
   assignee: UserRef | null;
+  /** How much work it is, 1 to 5. */
+  size: number | null;
+  /** An agent's reason for the size, until someone accepts or changes it. */
+  size_reason: string | null;
+  start_date: string | null;
   due_date: string | null;
   flagged: boolean;
   github_issue: GitHubIssue | null;
@@ -348,8 +356,10 @@ export type ProgressTask = {
   status: TaskStatus;
   created_at: string;
   // When work actually started = first in_progress event (null = never
-  // started). Start dates are not user-entered.
+  // started). start_date is the planned day, null when nobody set one.
   started_at: string | null;
+  size: number | null;
+  start_date: string | null;
   due_date: string;
   completed_at: string | null;
   due_changes: ProgressDueChange[];

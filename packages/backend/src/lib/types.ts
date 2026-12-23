@@ -96,6 +96,9 @@ export type TaskResponse = {
   subtasks: SubtaskResponse[];
   creator: UserRefResponse | null;
   assignee: UserRefResponse | null;
+  size: number | null;
+  size_reason: string | null;
+  start_date: string | null;
   due_date: string | null;
   flagged: boolean;
   github_issue: GitHubIssueResponse | null;
@@ -384,6 +387,9 @@ export function toTask(
       .map(toSubtask),
     creator: t.creator ? toUserRef(t.creator) : null,
     assignee: t.assignee ? toUserRef(t.assignee) : null,
+    size: t.size ?? null,
+    size_reason: t.sizeReason ?? null,
+    start_date: t.startDate?.toISOString() ?? null,
     due_date: t.dueDate ? t.dueDate.toISOString() : null,
     flagged: t.flagged,
     github_issue: t.githubIssueLink

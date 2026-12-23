@@ -324,6 +324,8 @@ function issueBody(task: {
   description: string | null;
   status: string;
   priority: string;
+  size: number | null;
+  startDate: Date | null;
   dueDate: Date | null;
   assignee: { username: string; displayName: string | null } | null;
 }): string {
@@ -332,6 +334,8 @@ function issueBody(task: {
   lines.push("Mokara task metadata");
   lines.push(`- Priority: ${task.priority}`);
   lines.push(`- Status: ${task.status}`);
+  if (task.size) lines.push(`- Size: ${task.size} of 5`);
+  if (task.startDate) lines.push(`- Start: ${task.startDate.toISOString().slice(0, 10)}`);
   if (task.dueDate) lines.push(`- Due: ${task.dueDate.toISOString().slice(0, 10)}`);
   if (task.assignee) {
     lines.push(`- Assignee: ${task.assignee.displayName || `@${task.assignee.username}`}`);

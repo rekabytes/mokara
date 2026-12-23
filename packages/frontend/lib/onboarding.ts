@@ -139,7 +139,7 @@ export const TOUR_STEPS: TourStep[] = [
     id: "form-chips",
     target: "task-chips",
     title: "Add the details",
-    body: "Status, priority, due date, assignee, project and KPIs, all optional. KPIs are personal: you can only count a task toward your own, up to 100% in total.",
+    body: "Status, priority, start and due dates, assignee, project and KPIs, all optional. KPIs are personal: you can only count a task toward your own, up to 100% in total.",
     side: "bottom",
     act: true,
     when: (p) => p.modalOpen,

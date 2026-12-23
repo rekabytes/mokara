@@ -15,14 +15,15 @@ import {
   verifyToken,
 } from "./api.js";
 import { ConfigError, isObject, readText, writeAtomic } from "./files.js";
+import { DEFAULT_RULE, rulesPath, setRule, type RuleResult } from "./rules.js";
 
 const VERSION = "0.1.0";
 const PENDING_PATH = join(homedir(), ".mokara", "pending.json");
 const HELP = `Mokara setup: connect your coding agents to Mokara with one browser approval.
 
 Usage:
-  mokara setup plan   --server <mcp-url> [--agents a,b] [--json]
-  mokara setup start  --server <mcp-url> [--agents a,b] [--no-open] [--json]
+  mokara setup plan   --server <mcp-url> [--agents a,b] [--default on|off] [--json]
+  mokara setup start  --server <mcp-url> [--agents a,b] [--default on|off] [--no-open] [--json]
   mokara setup finish [--wait <seconds>] [--json]
   mokara setup        --server <mcp-url>      (interactive, in a terminal)
 
@@ -30,12 +31,18 @@ plan    Lists the agents found on this computer and what setup will change. Writ
 start   Starts sign-in. Prints a link and a code for the user to approve in the browser.
 finish  Waits for approval, then adds Mokara to each agent and installs the Mokara skill.
 
+--default on   Adds a short rule to each agent's global rules file, so it uses Mokara for
+               task work unless you name another tool. This is the default.
+--default off  Leaves the rule out, and removes it if an earlier setup added it.
+
 Agents: ${AGENTS.map((agent) => agent.id).join(", ")}
 Exit codes: 0 done, 1 error, 2 still waiting for approval, 3 declined, 4 link expired.`;
 
 type Options = {
   server?: string;
   agents?: string;
+  /** Whether agents should use Mokara for task work by default. */
+  useByDefault: boolean;
   json: boolean;
   open: boolean;
   wait: number;
@@ -78,7 +85,19 @@ function describe(agents: Agent[]) {
 async function plan(options: Options) {
   const { server } = parseServer(options.server);
   const agents = await chooseAgents(options.agents);
-  emit({ server, machine: machineName(), agents: describe(agents) });
+  const rules = await Promise.all(
+    agents.map(async (agent) => ({ agent, path: await rulesPath(agent.id) }))
+  );
+  emit({
+    server,
+    machine: machineName(),
+    agents: describe(agents).map((row, index) => ({
+      ...row,
+      rules_file: rules[index]?.path ?? null,
+    })),
+    use_by_default: options.useByDefault,
+    default_rule: DEFAULT_RULE,
+  });
   if (!agents.length) {
     say("No supported coding agents were found on this computer.");
     say(`Supported: ${AGENTS.map((agent) => agent.name).join(", ")}.`);
@@ -90,6 +109,17 @@ async function plan(options: Options) {
   say("For each agent it adds a Mokara MCP server with its own access token and installs");
   say("the Mokara skill. Other servers and settings are left as they are.");
   say("Tokens are written straight to these files and never printed.");
+  say("");
+  if (!options.useByDefault) {
+    say("The rule to use Mokara by default is off. If an earlier setup added it, it is removed.");
+    return agents;
+  }
+  say("It also adds this rule, so agents use Mokara for task work by default:");
+  say(`  ${DEFAULT_RULE}`);
+  for (const path of new Set(rules.flatMap((row) => row.path ?? []))) say(`  - ${path}`);
+  const manual = rules.filter((row) => !row.path).map((row) => row.agent.name);
+  if (manual.length) say(`  - ${manual.join(", ")}: add it by hand in the agent's own settings`);
+  say("To leave the rule out, add --default off.");
   return agents;
 }
 
@@ -99,6 +129,7 @@ type Pending = {
   user_code: string;
   link: string;
   agents: string[];
+  use_by_default: boolean;
   expires_at: number;
   interval: number;
 };
@@ -127,6 +158,7 @@ async function readPending(): Promise<Pending> {
     user_code: value.user_code,
     link: value.link,
     agents: value.agents.filter((id): id is string => typeof id === "string"),
+    use_by_default: value.use_by_default !== false,
     expires_at: value.expires_at,
     interval: value.interval,
   };
@@ -162,6 +194,7 @@ async function start(options: Options) {
     user_code: device.user_code,
     link: device.verification_uri_complete,
     agents: agents.map((agent) => agent.id),
+    use_by_default: options.useByDefault,
     expires_at: Date.now() + device.expires_in * 1000,
     interval: device.interval,
   };
@@ -206,6 +239,30 @@ function installSkill(skillUrl: string, agents: Agent[]) {
     { stdio: "ignore", shell: platform() === "win32", timeout: 180_000 }
   );
   return result.status === 0;
+}
+
+function sayRules(rules: { name: string; rule: RuleResult }[], on: boolean) {
+  const names = (...statuses: RuleResult["status"][]) =>
+    rules
+      .filter((row) => statuses.includes(row.rule.status))
+      .map((row) => row.name)
+      .join(", ");
+  if (on) {
+    const set = names("added", "unchanged");
+    if (set) say(`Mokara is now the default for task work in: ${set}.`);
+    const manual = names("manual");
+    if (manual) say(`To do the same in ${manual}, add this to its rules: ${DEFAULT_RULE}`);
+  } else {
+    const removed = names("removed");
+    say(
+      removed
+        ? `Removed the rule to use Mokara by default from: ${removed}.`
+        : "The rule to use Mokara by default is off."
+    );
+  }
+  for (const { name, rule } of rules)
+    if (rule.status === "failed")
+      say(`Could not update the rules for ${name}: ${rule.detail ?? "unknown error"}`);
 }
 
 async function finish(options: Options) {
@@ -274,6 +331,14 @@ async function finish(options: Options) {
       results.push({ id: agent.id, name: agent.name, status: "failed", detail });
     }
   }
+  // One at a time: two agents can share a rules file.
+  const rules: { id: string; name: string; rule: RuleResult }[] = [];
+  for (const { agent } of written)
+    rules.push({
+      id: agent.id,
+      name: agent.name,
+      rule: await setRule(agent.id, pending.use_by_default),
+    });
   const skill = written.length
     ? installSkill(
         skillUrl,
@@ -289,6 +354,8 @@ async function finish(options: Options) {
     scopes: claim.scopes,
     expires_at: claim.expiresAt,
     skill_installed: skill,
+    use_by_default: pending.use_by_default,
+    rules: rules.map(({ id, name, rule }) => ({ id, name, ...rule })),
     verified: check.ok,
     workspaces: check.ok ? check.workspaces : null,
   });
@@ -305,6 +372,7 @@ async function finish(options: Options) {
           `${skillUrl} --skill mokara` +
           "` to add it later."
   );
+  if (rules.length) sayRules(rules, pending.use_by_default);
   if (check.ok) {
     const names = check.workspaces;
     say(
@@ -344,6 +412,7 @@ async function main() {
     options: {
       server: { type: "string" },
       agents: { type: "string" },
+      default: { type: "string", default: "on" },
       json: { type: "boolean", default: false },
       "no-open": { type: "boolean", default: false },
       wait: { type: "string", default: "120" },
@@ -362,10 +431,13 @@ async function main() {
     return;
   }
   jsonMode = values.json;
+  if (values.default !== "on" && values.default !== "off")
+    throw new SetupError("--default must be on or off.");
   const wait = Number(values.wait);
   const options: Options = {
     server: values.server,
     agents: values.agents,
+    useByDefault: values.default === "on",
     json: values.json,
     open: !values["no-open"],
     wait: Number.isFinite(wait) && wait >= 0 ? Math.min(wait, 900) : 120,

@@ -72,7 +72,8 @@ The CLI has three steps so an agent can run it without a terminal prompt:
    and agent list. It saves the pending request in `~/.mokara/pending.json` and
    prints the link and code.
 3. `mokara setup finish --wait 120` polls `POST /api/mcp/device/token`. After
-   approval it writes each agent's MCP config, installs the skill with
+   approval it writes each agent's MCP config, adds the default rule (below),
+   installs the skill with
    `npx skills@latest add <origin>/skills/mokara/SKILL.md --skill mokara --global --agent <ids>`
    and checks the connection with `list_workspaces`.
 
@@ -81,6 +82,17 @@ Exit codes: 0 done, 1 error, 2 still waiting, 3 declined, 4 expired. A plain
 New files get mode 0600 and existing files keep their mode. The CLI refuses to
 edit JSON with comments, JSONC-only OpenCode configs and inline Codex
 `mcp_servers` tables, and says so instead.
+
+Setup also makes Mokara the default for task work. `packages/cli/src/rules.ts`
+adds one short rule, between `mokara:start` and `mokara:end` comments, to each
+agent's global rules file. `--default off` on `plan` and `start` leaves it out and
+removes an earlier one; `start` stores the choice in `pending.json` for `finish`.
+The CLI follows symlinks, keeps the rest of the file, and refuses a file with a
+damaged block. OpenCode reads `~/.claude/CLAUDE.md` when it has no `AGENTS.md`, so
+the CLI adds to that file instead of creating one that would hide it. Cursor and
+Windsurf have no stable rules file, so `finish` prints the rule for the user to
+paste. A rules failure never fails the connection. The rule text also lives in
+`packages/frontend/lib/mokara-rule.ts`, and a frontend test checks that they match.
 
 The user opens `/mcp/device`, signs in, checks that the code matches and sees the
 computer name and agents. They choose an access level (Read only, Tasks, or

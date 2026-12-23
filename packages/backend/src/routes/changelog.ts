@@ -4,6 +4,22 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.28",
+    date: "2026-12-23",
+    title: "Make Mokara your agent's default",
+    summary: "One short rule tells your coding agent to use Mokara for task work in every project.",
+    changes: [
+      {
+        title: "A rule for your agent",
+        body: "The agent guide in the docs has the rule to use and shows where it goes for each supported agent.",
+      },
+      {
+        title: "You stay in control",
+        body: "The rule tells agents not to create or change anything in Mokara unless you ask, and you can remove it at any time.",
+      },
+    ],
+  },
+  {
     version: "0.2.27",
     date: "2026-12-23",
     title: "See the new workspace before you sign up",

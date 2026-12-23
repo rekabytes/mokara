@@ -68,3 +68,6 @@ logos free on every plan, and adds the `support_messages.from_customer` migratio
 Version 0.2.27 (23 December 2026) updates the homepage and Product page previews
 to match the redesigned app. It also adds an optional site password for private
 deployments, which must stay empty in production.
+
+Version 0.2.28 (23 December 2026) makes Mokara the default for task work when the
+setup command connects an agent, and documents the rule for adding it by hand.

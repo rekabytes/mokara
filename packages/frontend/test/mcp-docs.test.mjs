@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import guideModule from "../app/(marketing)/docs/mcp/page.tsx";
 import { getMcpConnectionUrl } from "../lib/mcp-connection.server.ts";
+import { MOKARA_DEFAULT_RULE } from "../lib/mokara-rule.ts";
+import { GET as getSetup } from "../app/setup.md/route.ts";
 const McpGuidePage = typeof guideModule === "function" ? guideModule : guideModule.default;
 function configureBackend(t) {
   const original = process.env.BACKEND_URL;
@@ -131,4 +133,18 @@ test("public tool catalog covers all permissions and the complete current tool i
     assert.ok(catalog.includes(scope), scope);
   assert.ok(catalog.includes("confirm: true"));
   assert.ok(catalog.includes("request_id"));
+});
+
+test("the default rule is the same in setup, the docs and the instructions agents follow", async (t) => {
+  configureBackend(t);
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ resource: "https://staging.example.invalid/api/mcp" })
+  );
+  const { DEFAULT_RULE } = await import("../../cli/src/rules.ts");
+  assert.equal(MOKARA_DEFAULT_RULE, DEFAULT_RULE);
+  const html = renderToStaticMarkup(await McpGuidePage());
+  assert.ok(html.includes(DEFAULT_RULE.replaceAll("'", "&#x27;")));
+  const text = await (await getSetup()).text();
+  assert.ok(text.includes(DEFAULT_RULE));
+  assert.ok(text.includes("--default off"));
 });

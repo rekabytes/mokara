@@ -71,6 +71,10 @@ jobs:
           TSX_TSCONFIG_PATH: ../frontend/tsconfig.json
         run: node --import tsx --test ../frontend/test/*.test.mjs
 
+      - name: Setup command tests
+        working-directory: packages/backend
+        run: node --import tsx --test ../cli/test/*.test.mjs
+
       - name: Backend regression tests
         run: |
           pnpm --filter @mokara/backend test:auth

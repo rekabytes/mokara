@@ -1,4 +1,5 @@
 import { getMcpConnectionUrl } from "@/lib/mcp-connection.server";
+import { MOKARA_DEFAULT_RULE } from "@/lib/mokara-rule";
 
 // Instructions a coding agent reads and follows to connect every agent on the
 // user's computer. The server URL comes from backend discovery per request, so
@@ -19,7 +20,7 @@ Node.js 20 or later is required.
 
 - Never print, copy or repeat access tokens, and do not open the agent config files to show them.
   The setup command writes tokens straight into each agent's config.
-- Do not edit agent config files for Mokara yourself. Let the command do it.
+- Do not edit agent config or rules files for Mokara yourself. Let the command do it.
 - If a command fails, tell the user the message it printed, in plain words.
 
 ## Steps
@@ -32,6 +33,13 @@ Node.js 20 or later is required.
 
    Tell the user which agents it found and ask whether to continue. If they want only some of
    them, add \`--agents\` with the ids from the plan (comma separated) to the next command.
+
+   Also tell the user that setup makes Mokara the default for task work, by adding this rule to
+   each agent's global rules file:
+
+   > ${MOKARA_DEFAULT_RULE}
+
+   It is on by default. If the user does not want it, add \`--default off\` to the next command.
 
 2. Start sign-in. Run:
 
@@ -55,7 +63,9 @@ Node.js 20 or later is required.
    \`\`\`
 
    Exit codes:
-   - 0: done. Report which agents were connected and the workspaces it found.
+   - 0: done. Report which agents were connected, the workspaces it found, and which agents now
+     use Mokara by default. If it names agents where the user must add the rule by hand, pass
+     that on with the rule text.
    - 2: still waiting. Remind the user of the link, wait for them, then run \`finish\` again.
    - 3: the user declined. Nothing changed.
    - 4: the link expired. Start again from step 2.
@@ -71,6 +81,8 @@ Node.js 20 or later is required.
   \`create_task\` on a Read only connection), or Mokara says a permission is missing, run setup
   again and choose a wider access level. Deleting, mDrive and agent work are separate permissions
   under Detailed permissions on the approval page.
+- To stop using Mokara by default, run setup again with \`--default off\` on the start command, or
+  delete the lines from \`mokara:start\` to \`mokara:end\` in the agent's rules file.
 - Connections can be revoked one by one in Mokara under Settings, Agents.
 `;
 }

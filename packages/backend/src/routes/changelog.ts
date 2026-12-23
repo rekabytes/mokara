@@ -4,6 +4,22 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.30",
+    date: "2026-12-23",
+    title: "A better way to see what's new",
+    summary: "The What's new window has a new design, and it shows which updates you haven't read.",
+    changes: [
+      {
+        title: "Every update in one list",
+        body: "Updates are grouped by month. Pick one to read it beside the list, or on a phone, open All updates to switch.",
+      },
+      {
+        title: "Know what you missed",
+        body: "A dot marks each update you haven't opened, and the notice says how many more there are.",
+      },
+    ],
+  },
+  {
     version: "0.2.29",
     date: "2026-12-23",
     title: "Plan tasks with a size and a start date",

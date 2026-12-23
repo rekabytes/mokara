@@ -3,9 +3,11 @@ import Link from "next/link";
 import { useSetAtom } from "jotai";
 import { LineIcon } from "@/components/LineIcon";
 import { PanelContent } from "@/components/SidePanel";
+import { SizeBadge } from "@/components/SizeBadge";
 import { StatusMark } from "@/components/StatusMark";
 import type { ProgressTask } from "@/lib/api";
 import { openTaskAtom } from "@/lib/open-task";
+import { sizeOf } from "@/lib/task-plan";
 import { dayName } from "./days";
 import { lane, story, verdict } from "./timeline-model";
 
@@ -49,6 +51,13 @@ export function TaskPanel({
           <StatusMark status={task.status} />
           {STATUS[task.status]}
         </dd>
+        <dt>Size</dt>
+        <dd className="app-prop-text analytics-with-mark">
+          <SizeBadge size={task.size} />
+          {sizeOf(task.size)?.label ?? "No size"}
+        </dd>
+        <dt>Start</dt>
+        <dd className="app-prop-text">{dayName(item.planned, today)}</dd>
         <dt>Due</dt>
         <dd className="app-prop-text">{dayName(item.due, today)}</dd>
       </dl>

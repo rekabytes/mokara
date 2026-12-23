@@ -7,7 +7,8 @@ import { ConfigError, exists, readText, writeAtomic } from "./files.js";
  * and setup.md show the same text; a frontend test keeps them in step. */
 export const DEFAULT_RULE =
   "When I ask about tasks, projects, KPIs or planned work, use Mokara unless I name another tool. " +
-  "Don't create or change anything in Mokara unless I ask.";
+  "Don't create or change anything in Mokara unless I ask. Asking you to work on a task covers " +
+  "moving it to In progress when you start and to Done when it's finished.";
 
 const START = "<!-- mokara:start (added by Mokara setup) -->";
 const END = "<!-- mokara:end -->";

@@ -220,7 +220,7 @@ export function registerWorkspaceTools(register: ToolRegistrar, principal: McpPr
   );
   register(
     "create_task",
-    "Create a task with all normal fields, optional steps and optional GitHub issue publishing. Select workspace/member/project/KPI/repository IDs from read tools. Reports partial follow-up failures without recreating the task. Requires write; GitHub also requires active repository access.",
+    "Create a task with all normal fields, optional steps and optional GitHub issue publishing. Always suggest data.size with data.size_reason, then tell the user the size, start and due date and offer to change them. Select workspace/member/project/KPI/repository IDs from read tools. Reports partial follow-up failures without recreating the task. Requires write; GitHub also requires active repository access.",
     z
       .object({
         ...write,
@@ -287,7 +287,11 @@ export function registerWorkspaceTools(register: ToolRegistrar, principal: McpPr
           github_issue: github.response?.github_issue ?? null,
           next_action: warnings.length
             ? "Inspect get_task and list_operations before recovery. Keep this task; do not recreate it. If publication is confirmed failed, use publish_github_issue on this task; never retry an uncertain action with a new request ID."
-            : "Report the task ID and, when published, the returned GitHub issue URL. No further write is needed.",
+            : `Report the task ID and, when published, the returned GitHub issue URL. ${
+                input.data.size
+                  ? "Tell the user the size, start and due date, and offer to change them."
+                  : "This task has no size. Suggest one to the user."
+              } No further write is needed.`,
           follow_up_errors: warnings,
           message: warnings.length
             ? "Task created. Some follow-up actions failed or have an uncertain result; inspect the task before retrying them."
@@ -308,7 +312,11 @@ export function registerWorkspaceTools(register: ToolRegistrar, principal: McpPr
       name,
       kind === "kpi"
         ? "Modify a task-based KPI using normal ownership rules. item_id is its legacy KPI ID, not a business goal ID."
-        : `Modify a ${kind} using Mokara's normal ownership rules. item_id is its ID.`,
+        : `Modify a ${kind} using Mokara's normal ownership rules. item_id is its ID.${
+            kind === "task"
+              ? " Set status to in_progress when you begin the work the user asked for, and to done only when it is finished and checked. Ask before moving a deadline."
+              : ""
+          }`,
       z.object({ ...write, item_id: uuid, data: schema }).strict(),
       (input) =>
         mutation(principal, name, "mokara:write", input, async () => {

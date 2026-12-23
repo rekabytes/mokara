@@ -1,12 +1,14 @@
 import type { ProgressTask } from "@/lib/api";
 import { calendarDay, count, dayName, localDay } from "./days";
 
-export type BarKind = "wait" | "active" | "planned" | "done" | "late";
+export type BarKind = "planned" | "active" | "done" | "late";
 /** `to` is the first day after the bar. */
 export type Bar = { kind: BarKind; from: number; to: number };
 
 export type Lane = {
   created: number;
+  /** The day the plan starts: its start date, or the day it was created. */
+  planned: number;
   started: number | null;
   due: number;
   finished: number | null;
@@ -25,21 +27,24 @@ export function lane(task: ProgressTask, today: number): Lane {
   const started = task.started_at ? localDay(task.started_at) : null;
   // Marked done without ever being started: the work shows on the finish day.
   const begun = started ?? finished;
+  // A deadline set before that day leaves a plan of one day.
+  const planned = Math.min(task.start_date ? calendarDay(task.start_date) : created, due);
   const bars: Bar[] = [];
   const bar = (kind: BarKind, from: number, to: number) => {
     if (to > from) bars.push({ kind, from, to });
   };
-  bar("wait", created, begun ?? Math.min(today, due) + 1);
+  // First, so the work is drawn over the plan and what shows is the difference.
+  bar("planned", planned, Math.min(finished ?? due, due) + 1);
   if (finished !== null) {
     bar("done", begun ?? finished, Math.min(finished, due) + 1);
     bar("late", Math.max(due + 1, begun ?? finished), finished + 1);
   } else {
     if (begun !== null) bar("active", begun, Math.min(today, due) + 1);
-    bar("planned", today + 1, due + 1);
     bar("late", Math.max(due + 1, begun ?? due + 1), today + 1);
   }
   return {
     created,
+    planned,
     started,
     due,
     finished,
@@ -83,7 +88,10 @@ const REACH = 365;
 
 /** First and last day on the axis: everything there is, up to a year each way. */
 export function axis(lanes: Lane[], today: number) {
-  const first = Math.min(today - 30, ...lanes.map((item) => item.created - 2));
+  const first = Math.min(
+    today - 30,
+    ...lanes.map((item) => Math.min(item.planned, item.started ?? item.planned) - 2)
+  );
   const last = Math.max(today + 30, ...lanes.map((item) => (item.finished ?? item.due) + 7));
   return { first: Math.max(first, today - REACH), last: Math.min(last, today + REACH) };
 }
@@ -121,16 +129,20 @@ export type TaskEvent = {
   mark?: "started" | "finished";
 };
 
+function startNote(days: number, hasStart: boolean) {
+  if (days > 0)
+    return `${count(days, "day")} after ${hasStart ? "the planned start" : "it was created"}`;
+  if (!hasStart) return undefined;
+  return days === 0 ? "On the planned day" : `${count(-days, "day")} before the planned start`;
+}
+
 export function story(task: ProgressTask, item: Lane): TaskEvent[] {
   const events: TaskEvent[] = [{ day: item.created, title: "Created" }];
   if (item.started !== null)
     events.push({
       day: item.started,
       title: "Started",
-      note:
-        item.started > item.created
-          ? `Waited ${count(item.started - item.created, "day")}`
-          : undefined,
+      note: startNote(item.started - item.planned, task.start_date !== null),
       mark: "started",
     });
   for (const change of task.due_changes) {

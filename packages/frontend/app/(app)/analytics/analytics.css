@@ -519,6 +519,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.timeline-name .size-badge {
+  margin-left: auto;
+}
 .timeline-row:hover,
 .timeline-row:hover .timeline-name {
   background: var(--color-side);
@@ -559,10 +562,6 @@
 }
 :is(.timeline-track, .timeline-key) [data-kind="late"] {
   background: var(--color-danger);
-}
-:is(.timeline-track, .timeline-key) [data-kind="wait"] {
-  height: 2px;
-  background: #c9c8dc;
 }
 :is(.timeline-track, .timeline-key) [data-kind="due"] {
   width: 2px;

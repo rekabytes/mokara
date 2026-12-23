@@ -2,7 +2,7 @@
 name: mokara
 description: Manage mDrive files, tasks, projects, KPIs and GitHub-linked work through a connected Mokara MCP server. Use for requests to create, organize or update work in Mokara.
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # Mokara workflows
@@ -17,6 +17,19 @@ Requires a connected Mokara MCP server. This skill supplies workflow guidance; i
 - An explicit request for a GitHub issue, or a task in `owner/repository`, supplies publishing intent. Do not ask again merely because publishing is external.
 - "For X" may mean a project or a repository. If publishing intent or the destination is unclear, ask one short clarification BEFORE creating anything. Do not silently create an unlinked task when an issue was requested.
 - Active repository access alone does not mean every task should be published. A screenshot of a checked option is not a default preference.
+
+## Plan and track a task
+
+Mokara's timeline is only right when tasks carry a size and their status follows the work.
+
+1. **Create.** Always suggest `data.size` and give the reason in `data.size_reason`, one short sentence. Sizes: 1 a few hours, 2 one day, 3 three days, 4 one week, 5 two weeks. Judge the work as it will be done, including any help from an agent.
+2. **Dates.** Set `data.start_date` only when the user names a day; otherwise the plan starts on the day the task is created. Leave out `data.due_date` unless the user gives a deadline. Mokara works it out from the size and start date, skipping weekends, and returns it. Send `due_date: null` only if the user wants no deadline.
+3. **Tell the user** the size, start and due date from the result, and offer to change them. If the work is bigger than size 5, suggest splitting it.
+4. **Start.** When the user asks you to work on a task, call `update_task` with `data.status` `in_progress` before you begin. That request covers the status changes; do not ask again.
+5. **Plan changes.** If the work turns out bigger, say why and ask before moving the deadline. After a yes, send `size` and `due_date` together and add a comment with the reason.
+6. **Finish.** Set `done` only when the work is finished and checked. If something is left, keep `in_progress` and add a comment saying what.
+
+Starting, finishing or resizing never authorizes agent execution; see "Explicit agent execution" below.
 
 ## New task with a GitHub issue
 

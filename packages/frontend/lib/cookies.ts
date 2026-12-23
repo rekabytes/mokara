@@ -10,3 +10,7 @@
 // both the dev server and the CI-built standalone artifact.
 export const AUTH_COOKIE =
   process.env.NODE_ENV === "production" ? "__Host-mokara_token" : "mokara_token";
+
+/** Set after entering the site password. Mirrors packages/backend/src/lib/site-access.ts. */
+export const SITE_ACCESS_COOKIE =
+  process.env.NODE_ENV === "production" ? "__Host-mokara_site_access" : "mokara_site_access";

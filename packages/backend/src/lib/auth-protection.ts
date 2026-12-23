@@ -20,6 +20,7 @@ export const AUTH_LIMITS = {
   login: { attempts: 60, seconds: 600 },
   account: { attempts: 10, seconds: 600 },
   oauth: { attempts: 30, seconds: 600 },
+  siteAccess: { attempts: 30, seconds: 600 },
 };
 
 // Increment and expiry are one operation, including concurrent requests from

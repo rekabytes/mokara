@@ -20,6 +20,17 @@ const EnvSchema = z
     // back to a labelled dev secret). The refine below makes "unset" fatal in
     // production instead — see the comment there.
     AUTH_SECRET: z.string().default(""),
+    // Set only on a private deployment such as the dev site: visitors must enter
+    // it before they can open any page. Empty means the site is public.
+    DEV_ACCESS_PASSWORD: z
+      .string()
+      .trim()
+      .max(200, "DEV_ACCESS_PASSWORD must be at most 200 characters")
+      .default("")
+      .refine(
+        (value) => !value || value.length >= 8,
+        "DEV_ACCESS_PASSWORD must be at least 8 characters"
+      ),
     // Social sign-in uses separate credentials from repository integration.
     // Canonical frontend origin for browser request protection and OAuth.
     AUTH_PUBLIC_URL: z.string().trim().default(""),

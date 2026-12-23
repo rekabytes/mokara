@@ -51,3 +51,8 @@ test("admin requires an explicit backend address and production secrets", () => 
     0
   );
 });
+test("a short site password stops the backend instead of being ignored", () => {
+  assert.notEqual(validate("./src/env.ts", { DEV_ACCESS_PASSWORD: "short" }).status, 0);
+  assert.equal(validate("./src/env.ts", { DEV_ACCESS_PASSWORD: "long-enough" }).status, 0);
+  assert.equal(validate("./src/env.ts", { DEV_ACCESS_PASSWORD: "" }).status, 0);
+});

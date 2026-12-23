@@ -26,6 +26,7 @@ export const FILTERS: { id: TaskFilter; label: string }[] = [
 export const SORTS: { id: TaskSort; label: string }[] = [
   { id: "manual", label: "Manual" },
   { id: "priority", label: "Priority" },
+  { id: "size", label: "Smallest first" },
   { id: "due", label: "Due date" },
 ];
 

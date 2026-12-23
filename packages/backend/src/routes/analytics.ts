@@ -142,6 +142,8 @@ analyticsRoutes.get("/teams/:id/progress", async (c) => {
       title: true,
       status: true,
       createdAt: true,
+      size: true,
+      startDate: true,
       dueDate: true,
       dueChanges: { orderBy: { createdAt: "asc" } },
     },
@@ -178,6 +180,8 @@ analyticsRoutes.get("/teams/:id/progress", async (c) => {
       status: t.status,
       created_at: t.createdAt.toISOString(),
       started_at: startedAt.get(t.id)?.toISOString() ?? null,
+      size: t.size ?? null,
+      start_date: t.startDate?.toISOString() ?? null,
       due_date: t.dueDate!.toISOString(),
       completed_at: t.status === "done" ? (completedAt.get(t.id)?.toISOString() ?? null) : null,
       due_changes: t.dueChanges.map((ch) => ({

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { newPasswordError } from "./password-policy.ts";
+import { SIZE_MEANING } from "./task-plan.ts";
 import { validScopes, parseScopes, MCP_SCOPES } from "../mcp/permissions.ts";
 
 export const mcpScopesSchema = z
@@ -109,11 +110,39 @@ export const taskPrioritySchema = z.enum(["low", "medium", "high"], {
 });
 
 // Accept RFC3339 datetime strings (with offset) or null/undefined.
-const isoDate = z
-  .string()
-  .refine((s) => !Number.isNaN(Date.parse(s)), "due date must be a valid date")
-  .nullable()
-  .optional();
+const dateText = (name: string) =>
+  z.string().refine((s) => !Number.isNaN(Date.parse(s)), `${name} must be a valid date`);
+
+// How much work a task is and when it happens. The descriptions are what MCP
+// clients read, so they carry the rules an agent follows.
+const taskPlan = {
+  size: z
+    .number()
+    .int()
+    .min(1, "size must be 1 to 5")
+    .max(5, "size must be 1 to 5")
+    .nullish()
+    .describe(
+      `How much work the task is: ${SIZE_MEANING}. Agents: always suggest one when creating a task.`
+    ),
+  size_reason: z
+    .string()
+    .trim()
+    .min(1)
+    .max(300, "size_reason must be 300 characters or fewer")
+    .nullish()
+    .describe("Agents: one short sentence saying why you chose this size. People see it."),
+  start_date: dateText("start date")
+    .nullish()
+    .describe(
+      "Day the work is planned to start, such as 2027-01-05. Omit it when the user names none: the plan then starts on the day the task is created."
+    ),
+  due_date: dateText("due date")
+    .nullish()
+    .describe(
+      "Deadline. Omit it when the user names none: Mokara works it out from size and start_date, skipping weekends, and returns it. Never move an existing deadline without asking the user."
+    ),
+};
 
 // Task → KPI bindings (PUT /tasks/:id/kpis replace-all, and optional on
 // create). Per-task total ≤ 100 is a cross-item rule with its own error
@@ -144,7 +173,7 @@ export const createTaskSchema = z.object({
   description: taskDescription.optional(),
   status: taskStatusSchema.optional(),
   priority: taskPrioritySchema.optional(),
-  due_date: isoDate,
+  ...taskPlan,
   project_id: z.uuid().nullish(),
   // PRD-10: must be a member of the task's container — route-enforced.
   assignee_id: z.uuid().nullish(),
@@ -171,7 +200,7 @@ export const updateTaskSchema = z
     description: taskDescription.nullable().optional(),
     status: taskStatusSchema.optional(),
     priority: taskPrioritySchema.optional(),
-    due_date: isoDate,
+    ...taskPlan,
     project_id: z.uuid().nullish(),
     assignee_id: z.uuid().nullish(),
     flagged: z.boolean().optional(),

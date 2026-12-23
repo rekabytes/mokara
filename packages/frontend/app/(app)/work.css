@@ -290,16 +290,35 @@ p.work-none {
 .prop-row:is(:hover, [aria-expanded="true"]) {
   background: #e9e9fa;
 }
-:is(.prop-row, .prop-chip) > span:not(.sr-only, .app-avatar, .priority-bars, .project-dot) {
+:is(.prop-row, .prop-chip)
+  > span:not(.sr-only, .app-avatar, .priority-bars, .project-dot, .size-badge) {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.size-badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1.5px #c9c8dc;
+  color: #4a4868;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
 /* Every value starts on the same line, whatever sits before it. */
 .prop-row .priority-bars {
   margin: 0 1.5px;
+}
+.prop-row .size-badge {
+  margin: 0 -2px;
 }
 .prop-row .project-dot {
   margin: 0 3.5px;

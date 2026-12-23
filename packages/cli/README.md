@@ -40,6 +40,8 @@ for task work in every project:
 
 > When I ask about tasks, projects, KPIs or planned work, use Mokara unless I
 > name another tool. Don't create or change anything in Mokara unless I ask.
+> Asking you to work on a task covers moving it to In progress when you start and
+> to Done when it's finished.
 
 The rule sits between `mokara:start` and `mokara:end` comments. Running setup
 again updates it, and the rest of the file is kept as it is. Pass

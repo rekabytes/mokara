@@ -18,6 +18,8 @@ const task = {
   started_at: noon(11),
   due_date: "2026-10-20",
   completed_at: noon(12),
+  size: 3,
+  start_date: null,
   due_changes: [{ from_due: "2026-10-15", to_due: "2026-10-20", changed_at: noon(13) }],
 };
 /** First and last day of each bar, both included. */
@@ -34,7 +36,7 @@ for (const status of ["todo", "in_progress"]) {
     const reopened = { ...task, status };
     const item = lane(reopened, today);
     assert.equal(item.finished, null);
-    assert.deepEqual(bars(reopened), { wait: [10, 10], active: [11, 16], planned: [17, 20] });
+    assert.deepEqual(bars(reopened), { planned: [10, 20], active: [11, 16] });
     assert.deepEqual(item.moved, [october(15)]);
     assert.deepEqual(lane({ ...reopened, completed_at: null }, today), item);
     assert.ok(!render([reopened]).includes('data-kind="tick"'));
@@ -50,7 +52,7 @@ test("finishing again moves the finish to the latest day", () => {
 
 test("late unfinished work runs through today and keeps its deadline", () => {
   const late = { ...task, status: "in_progress", due_date: "2026-10-14" };
-  assert.deepEqual(bars(late), { wait: [10, 10], active: [11, 14], late: [15, 16] });
+  assert.deepEqual(bars(late), { planned: [10, 14], active: [11, 14], late: [15, 16] });
   assert.equal(lane(late, today).late, 2);
   assert.match(render([late]), /2 days late/);
   assert.equal(groupTasks([late], today)[0].id, "late");
@@ -59,14 +61,14 @@ test("late unfinished work runs through today and keeps its deadline", () => {
 
 test("a late finish keeps its own day and stops there", () => {
   const late = { ...task, due_date: "2026-10-11", completed_at: noon(14) };
-  assert.deepEqual(bars(late), { wait: [10, 10], done: [11, 11], late: [12, 14] });
+  assert.deepEqual(bars(late), { planned: [10, 11], done: [11, 11], late: [12, 14] });
   assert.equal(lane(late, today).late, 0);
   assert.equal(verdict(lane(late, today), today).text, "Finished 3 days late.");
 });
 
 test("work marked done without being started shows on its finish day", () => {
   const direct = { ...task, started_at: null };
-  assert.deepEqual(bars(direct), { wait: [10, 11], done: [12, 12] });
+  assert.deepEqual(bars(direct), { planned: [10, 12], done: [12, 12] });
   assert.ok(render([direct]).includes('data-kind="tick"'));
 });
 
@@ -82,6 +84,28 @@ test("what happened is told in order, without the first deadline", () => {
     story(value, lane(value, today)).map((event) => event.title),
     ["Created", "Started", "Finished", "Deadline moved"]
   );
+});
+
+test("a start date moves the plan, and late or early starts are told against it", () => {
+  const later = {
+    ...task,
+    status: "todo",
+    started_at: null,
+    completed_at: null,
+    start_date: "2026-10-18",
+  };
+  assert.deepEqual(bars(later), { planned: [18, 20] });
+  assert.match(render([later]), /size-badge/);
+  const begun = { ...later, status: "in_progress", start_date: "2026-10-13", started_at: noon(15) };
+  assert.deepEqual(bars(begun), { planned: [13, 20], active: [15, 16] });
+  const note = (value) =>
+    story(value, lane(value, today)).find((event) => event.title === "Started").note;
+  assert.equal(note(begun), "2 days after the planned start");
+  assert.equal(note({ ...begun, start_date: "2026-10-15" }), "On the planned day");
+  assert.equal(note({ ...begun, start_date: "2026-10-16" }), "1 day before the planned start");
+  assert.equal(note({ ...begun, start_date: null }), "5 days after it was created");
+  // A deadline before the start date still leaves something to see.
+  assert.deepEqual(bars({ ...later, start_date: "2026-10-25" }), { planned: [20, 20] });
 });
 
 test("a workspace without due dates says what to do", () => {

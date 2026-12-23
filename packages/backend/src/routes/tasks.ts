@@ -9,6 +9,7 @@ import {
   type TaskKpiBinding,
 } from "../lib/validation.ts";
 import { validate } from "../lib/validate.ts";
+import { isTaskSize, suggestedDue } from "../lib/task-plan.ts";
 import { getTeamRole } from "../lib/team-membership.ts";
 import { purgeAttachmentObjects } from "./attachments.ts";
 import { TASK_INCLUDE, taskResponse as shape } from "../lib/task-response.ts";
@@ -195,6 +196,14 @@ taskRoutes.post("/teams/:id/tasks", validate("json", createTaskSchema), async (c
     return c.json({ error: bDenial.error, message: bDenial.message }, bDenial.status);
   }
 
+  const start = input.start_date ? new Date(input.start_date) : null;
+  // A size without a deadline gets one. An explicit null means "no deadline".
+  const due = input.due_date
+    ? new Date(input.due_date)
+    : input.due_date === undefined && isTaskSize(input.size)
+      ? suggestedDue(input.size, start ?? new Date())
+      : null;
+
   const task = await prisma.task.create({
     data: {
       teamId,
@@ -202,7 +211,10 @@ taskRoutes.post("/teams/:id/tasks", validate("json", createTaskSchema), async (c
       description: input.description ?? null,
       status: input.status ?? "todo",
       priority: input.priority ?? "medium",
-      dueDate: input.due_date ? new Date(input.due_date) : null,
+      size: input.size ?? null,
+      sizeReason: input.size ? (input.size_reason ?? null) : null,
+      startDate: start,
+      dueDate: due,
       projectId: input.project_id ?? null,
       creatorId: userId,
       assigneeId: input.assignee_id ?? null,
@@ -269,7 +281,7 @@ taskRoutes.patch("/tasks/:id", validate("json", updateTaskSchema), async (c) => 
 
   const existing = await prisma.task.findUnique({
     where: { id: taskId },
-    select: { teamId: true, status: true, dueDate: true, title: true, assigneeId: true },
+    select: { teamId: true, status: true, title: true, assigneeId: true },
   });
   if (!existing) {
     return c.json({ error: "not_found", message: "task not found" }, 404);
@@ -287,9 +299,14 @@ taskRoutes.patch("/tasks/:id", validate("json", updateTaskSchema), async (c) => 
   if (patch.status !== undefined) data.status = patch.status;
   if (patch.priority !== undefined) data.priority = patch.priority;
   if (patch.flagged !== undefined) data.flagged = patch.flagged;
-  if (patch.due_date !== undefined) {
-    data.dueDate = patch.due_date ? new Date(patch.due_date) : null;
+  if (patch.start_date !== undefined) {
+    data.startDate = patch.start_date ? new Date(patch.start_date) : null;
   }
+  if (patch.size !== undefined) data.size = patch.size;
+  // The reason belongs to the size it explained.
+  if (patch.size === null) data.sizeReason = null;
+  else if (patch.size !== undefined || patch.size_reason !== undefined)
+    data.sizeReason = patch.size_reason ?? null;
   if (patch.project_id !== undefined) {
     if (patch.project_id) {
       const denial = await projectDenial(existing.teamId, patch.project_id);
@@ -307,12 +324,29 @@ taskRoutes.patch("/tasks/:id", validate("json", updateTaskSchema), async (c) => 
     data.assigneeId = patch.assignee_id ?? null;
   }
 
-  const { task, statusChanged } = await prisma.$transaction(async (tx) => {
+  const { task, statusChanged, dueChanged } = await prisma.$transaction(async (tx) => {
     // Shared with the GitHub worker: status history and the durable outbox
     // cannot race a webhook or commit separately from the task.
     await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${taskId}::uuid FOR UPDATE`;
     const current = await tx.task.findUniqueOrThrow({ where: { id: taskId } });
     const statusChanged = patch.status !== undefined && patch.status !== current.status;
+    // A size gives a task its first deadline, but never moves one it already has.
+    const size = patch.size === undefined ? current.size : patch.size;
+    const newDue =
+      patch.due_date !== undefined
+        ? patch.due_date
+          ? new Date(patch.due_date)
+          : null
+        : patch.size && !current.dueDate && isTaskSize(size)
+          ? suggestedDue(
+              size,
+              (patch.start_date === undefined
+                ? current.startDate
+                : patch.start_date && new Date(patch.start_date)) || new Date()
+            )
+          : current.dueDate;
+    const dueChanged = current.dueDate?.getTime() !== newDue?.getTime();
+    if (dueChanged) data.dueDate = newDue;
     await tx.task.update({ where: { id: taskId }, data });
     if (statusChanged && patch.status !== undefined) {
       await tx.taskEvent.create({
@@ -326,17 +360,15 @@ taskRoutes.patch("/tasks/:id", validate("json", updateTaskSchema), async (c) => 
       });
       await enqueueGitHubTaskSync(tx, taskId);
     }
-    if (patch.due_date !== undefined) {
-      const newDue = patch.due_date ? new Date(patch.due_date) : null;
-      if (current.dueDate?.getTime() !== newDue?.getTime()) {
-        await tx.taskDueChange.create({
-          data: { taskId, fromDue: current.dueDate, toDue: newDue, actorId: userId },
-        });
-      }
+    if (dueChanged) {
+      await tx.taskDueChange.create({
+        data: { taskId, fromDue: current.dueDate, toDue: newDue, actorId: userId },
+      });
     }
     return {
       task: await tx.task.findUniqueOrThrow({ where: { id: taskId }, include: TASK_INCLUDE }),
       statusChanged,
+      dueChanged,
     };
   });
 
@@ -362,9 +394,7 @@ taskRoutes.patch("/tasks/:id", validate("json", updateTaskSchema), async (c) => 
   // user has not asked for the unread badge to refresh on a rename.
   const dueSoonTouched =
     statusChanged ||
-    (patch.due_date !== undefined &&
-      (patch.due_date ? new Date(patch.due_date).getTime() : null) !==
-        (existing.dueDate ? existing.dueDate.getTime() : null)) ||
+    dueChanged ||
     (patch.assignee_id !== undefined && patch.assignee_id !== existing.assigneeId);
   if (dueSoonTouched) void regenerateDueSoonForTeam(existing.teamId);
 

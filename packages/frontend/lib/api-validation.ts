@@ -242,6 +242,10 @@ export const taskSchema = z.object({
   subtasks: z.array(subtaskSchema),
   creator: userRef.nullable(),
   assignee: userRef.nullable(),
+  // Defaults keep the app working against a server from before sizes.
+  size: z.number().int().nullable().default(null),
+  size_reason: z.string().nullable().default(null),
+  start_date: z.string().nullable().default(null),
   due_date: z.string().nullable(),
   flagged: z.boolean(),
   github_issue: githubIssueSchema.nullable(),
@@ -320,6 +324,8 @@ export const progressSchema = z.object({
       status,
       created_at: z.string(),
       started_at: z.string().nullable(),
+      size: z.number().int().nullable().default(null),
+      start_date: z.string().nullable().default(null),
       due_date: z.string(),
       completed_at: z.string().nullable(),
       due_changes: z.array(

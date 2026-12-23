@@ -4,6 +4,26 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.29",
+    date: "2026-12-23",
+    title: "Plan tasks with a size and a start date",
+    summary: "Say how big a task is and Mokara suggests when it should be done.",
+    changes: [
+      {
+        title: "Sizes from a few hours to 2 weeks",
+        body: "Pick a size on the slider to get a due date that skips weekends. Add a start date to plan work for later. Both are optional.",
+      },
+      {
+        title: "Your agent plans and tracks its work",
+        body: "Agents suggest a size and say why. They mark a task In progress when they start, ask before moving a deadline and mark it Done when the work is checked.",
+      },
+      {
+        title: "A clearer timeline",
+        body: "A pale bar shows the plan and a purple bar shows when the work really started.",
+      },
+    ],
+  },
+  {
     version: "0.2.28",
     date: "2026-12-23",
     title: "Make Mokara your agent's default",

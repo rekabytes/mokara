@@ -219,6 +219,11 @@ model Task {
   description String?
   status      String    @default("todo")
   priority    String    @default("medium")
+  // How much work it is, 1 to 5 (the database checks the range), and the day it
+  // is planned to start. Without a start the plan begins when it was created.
+  size        Int?      @db.SmallInt
+  sizeReason  String?   @map("size_reason")
+  startDate   DateTime? @map("start_date") @db.Timestamptz(3)
   dueDate     DateTime? @map("due_date") @db.Timestamptz(3)
   flagged     Boolean   @default(false)
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)

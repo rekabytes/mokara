@@ -24,6 +24,7 @@ import {
 } from "react";
 import { api, type BindingDraft, type Task, type TaskPriority, type TaskStatus } from "@/lib/api";
 import { useAsyncError } from "@/hooks/useAsyncError";
+import { suggestedDue } from "@/lib/task-plan";
 
 type Run = ReturnType<typeof useAsyncError>["run"];
 
@@ -44,7 +45,11 @@ export function useNewTaskDraft({
   const [newDescription, setNewDescription] = useState("");
   const [newPriority, setNewPriority] = useState<TaskPriority>("medium");
   const [newStatus, setNewStatus] = useState<TaskStatus>("todo");
-  const [newDueDate, setNewDueDate] = useState<string | null>(null);
+  const [newSize, setSize] = useState<number | null>(null);
+  const [newStartDate, setStartDate] = useState<string | null>(null);
+  const [newDueDate, setDueDate] = useState<string | null>(null);
+  // The due date follows the size and start date until someone picks their own.
+  const [ownDueDate, setOwnDueDate] = useState(false);
   const [newProjectId, setNewProjectId] = useState<string | null>(null);
   const [newKpis, setNewKpis] = useState<BindingDraft[]>([]);
   // PRD-10: assignee at creation.
@@ -60,6 +65,24 @@ export function useNewTaskDraft({
   const context = useMemo(() => ({ teamId }), [teamId]);
   const currentContext = useRef(context);
   currentContext.current = context;
+
+  function plan(size: number | null, start: string | null) {
+    setSize(size);
+    setStartDate(start);
+    if (!ownDueDate) setDueDate(size === null ? null : suggestedDue(size, start));
+  }
+  function setNewDueDate(due: string | null) {
+    setDueDate(due);
+    // Removing the date of a sized task is a choice too; without a size there
+    // was nothing to override.
+    setOwnDueDate(due !== null || newSize !== null);
+  }
+  function clearPlan() {
+    setSize(null);
+    setStartDate(null);
+    setDueDate(null);
+    setOwnDueDate(false);
+  }
 
   async function createTaskFromModal(e: React.FormEvent) {
     // The submit button is a real <button type="submit"> inside a real <form>;
@@ -80,7 +103,10 @@ export function useNewTaskDraft({
             description: newDescription.trim() || undefined,
             priority: newPriority,
             status: newStatus,
-            due_date: newDueDate ?? undefined,
+            size: newSize ?? undefined,
+            start_date: newStartDate ?? undefined,
+            // null, not undefined: the server fills in a missing date.
+            due_date: newDueDate,
             project_id: newProjectId ?? undefined,
             assignee_id: newAssigneeId ?? undefined,
             kpis: newKpis.length ? newKpis : undefined,
@@ -159,7 +185,7 @@ export function useNewTaskDraft({
     setNewDescription("");
     setNewPriority("medium");
     setNewStatus("todo");
-    setNewDueDate(null);
+    clearPlan();
     setNewProjectId(null);
     setNewKpis([]);
     setNewAssigneeId(null);
@@ -174,7 +200,7 @@ export function useNewTaskDraft({
     setNewDescription("");
     setNewPriority("medium");
     setNewStatus("todo");
-    setNewDueDate(null);
+    clearPlan();
     setNewProjectId(null);
     setNewKpis([]);
     setNewAssigneeId(null);
@@ -202,8 +228,17 @@ export function useNewTaskDraft({
     setNewPriority,
     newStatus,
     setNewStatus,
+    newSize,
+    setNewSize: (size: number | null) => plan(size, newStartDate),
+    newStartDate,
+    setNewStartDate: (start: string | null) => plan(newSize, start),
     newDueDate,
     setNewDueDate,
+    ownDueDate,
+    followSize: (due: string) => {
+      setDueDate(due);
+      setOwnDueDate(false);
+    },
     newProjectId,
     setNewProjectId,
     newKpis,

@@ -7,6 +7,8 @@ import { containerMembersAtom } from "./board-model";
 
 import { DatePicker } from "./DatePicker";
 
+import { PlanNote } from "./PlanNote";
+import { SizeSlider } from "./SizeSlider";
 import { AssigneeMenu, KpiMenu, PriorityMenu, ProjectMenu, StatusMenu } from "./property-menus";
 import { TASK_DESCRIPTION_MAX_CHARACTERS, TASK_TITLE_MAX_CHARACTERS } from "./task-content";
 import type {
@@ -22,8 +24,8 @@ import { backdropVariants, sheetVariants } from "@/lib/motion";
 import { motion } from "framer-motion";
 import { useAtomValue } from "jotai";
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-// The new-task form: title (the only required field), description, the six
-// properties, the steps builder, files and an optional GitHub issue.
+// The new-task form: title (the only required field), description, the
+// properties, the size (which suggests a due date), the steps builder, files and an optional GitHub issue.
 //
 // Rules that live here: the submit handler calls `e.preventDefault()` as its
 // FIRST statement, then creates the task and only then uploads attachments.
@@ -46,8 +48,14 @@ export function NewTaskModal({
   setPriority,
   status,
   setStatus,
+  size,
+  setSize,
+  startDate,
+  setStartDate,
   dueDate,
   setDueDate,
+  ownDueDate,
+  followSize,
   projects,
   kpis,
   projectId,
@@ -80,8 +88,16 @@ export function NewTaskModal({
   setPriority: (p: TaskPriority) => void;
   status: TaskStatus;
   setStatus: (s: TaskStatus) => void;
+  size: number | null;
+  setSize: (size: number | null) => void;
+  startDate: string | null;
+  setStartDate: (iso: string | null) => void;
   dueDate: string | null;
   setDueDate: (iso: string | null) => void;
+  /** Someone picked the due date, so the size no longer sets it. */
+  ownDueDate: boolean;
+  /** Take the suggested due date and let the size set it again. */
+  followSize: (due: string) => void;
   projects: Project[];
   kpis: Kpi[];
   projectId: string | null;
@@ -235,6 +251,7 @@ export function NewTaskModal({
           <div className="new-task-chips" data-tour="task-chips">
             <StatusMenu look="chip" value={status} onChange={setStatus} />
             <PriorityMenu look="chip" value={priority} onChange={setPriority} />
+            <DatePicker kind="start" look="chip" value={startDate} onChange={setStartDate} />
             <DatePicker look="chip" value={dueDate} onChange={setDueDate} />
             <AssigneeMenu
               look="chip"
@@ -260,6 +277,31 @@ export function NewTaskModal({
             {/* kpis arrive pre-filtered to the actor's own: binding is personal. */}
             <KpiMenu look="chip" kpis={kpis} value={kpiBindings} onChange={setKpiBindings} />
           </div>
+
+          <section className="task-section">
+            <h3>
+              Size<span>Optional</span>
+              {size !== null && (
+                <button
+                  type="button"
+                  className="task-link size-clear"
+                  onClick={() => setSize(null)}
+                >
+                  Clear
+                </button>
+              )}
+            </h3>
+            <SizeSlider value={size} onChange={setSize} />
+            <p className="size-note" role="status">
+              <PlanNote
+                size={size}
+                start={startDate}
+                due={dueDate}
+                own={ownDueDate}
+                onUse={followSize}
+              />
+            </p>
+          </section>
 
           <section className="task-section" data-tour="task-steps">
             <h3>Checklist</h3>

@@ -4,6 +4,35 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.26",
+    date: "2026-12-23",
+    title: "A new design for your workspace",
+    summary:
+      "Every page you use after signing in has a new design, and so do login, signup and support tickets.",
+    changes: [
+      {
+        title: "Redesigned workspace",
+        body: "Tasks, mDrive, Support, Analytics, UAT, Team and Settings now share one layout. Open an item and its details appear beside the list.",
+      },
+      {
+        title: "Clearer support tickets",
+        body: "Customers get a new ticket form, and a ticket page that shows its progress and whose turn it is to reply.",
+      },
+      {
+        title: "KPIs in one place",
+        body: "Create, rename and delete task-based KPIs in Analytics, under KPIs.",
+      },
+      {
+        title: "Workspace logos on every plan",
+        body: "Any workspace can now have its own logo, including on the Free plan. A new logo shows straight away.",
+      },
+      {
+        title: "Back to the page you wanted",
+        body: "When your session expires, logging back in now takes you to the page you were opening.",
+      },
+    ],
+  },
+  {
     version: "0.2.25",
     date: "2026-12-23",
     title: "A new look and simpler agent tools",

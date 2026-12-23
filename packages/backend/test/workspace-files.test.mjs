@@ -53,6 +53,13 @@ function table(name) {
     findMany: async ({ where = {}, skip = 0, take = Infinity } = {}) =>
       structuredClone(state[name].filter((r) => matches(r, where)).slice(skip, skip + take)),
     count: async ({ where = {} } = {}) => state[name].filter((r) => matches(r, where)).length,
+    groupBy: async ({ by: [field], where = {} }) =>
+      [
+        ...Map.groupBy(
+          state[name].filter((r) => matches(r, where)),
+          (r) => r[field]
+        ),
+      ].map(([value, rows]) => ({ [field]: value, _count: { _all: rows.length } })),
     aggregate: async ({ where = {} } = {}) => ({
       _sum: {
         sizeBytes: state[name]
@@ -281,6 +288,19 @@ test("all file routes check membership before exposing workspace contents", asyn
     assert.equal(result.headers.get("cache-control"), "private, no-store");
   }
   assert.equal((await request("/folders", "POST", { name: "../bad" })).status, 400);
+});
+test("folders report the files and folders directly inside them, without Trash", async () => {
+  const parent = folder(),
+    child = folder("Design", parent.id);
+  folder("Gone", parent.id, MEMBER, { trashedAt: new Date() });
+  file(parent.id);
+  file(parent.id, OWNER);
+  file(parent.id, MEMBER, { trashedAt: new Date() });
+  file();
+  const { folders } = await (await request()).json();
+  const counts = Object.fromEntries(folders.map((f) => [f.id, f.item_count]));
+  assert.equal(counts[parent.id], 3);
+  assert.equal(counts[child.id], 0);
 });
 test("mDrive checks access and package body size before parsing or reserving storage", async () => {
   for (const member of [false, true]) {

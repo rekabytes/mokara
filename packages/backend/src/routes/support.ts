@@ -151,11 +151,23 @@ supportRoutes.put(
 );
 supportRoutes.get(`${base}/tickets`, validate("param", supportTeamParam), async (c) => {
   const { teamId } = c.req.valid("param"),
-    scope = `support:${teamId}`;
+    view = c.req.query("view");
+  if (view !== undefined && view !== "open" && view !== "resolved")
+    return c.json({ error: "invalid_input", message: "Invalid ticket view." }, 400);
+  // The view is part of the scope, so a cursor can't continue another list.
+  const scope = `support:${teamId}${view ? `:${view}` : ""}`;
   const page = collectionPage(c.req.query(), scope);
   if (!page) return c.json({ error: "invalid_input", message: "Invalid ticket page." }, 400);
   const rows = await prisma.supportTicket.findMany({
-    where: { teamId, ...collectionAfter(page.cursor, "desc") },
+    where: {
+      teamId,
+      ...(view === "open"
+        ? { status: { not: "resolved" } }
+        : view === "resolved"
+          ? { status: "resolved" }
+          : {}),
+      ...collectionAfter(page.cursor, "desc"),
+    },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: page.limit + 1,
   });
@@ -196,6 +208,7 @@ supportRoutes.get(`${base}/tickets/:id`, validate("param", supportItemParam), as
     messages: rows.map((m) => ({
       id: m.id,
       author: m.author,
+      from_customer: m.fromCustomer,
       internal: m.internal,
       body: m.body,
       created_at: m.createdAt.toISOString(),

@@ -71,3 +71,8 @@ deployments, which must stay empty in production.
 
 Version 0.2.28 (23 December 2026) makes Mokara the default for task work when the
 setup command connects an agent, and documents the rule for adding it by hand.
+
+Version 0.2.29 (23 December 2026) adds optional task sizes and start dates,
+suggested due dates and a planned bar on the timeline. Agents suggest sizes and
+keep task status up to date. It includes the `20261223140000_task_size_and_start`
+migration.

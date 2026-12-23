@@ -383,6 +383,16 @@ export const ERROR_RULES: Record<string, ErrorRule> = {
   },
 
   // --- access ---
+  site_access_required: {
+    kind: "permission",
+    action: "inline",
+    message: "Reload the page and enter the site password.",
+  },
+  site_password_incorrect: {
+    kind: "auth",
+    action: "inline",
+    message: "Wrong password. Please try again.",
+  },
   origin_forbidden: {
     kind: "permission",
     action: "inline",

@@ -12,10 +12,41 @@ All replicas use Redis counters with atomic increment/expiry and fixed windows:
 | Login per client IP/network        | 60       | 10 minutes |
 | Login per username across all IPs  | 10       | 10 minutes |
 | Password changes per account       | 10       | 10 minutes |
+| Site password per client IP        | 30       | 10 minutes |
 
 Attempts include successful requests, failed verification and invalid input. The IP limit runs before validation, provider calls, password hashing or database reads. The account limit runs after username validation and before account lookup/password verification. Limits expire automatically; blocked requests do not extend the window and no permanent account lock is created. IPv6 clients share a /64 bucket; IPv4-mapped socket addresses share their native IPv4 bucket. IP/user identities are HMAC-derived in Redis keys with bounded retention, rather than stored verbatim there.
 
 Exhausted quotas return `429`, `Retry-After` in seconds and the normal API error shape. Redis failure returns `503`, allowing neither registration nor login to bypass enforcement. This is intentionally conservative: an attacker can temporarily exhaust a known username's quota, so these initial thresholds need observation and tuning for the real audience. There is no one-account-per-IP rule.
+
+## Site password
+
+Set `DEV_ACCESS_PASSWORD` in the backend environment to make a deployment
+private, such as `dev.mokara.my`. It needs 8 to 200 characters, and the backend
+refuses to start with a shorter one. Leave it empty in production. Restart the
+backend after changing it; the frontend needs no setting and follows within 30
+seconds.
+
+Until a visitor enters the password, `proxy.ts` shows the password page in place
+of every page, at the same address. `POST /api/site-access` checks it and sets an
+HTTP-only cookie for 30 days. The cookie's signing key is derived from
+`AUTH_SECRET` and the password, so changing either asks everyone again. It is
+separate from user accounts: people still log in afterwards.
+
+The backend also refuses API calls without the cookie, so its own public domain
+is covered. These stay reachable because they can't enter a password and check
+the caller another way:
+
+- Stripe and GitHub webhooks, and the admin console with its own login.
+- The MCP endpoint, its token endpoints and discovery. The page where a person
+  approves an agent is behind the password.
+- `/setup.md`, `/robots.txt`, static files, `/health`, and the public settings of
+  a ticket form.
+
+A ticket form embedded in another website stays locked, because browsers don't
+send this cookie to an embedded page.
+
+If the backend can't be reached, the frontend keeps its last answer. A frontend
+that has never reached the backend serves its pages, but no API data.
 
 ## Password requirements and compatibility
 

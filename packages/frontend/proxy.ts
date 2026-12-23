@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupportConfiguration } from "./lib/support.server";
-import { AUTH_COOKIE } from "./lib/cookies";
+import { AUTH_COOKIE, SITE_ACCESS_COOKIE } from "./lib/cookies";
+import { hasSiteAccess } from "./lib/site-access.server";
 
 const PROTECTED_PREFIXES = [
   "/support",
@@ -14,10 +15,34 @@ const PROTECTED_PREFIXES = [
   "/settings",
 ];
 const AUTH_PATHS = ["/login", "/signup"];
+const SITE_ACCESS_PATH = "/site-access";
+// The backend checks API calls itself. Agents and crawlers read the rest, and
+// none of it is private.
+const NO_SITE_PASSWORD = /^\/(?:(?:api|\.well-known)(?:\/|$)|(?:setup\.md|robots\.txt)$)/;
 
 export async function proxy(req: NextRequest) {
   const hasCookie = Boolean(req.cookies.get(AUTH_COOKIE)?.value);
   const path = req.nextUrl.pathname;
+
+  if (!NO_SITE_PASSWORD.test(path)) {
+    const allowed = await hasSiteAccess(req.cookies.get(SITE_ACCESS_COOKIE)?.value);
+    if (!allowed) {
+      // A rewrite keeps the address, so the page they asked for opens afterwards.
+      const url = req.nextUrl.clone();
+      url.pathname = SITE_ACCESS_PATH;
+      url.search = "";
+      const locked = NextResponse.rewrite(url);
+      locked.headers.set("X-Frame-Options", "DENY");
+      locked.headers.set("Cache-Control", "private, no-store");
+      locked.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      return locked;
+    }
+    if (path === SITE_ACCESS_PATH) {
+      const url = req.nextUrl.clone();
+      url.pathname = "/";
+      return NextResponse.redirect(url);
+    }
+  }
 
   const isProtected = PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(p + "/"));
   const isAuthPath = AUTH_PATHS.includes(path);

@@ -66,6 +66,19 @@
   align-items: start;
   padding: clamp(28px, (100dvh - 76px - var(--auth-height)) / 2 - 24px, 30vh) 0 72px;
 }
+.auth-gate {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding-block: 24px 100px;
+}
+.auth-gate .auth-card {
+  max-width: 460px;
+  min-height: 0;
+}
+.auth-gate .auth-body {
+  margin-bottom: 0;
+}
 .auth-aside {
   display: flex;
   flex-direction: column;

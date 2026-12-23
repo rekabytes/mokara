@@ -2,7 +2,7 @@ import { getPublicMetadata } from "@/lib/seo.server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { Status } from "@/components/site/SiteBoard";
+import { Status } from "@/components/site/SiteMarks";
 import {
   SiteClose,
   SiteFaq,

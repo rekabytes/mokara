@@ -267,6 +267,12 @@ export const orderSubtasksSchema = z
 // admin username is free-form (it is an env value, never a `users` row), and
 // `url_key` is the secret carried by the login URL — the backend re-checks it
 // so that finding the form is not enough to try passwords against it.
+export const siteAccessSchema = z
+  .object({
+    password: z.string().trim().min(1, "password is required").max(200, "password is too long"),
+  })
+  .strict();
+
 export const adminLoginSchema = z
   .object({
     username: z.string().min(1, "username is required").max(100, "username is too long"),

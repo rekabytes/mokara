@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { LegalLinksLine } from "@/components/LegalLinksLine";
-import { Status, type SiteStatus } from "@/components/site/SiteBoard";
+import { Status, type SiteStatus } from "@/components/site/SiteMarks";
 import { SiteIcon } from "@/components/site/SiteIcons";
 import { SiteMark } from "@/components/site/SiteMark";
 import { FREE_CAPACITY } from "@/lib/free-plan";

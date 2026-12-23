@@ -124,8 +124,8 @@ export default async function LandingPage() {
         <section id="progress">
           <div className="site-wrap">
             <SiteIntro title="See what’s moving, and what isn’t.">
-              One box is one day. You can spot the late task and the crowded week without asking
-              anyone for an update.
+              Every task sits on one timeline, from the day it was added to the day it’s due. Late
+              work stands out in red.
             </SiteIntro>
             <HomeTimeline />
           </div>

@@ -2,52 +2,35 @@
 
 import { useState, type ReactNode } from "react";
 import {
-  Bars,
-  SiteBoard,
-  Status,
-  swatch,
-  type SitePriority,
-  type SiteStatus,
-} from "@/components/site/SiteBoard";
+  AppButton,
+  Group,
+  Project,
+  SiteApp,
+  SiteAppList,
+  type SiteProject,
+} from "@/components/site/SiteApp";
 import { SiteIcon } from "@/components/site/SiteIcons";
+import { Status, type SiteStatus } from "@/components/site/SiteMarks";
 import { useTimedSteps } from "@/hooks/useTimedSteps";
 import { SITE_DEMO } from "@/lib/motion";
 
-const PROJECTS = {
-  website: ["#6366f1", "Website Redesign"],
-  mobile: ["#0ea5e9", "Mobile App"],
-  brand: ["#f59e0b", "Brand Refresh"],
-  onboarding: ["#db2777", "Onboarding"],
-} as const;
-
-type Task = {
-  id: string;
-  title: string;
-  priority: SitePriority;
-  project: keyof typeof PROJECTS;
-};
+type Task = { title: string; project: SiteProject; due: string; urgent?: boolean };
 
 const TODO: Task[] = [
-  { id: "E0FF11", title: "Spike: local-first sync", priority: "medium", project: "mobile" },
-  { id: "5E7108", title: "Write onboarding emails", priority: "low", project: "brand" },
-  { id: "677BA9", title: "Set up crash reporting", priority: "medium", project: "mobile" },
-  { id: "6A4973", title: "Fix flaky E2E suite on CI", priority: "high", project: "mobile" },
+  { title: "Fix flaky E2E suite on CI", project: "mobile", due: "1 day late", urgent: true },
+  { title: "Set up crash reporting", project: "mobile", due: "Dec 28" },
+  { title: "Write onboarding emails", project: "brand", due: "Dec 31" },
+  { title: "Spike: local-first sync", project: "mobile", due: "Jan 3" },
 ];
 const GOING: Task[] = [
-  { id: "E14314", title: "Q3 brand deck for review", priority: "low", project: "brand" },
-  { id: "BF851C", title: "Audit design tokens", priority: "high", project: "website" },
+  { title: "Audit design tokens", project: "website", due: "Today", urgent: true },
+  { title: "Q3 brand deck for review", project: "brand", due: "Dec 27" },
 ];
-const REVIEW: Task = {
-  id: "91C2D7",
-  title: "Review the welcome screen",
-  priority: "medium",
-  project: "onboarding",
-};
+const REVIEW: Task = { title: "Review the welcome screen", project: "onboarding", due: "Tomorrow" };
 const CREATED: Task = {
-  id: "A7D20E",
   title: "Make the first five minutes effortless",
-  priority: "medium",
   project: "onboarding",
+  due: "Dec 31",
 };
 
 const SCENARIOS = [
@@ -62,7 +45,7 @@ const SCENARIOS = [
     ask: "What should our team focus on this week?",
     log: ["Read 7 active tasks"],
     reply:
-      "Two need attention: the flaky E2E suite and the design token audit. Both are high priority.",
+      "Two need attention: the flaky E2E suite is a day late, and the design token audit is due today.",
   },
   {
     label: "Finish",
@@ -83,31 +66,17 @@ function Row({
   className?: string;
   children?: ReactNode;
 }) {
-  const [color, project] = PROJECTS[task.project];
   return (
-    <div className={`site-row ${className}`}>
-      <Bars priority={task.priority} />
-      <span className="site-id">{task.id}</span>
+    <div className={`demo-row ${className}`}>
       <Status value={status} />
-      <span className="site-t">{task.title}</span>
+      <b>{task.title}</b>
       {children ?? (
-        <span className="site-p">
-          <i style={swatch(color)} />
-          {project}
+        <span className="demo-wide">
+          <Project id={task.project} />
         </span>
       )}
+      <span className={`is-end${task.due.endsWith("late") ? " is-late" : ""}`}>{task.due}</span>
     </div>
-  );
-}
-
-function Group({ title, count, children }: { title: string; count: number; children: ReactNode }) {
-  return (
-    <>
-      <div className="site-group">
-        {title} <span>{count}</span>
-      </div>
-      {children}
-    </>
   );
 }
 
@@ -120,43 +89,55 @@ export function HomeStage() {
   const created = active === 0 && acted;
   const focused = active === 1 && acted;
   const finished = active === 2 && acted;
-  const highlight = (task: Task) => (focused && task.priority === "high" ? "site-hit" : "");
+  const highlight = (task: Task) => (focused && task.urgent ? "is-hit" : "");
 
   return (
     <div className="site-stage">
-      <SiteBoard
-        focused={focused}
-        tabs={
-          <div className="site-seg">
-            <span className="site-on">Active</span>
-            <span>Today</span>
-            <span>This week</span>
-            <span>Done</span>
-          </div>
-        }
-      >
-        <Group title="Todo" count={created ? 5 : 4}>
-          {created && (
-            <Row task={CREATED} status="todo" className="site-hit site-new">
-              <span className="site-gh">Issue #42</span>
-            </Row>
-          )}
-          {TODO.map((task) => (
-            <Row key={task.id} task={task} status="todo" className={highlight(task)} />
-          ))}
-        </Group>
-        <Group title="In progress" count={finished ? 2 : 3}>
-          {GOING.map((task) => (
-            <Row key={task.id} task={task} status="going" className={highlight(task)} />
-          ))}
-          {!finished && <Row task={REVIEW} status="going" />}
-        </Group>
-        {finished && (
-          <Group title="Done" count={1}>
-            <Row task={REVIEW} status="done" className="site-hit site-done site-new" />
+      <SiteApp page="tasks">
+        <SiteAppList
+          title="Tasks"
+          count={`${created ? 8 : finished ? 6 : 7} open`}
+          action={<AppButton>New task</AppButton>}
+          focused={focused}
+          tabs={
+            <div className="demo-tabs">
+              <span className="is-on">Active</span>
+              <span>Today</span>
+              <span>This week</span>
+              <span>Done</span>
+              <em>
+                Sort by <b>Manual</b>
+              </em>
+            </div>
+          }
+        >
+          <Group title="Todo" note={created ? 5 : 4}>
+            {created && (
+              <Row task={CREATED} status="todo" className="is-hit is-new">
+                <i className="demo-tag demo-wide">Issue #42</i>
+              </Row>
+            )}
+            {TODO.map((task) => (
+              <Row key={task.title} task={task} status="todo" className={highlight(task)} />
+            ))}
           </Group>
-        )}
-      </SiteBoard>
+          <Group title="In progress" note={finished ? 2 : 3}>
+            {GOING.map((task) => (
+              <Row key={task.title} task={task} status="going" className={highlight(task)} />
+            ))}
+            {!finished && <Row task={REVIEW} status="going" />}
+          </Group>
+          {finished && (
+            <Group title="Done" note={1}>
+              <Row
+                task={{ ...REVIEW, due: "Today" }}
+                status="done"
+                className="is-hit is-done is-new"
+              />
+            </Group>
+          )}
+        </SiteAppList>
+      </SiteApp>
       <aside className="site-agent site-night" aria-label="Interactive example">
         <div className="site-agent-top">
           Your agent<span>Connected to Mokara</span>

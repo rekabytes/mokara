@@ -48,6 +48,14 @@ export async function limitsOfUser(
   return limitsForOwner(user ?? { plan: "free", planOverride: null, peoplePolicy: "account" });
 }
 
+/** How many GitHub repositories this person may keep active. Infinity = no cap. */
+export async function githubRepositoryLimit(
+  userId: string,
+  client: Prisma.TransactionClient = prisma
+): Promise<number> {
+  return (await limitsOfUser(userId, client)).githubRepositories;
+}
+
 /**
  * May one more member join this workspace? Checks the two things a join can
  * break at once:

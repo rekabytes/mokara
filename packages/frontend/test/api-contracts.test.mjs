@@ -514,7 +514,7 @@ const cases = [
   ["getGitHubIntegration", [], integration],
   ["connectGitHub", [], url],
   ["installGitHub", [], url],
-  ["refreshGitHub", [], integration],
+  ["refreshGitHub", [], { ...integration, repository_limit: null }],
   ["disconnectGitHub", [], undefined],
   ["setGitHubRepositories", [[]], integration],
   ["retryGitHubSync", ["t"], task],

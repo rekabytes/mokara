@@ -137,6 +137,7 @@ mock.module("../src/lib/github-access.ts", {
 mock.module("../src/db.ts", { namedExports: { prisma: db } });
 mock.module("../src/env.ts", {
   namedExports: {
+    isHosted: true,
     githubConfigured: false,
     env: {
       ENV: "production",

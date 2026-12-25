@@ -5,6 +5,7 @@ import { createHmac, generateKeyPairSync, randomUUID } from "node:crypto";
 // Never read real credentials, open sockets, or contact a running Mokara/GitHub
 // server. All ORM/API/Redis boundaries below are in-memory test doubles.
 process.env.ENV = "development";
+process.env.DEPLOY_MODE = "hosted";
 process.env.DATABASE_URL = "postgresql://test:test@invalid/mokara_test";
 process.env.AUTH_SECRET = "test-auth-secret-not-used-for-requests";
 process.env.GITHUB_APP_ID = "1";
@@ -104,6 +105,7 @@ const db = {
     serial = run.catch(() => {});
     return run;
   },
+  user: { findUnique: async () => structuredClone(state.user) },
   task: {
     findUnique: async ({ include }) => taskRow(include),
     findUniqueOrThrow: async ({ include }) => {
@@ -325,6 +327,7 @@ beforeEach(() => {
   reminders = 0;
   beforeIssuePatch = null;
   state = {
+    user: { plan: "free", planOverride: null, peoplePolicy: "account" },
     member: true,
     installationAccess: true,
     branchExists: true,
@@ -462,9 +465,9 @@ test("branch associations only accept explicit issue-number conventions", () => 
     assert.equal(rules.branchIssueNumber(ref), null);
 });
 
-test("three-repository quota is enforced server-side and rejects inaccessible or duplicate IDs", async () => {
-  assert.equal(repositorySelectionError(REPOS), "github_repository_limit");
-  assert.equal(repositorySelectionError([REPOS[0], REPOS[0]]), "invalid_input");
+test("the plan's repository quota is enforced server-side and rejects inaccessible or duplicate IDs", async () => {
+  assert.equal(repositorySelectionError(REPOS, 3), "github_repository_limit");
+  assert.equal(repositorySelectionError([REPOS[0], REPOS[0]], 3), "invalid_input");
   assert.equal(await activateGitHubRepositories(USER, REPOS), "github_repository_limit");
   state.accessible.delete(REPOS[3]);
   assert.equal(await activateGitHubRepositories(USER, [REPOS[3]]), "github_repository_forbidden");
@@ -479,6 +482,44 @@ test("three-repository quota is enforced server-side and rejects inaccessible or
   assert.equal(await activateGitHubRepositories(USER, []), null);
   assert.equal(state.enabled.size, 0);
   assert.equal(state.link.syncStatus, "paused");
+});
+
+test("each plan has its own repository limit, and an admin grant counts", async () => {
+  const { githubRepositoryLimit } = await import("../src/lib/entitlements.ts");
+  const limit = async (plan, planOverride = null) => {
+    Object.assign(state.user, { plan, planOverride });
+    return githubRepositoryLimit(USER);
+  };
+  assert.equal(await limit("free"), 3);
+  assert.equal(await limit("starter"), 3);
+  assert.equal(await limit("pro"), 10);
+  assert.equal(await limit("ultra"), 25);
+  assert.equal(await limit("free", "pro"), 10);
+  // Four repositories fit a granted Pro plan, and Settings shows the same limit.
+  state.connection.repositories = [];
+  const response = await app.request("/me/integrations/github/repositories", {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ repository_ids: REPOS }),
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).repository_limit, 10);
+  assert.equal(state.enabled.size, 4);
+});
+
+test("a downgrade while saving a selection is caught inside the transaction", async () => {
+  state.user.plan = "pro";
+  let reads = 0;
+  const read = mock.method(db.user, "findUnique", async () => ({
+    ...state.user,
+    plan: ++reads === 1 ? "pro" : "free",
+  }));
+  try {
+    assert.equal(await activateGitHubRepositories(USER, REPOS), "github_repository_limit");
+  } finally {
+    read.mock.restore();
+  }
+  assert.equal(state.enabled.size, 1);
 });
 
 test("expired verification prevents activation", async () => {

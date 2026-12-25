@@ -391,6 +391,20 @@ test("billing reports the signed-in account own usage without including other ow
   const body = await r.json();
   assert.deepEqual(body.storage, { scope: "account", used_bytes: 300 });
   assert.equal(body.caps.storage_bytes, GiB);
+  assert.equal(body.caps.github_repositories, 3);
+  assert.equal(body.caps.support_sites, 0);
+  const ladder = Object.entries(body.plans).map(([plan, caps]) => [
+    plan,
+    caps.github_repositories,
+    caps.support_sites,
+    caps.support_tickets,
+  ]);
+  assert.deepEqual(ladder, [
+    ["free", 3, 0, 0],
+    ["starter", 3, 1, 100],
+    ["pro", 10, 3, 500],
+    ["ultra", 25, 10, 2000],
+  ]);
 });
 test("workspace membership, uploader deletion and owner logo permissions remain enforced", async () => {
   state.member = false;

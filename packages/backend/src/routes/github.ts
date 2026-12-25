@@ -18,7 +18,8 @@ import { log } from "../lib/logger.ts";
 import { getTeamRole } from "../lib/team-membership.ts";
 import { validate } from "../lib/validate.ts";
 import { githubIssueSchema, githubRepositoriesSchema } from "../lib/validation.ts";
-import { GITHUB_REPOSITORY_LIMIT } from "../lib/plans.ts";
+import { githubRepositoryLimit } from "../lib/entitlements.ts";
+import { publicCap } from "../lib/plans.ts";
 import { TASK_INCLUDE, taskResponse } from "../lib/task-response.ts";
 import {
   activateGitHubRepositories,
@@ -68,7 +69,7 @@ async function integrationPayload(userId: string) {
   return {
     configured: githubConfigured,
     sync_configured: githubWebhookConfigured,
-    repository_limit: GITHUB_REPOSITORY_LIMIT,
+    repository_limit: publicCap(await githubRepositoryLimit(userId)),
     connection: connection
       ? {
           github_login: connection.githubLogin,
@@ -114,7 +115,7 @@ githubRoutes.put(
           error,
           message:
             error === "github_repository_limit"
-              ? `Activate at most ${GITHUB_REPOSITORY_LIMIT} repositories`
+              ? "That is more active repositories than your plan includes"
               : "Repository selection could not be saved",
         },
         error === "github_repository_forbidden"

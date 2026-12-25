@@ -6,6 +6,16 @@ export function repositoryStatus(repository: GitHubRepository) {
 
 export const isActive = (repository: GitHubRepository) => repositoryStatus(repository) === "active";
 
+/** Null means there is no limit. */
+export const atLimit = (on: number, limit: number | null) => limit !== null && on >= limit;
+
+export function limitNote(on: number, limit: number | null) {
+  if (limit === null) return "Switch on the ones you use with Mokara.";
+  return atLimit(on, limit)
+    ? `You can use ${limit} at a time. Switch one off to use another.`
+    : `Switch on the ones you use with Mokara, up to ${limit}.`;
+}
+
 /** The ones in use first, then by name, and the ones out of reach last. `first`
  * holds the ids that were on when the list loaded, so a row doesn't jump away
  * from under the switch. */

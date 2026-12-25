@@ -5,9 +5,6 @@
 //
 // Values are the PROPOSED ladder in PRD-11 §2/§5, signed off in Phase 0.
 
-/** Owner-approved fixed cap per connected Mokara user, across all installations. */
-export const GITHUB_REPOSITORY_LIMIT = 3;
-
 export const PLAN_IDS = ["free", "starter", "pro", "ultra"] as const;
 export type Plan = (typeof PLAN_IDS)[number];
 
@@ -20,6 +17,8 @@ export type PlanLimits = {
   storageBytes: number;
   /** Bytes accepted for a single upload. */
   maxFileBytes: number;
+  /** Repositories one connected user may keep active, across all installations. */
+  githubRepositories: number;
 };
 
 // Binary multiples, deliberately: object storage bills decimal GB, so this
@@ -38,21 +37,36 @@ export const UNLIMITED: PlanLimits = {
   teams: Infinity,
   storageBytes: Infinity,
   maxFileBytes: Infinity,
+  githubRepositories: Infinity,
 };
 
-const FREE: PlanLimits = { members: 3, teams: 1, storageBytes: 1 * GiB, maxFileBytes: 25 * MiB };
+const FREE: PlanLimits = {
+  members: 3,
+  teams: 1,
+  storageBytes: 1 * GiB,
+  maxFileBytes: 25 * MiB,
+  githubRepositories: 3,
+};
 const STARTER: PlanLimits = {
   members: 8,
   teams: 3,
   storageBytes: 10 * GiB,
   maxFileBytes: 100 * MiB,
+  githubRepositories: 3,
 };
-const PRO: PlanLimits = { members: 25, teams: 10, storageBytes: 50 * GiB, maxFileBytes: 250 * MiB };
+const PRO: PlanLimits = {
+  members: 25,
+  teams: 10,
+  storageBytes: 50 * GiB,
+  maxFileBytes: 250 * MiB,
+  githubRepositories: 10,
+};
 const ULTRA: PlanLimits = {
   members: 50,
   teams: 20,
   storageBytes: 200 * GiB,
   maxFileBytes: 1 * GiB,
+  githubRepositories: 25,
 };
 
 // Plain lookup instead of Record<Plan, PlanLimits> indexing: `plan` arrives as

@@ -5,7 +5,7 @@
 ## Product rules
 
 - Each Mokara user connects their own GitHub account. Repository access is not shared with teammates.
-- GitHub may grant access to all repositories, but Mokara activates **at most three repositories per user**, across personal and organization installations. This fixed cap also applies to self-hosted instances.
+- GitHub may grant access to all repositories, but Mokara limits how many each user can have **active**, across personal and organization installations: 3 on Free and Starter, 10 on Pro and 25 on Ultra. Self-hosted instances have no limit.
 - After connecting, select repositories in **Settings → GitHub → Manage repositories**. Refresh preserves selections that are still accessible; switching GitHub identities clears selections. Inactive repositories remain visible in Settings but cannot publish or sync.
 - Issue creation is optional per task. A task links to at most one issue; title/body are copied only at publication and are not subsequently synchronized.
 - Issue links survive disconnection, repository deactivation and renames. These actions pause future synchronization; they do not close or delete anything on GitHub.
@@ -81,7 +81,7 @@ Set `GITHUB_WEBHOOK_SECRET` to a separate random secret of at least 32 character
 - Webhook URL: `https://<frontend-origin>/api/integrations/github/webhook`.
 - Enable webhook delivery and subscribe to **Issues**, **Pull request**, **Create**, **Installation**, **Installation repositories**, and **GitHub App authorization** (some lifecycle events are sent automatically).
 - Production URLs must use HTTPS. GitHub cannot deliver to localhost: local acceptance needs an owner-managed, publicly reachable HTTPS tunnel to the frontend proxy. OAuth callbacks can continue using the configured local browser origin.
-- Save the App changes, accept any installation permission update, refresh the Mokara connection, and activate up to three repositories.
+- Save the App changes, accept any installation permission update, refresh the Mokara connection, and activate the repositories you need, up to your plan's limit.
 - Check GitHub's Recent deliveries for successful `202` responses and any redelivery failures. `202` means durably queued, not fully synchronized: inspect task sync feedback/backend logs for processing failures. A configured secret does not prove the URL is reachable or the App subscriptions are correct.
 
 No credentials, GitHub configuration, tunnel or deployment are changed automatically by this implementation.
@@ -90,7 +90,7 @@ No credentials, GitHub configuration, tunnel or deployment are changed automatic
 
 - OAuth uses single-use Redis state bound to the signed-in Mokara user. User credentials are retained only as authenticated ciphertext; installation tokens exist only in memory.
 - Each publishing request checks the user's **specific enabled repository association**, not merely access to an organization installation. Installation/repository pagination includes repositories beyond the first 100.
-- Activation is backend-enforced and serialized with refresh/disconnect through a per-user database row lock. Forged, inaccessible and duplicate IDs cannot bypass the three-repository cap.
+- Activation is backend-enforced and serialized with refresh/disconnect through a per-user database row lock. Forged, inaccessible and duplicate IDs cannot bypass the plan's repository limit.
 - Renewable connections recheck the user-specific installation/repository intersection every five minutes on use and in the existing sync worker. Expiring user tokens rotate automatically, with the replacement saved before repository reads. A per-connection database lease serializes rotation across instances; provider I/O stays outside database transactions. Temporary failures fail access checks closed, preserve credentials/selections and back off before background retry.
 - `Refresh` now rechecks access without navigation. `Reconnect` appears for revoked authorization and legacy connections without stored credentials. Existing users reconnect once after this migration. Real token expiry/revocation can still require reconnect; extending a cached permission TTL is not a substitute for verification.
 - Apply migration `20261015120000_github_renewable_credentials` before the new backend, set the encryption key, and enable **Expire user authorization tokens** in GitHub App settings. Deploy the matching frontend because the Refresh endpoint now returns the integration snapshot rather than an OAuth URL.
@@ -145,7 +145,7 @@ The automated module tests use in-memory ORM/API/Redis doubles, generate disposa
 
 1. Apply the migration through normal bootstrap; configure the added secret, permissions, events and reachable webhook URL.
 2. Connect two users sharing an organization installation but with different repository access; confirm each sees/uses only their own subset.
-3. Activate three repositories across installations; a fourth is blocked by UI and backend. Refresh retains valid selections. Disable one and activate another.
+3. On a Free account, activate three repositories across installations; a fourth is blocked by UI and backend. Refresh retains valid selections. Disable one and activate another.
 4. Publish a task, move it to Done, then Todo/In progress; GitHub closes/reopens and the task retains the selected local status.
 5. Close its issue directly, including Not planned; task becomes Done. Reopen it; task becomes In progress.
 6. Create a matching branch and a linked PR; task starts without closing the issue. Close the PR both merged and unmerged; task becomes Done and its issue closes. Reopen an unmerged PR; task/issue reopen.

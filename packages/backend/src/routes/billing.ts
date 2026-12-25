@@ -12,7 +12,15 @@ import {
 } from "../lib/billing.ts";
 import { usedBytesOfOwner } from "../lib/quota.ts";
 import { limitsOfUser, memberScopeForOwner, peopleUsedByOwner } from "../lib/entitlements.ts";
-import { effectivePlan, limitsFor, PLAN_IDS, publicCap } from "../lib/plans.ts";
+import {
+  effectivePlan,
+  limitsFor,
+  PLAN_IDS,
+  publicCap,
+  supportLimits as planSupportLimits,
+  type PlanLimits,
+} from "../lib/plans.ts";
+import { supportLimits } from "../lib/support.ts";
 import { getTeamRole } from "../lib/team-membership.ts";
 import type { Vars } from "../middleware/auth.ts";
 
@@ -35,6 +43,18 @@ function publicOrigin(c: {
   req: { header: (n: string) => string | undefined; url: string };
 }): string {
   return c.req.header("origin") ?? new URL(c.req.url).origin;
+}
+
+function planCaps(limits: PlanLimits, support: { sites: number; tickets: number }) {
+  return {
+    members: publicCap(limits.members),
+    teams: publicCap(limits.teams),
+    storage_bytes: publicCap(limits.storageBytes),
+    file_bytes: publicCap(limits.maxFileBytes),
+    github_repositories: publicCap(limits.githubRepositories),
+    support_sites: publicCap(support.sites),
+    support_tickets: publicCap(support.tickets),
+  };
 }
 
 // GET /me/billing — the settings tile's payload. Plan + billing state + the
@@ -74,29 +94,16 @@ billingRoutes.get("/me/billing", async (c) => {
       used: memberScopeForOwner(user) === "account" ? await peopleUsedByOwner(userId) : null,
       limit: publicCap(limits.members),
     },
-    caps: {
-      members: publicCap(limits.members),
-      teams: publicCap(limits.teams),
-      storage_bytes: publicCap(limits.storageBytes),
-      file_bytes: publicCap(limits.maxFileBytes),
-    },
+    caps: planCaps(limits, supportLimits(user)),
     // The whole tier ladder, from the one table. The settings tile renders
     // "what the next tier unlocks" from this — numbers are never hardcoded
     // in the UI, so display and enforcement can't drift apart. Raw tiers,
     // not DEPLOY_MODE-filtered: on self-hosted the pitch is hidden anyway.
     plans: Object.fromEntries(
-      PLAN_IDS.map((id) => {
-        const tier = limitsFor(id);
-        return [
-          id,
-          {
-            members: publicCap(tier.members),
-            teams: publicCap(tier.teams),
-            storage_bytes: publicCap(tier.storageBytes),
-            file_bytes: publicCap(tier.maxFileBytes),
-          },
-        ];
-      })
+      PLAN_IDS.map((id) => [
+        id,
+        planCaps(limitsFor(id), planSupportLimits({ plan: id, planOverride: null })),
+      ])
     ),
   });
 });

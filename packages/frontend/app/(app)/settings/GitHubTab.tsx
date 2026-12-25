@@ -8,7 +8,7 @@ import { MenuAction, PropertyMenu } from "@/components/PropertyMenu";
 import { ReadFailed } from "@/components/ReadFailed";
 import { ProviderMark } from "@/components/SocialSignIn";
 import { api } from "@/lib/api";
-import { isActive, listRepositories, repositoryStatus } from "./repositories";
+import { atLimit, isActive, limitNote, listRepositories, repositoryStatus } from "./repositories";
 import { Attention, NoticeLine } from "./Section";
 import type { useGitHub } from "./use-github";
 
@@ -141,9 +141,7 @@ export function GitHubTab({ github }: { github: ReturnType<typeof useGitHub> }) 
       <div className="github-title">
         <h2>
           Repositories{" "}
-          <span role="status">
-            {on} of {limit} on
-          </span>
+          <span role="status">{limit === null ? `${on} on` : `${on} of ${limit} on`}</span>
         </h2>
         {repositories.length > 8 && (
           <label className="work-find">
@@ -161,9 +159,7 @@ export function GitHubTab({ github }: { github: ReturnType<typeof useGitHub> }) 
       <p className="settings-note">
         {repositories.length === 0
           ? "None yet. Choose which ones Mokara can see on GitHub."
-          : on >= limit
-            ? `You can use ${limit} at a time. Switch one off to use another.`
-            : `Switch on the ones you use with Mokara, up to ${limit}.`}
+          : limitNote(on, limit)}
       </p>
       <ul className="work-rows">
         {shown.map((repository) => {
@@ -189,7 +185,7 @@ export function GitHubTab({ github }: { github: ReturnType<typeof useGitHub> }) 
                   aria-checked={active}
                   aria-label={repository.full_name}
                   aria-disabled={busy || undefined}
-                  disabled={lost || status === "unavailable" || (!active && on >= limit)}
+                  disabled={lost || status === "unavailable" || (!active && atLimit(on, limit))}
                   onClick={() => void github.toggle(repository.id)}
                 >
                   <i />

@@ -92,7 +92,8 @@ export type GitHubRepository = {
 export type GitHubIntegration = {
   configured: boolean;
   sync_configured: boolean;
-  repository_limit: number;
+  /** null = no limit (self-hosted). */
+  repository_limit: number | null;
   connection: {
     github_login: string;
     status: string;
@@ -239,6 +240,10 @@ export type PlanCaps = {
   teams: number | null;
   storage_bytes: number | null;
   file_bytes: number | null;
+  /** Optional during rolling deployment. */
+  github_repositories?: number | null;
+  support_sites?: number | null;
+  support_tickets?: number | null;
 };
 
 export type BillingInfo = {

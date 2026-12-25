@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  atLimit,
+  limitNote,
   listRepositories,
   repositoryStatus,
   switchedIds,
@@ -38,6 +40,15 @@ test("repositories in use come first, unreachable ones last, and a switched row 
     "b-gone",
   ]);
   assert.deepEqual(ids(listRepositories(rows, new Set(), " A-OFF ")), ["a-off"]);
+});
+
+test("the repository limit comes from the plan, and self-hosting has none", () => {
+  assert.equal(atLimit(2, 3), false);
+  assert.equal(atLimit(3, 3), true);
+  assert.equal(atLimit(100, null), false);
+  assert.match(limitNote(1, 10), /up to 10/);
+  assert.match(limitNote(10, 10), /You can use 10 at a time/);
+  assert.doesNotMatch(limitNote(100, null), /null|up to|at a time/);
 });
 
 test("switching saves only repositories that can be reached", () => {

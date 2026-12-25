@@ -15,6 +15,8 @@ import { NotificationDrawer } from "./NotificationDrawer";
 import type { TourTargetId } from "@/lib/onboarding";
 import { DUR, snap } from "@/lib/motion";
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
+import { isChristmas } from "@/lib/christmas";
+import { Knit } from "./christmas/Knit";
 import { ErrorBanner } from "./ErrorBanner";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -69,6 +71,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const user = session.user;
+  const festive = isChristmas();
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
@@ -89,6 +92,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="app-shell">
+      {/* Behind everything on a wide screen; the phone menu has its own. The
+          band sits under the last link, so it is redrawn when Team appears. */}
+      {festive && <Knit band="rail" redraw={teamItem?.href} />}
       <aside
         id="app-navigation"
         ref={mobileNavOpen ? navFocus : undefined}
@@ -110,6 +116,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         <div className="app-rail-art" aria-hidden="true">
           <span className="app-mark" />
+          {festive && <Knit band="menu" redraw={teamItem?.href} />}
         </div>
         <button
           type="button"

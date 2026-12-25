@@ -82,11 +82,17 @@ const NOTHING: Record<TaskFilter, { title: string; body: string }> = {
   done: { title: "Nothing finished yet", body: "Tasks you complete are kept here." },
 };
 
+const ALL_LIT = {
+  title: "Every light is on",
+  body: "Everything here is finished. Merry Christmas from Mokara.",
+};
+
 export function TaskBoard({
   ready,
   totalTasks,
   totalVisible,
   filter,
+  allLit,
   visibleGroups,
   visibleByGroup,
   collapsed,
@@ -104,6 +110,8 @@ export function TaskBoard({
   totalTasks: number;
   totalVisible: number;
   filter: TaskFilter;
+  /** Christmas, and nothing is left to do. */
+  allLit: boolean;
   visibleGroups: { id: GroupId; name: string }[];
   visibleByGroup: Record<GroupId, Task[]>;
   collapsed: Set<GroupId>;
@@ -118,6 +126,7 @@ export function TaskBoard({
   toggleTask: (t: Task) => Promise<void>;
 }) {
   const reduced = useReducedMotion();
+  const nothing = allLit && filter === "active" ? ALL_LIT : NOTHING[filter];
   return (
     <motion.div layoutScroll className="work-scroll">
       {!ready ? (
@@ -141,8 +150,8 @@ export function TaskBoard({
         </div>
       ) : totalVisible === 0 ? (
         <div className="work-none">
-          <h2>{NOTHING[filter].title}</h2>
-          <p>{NOTHING[filter].body}</p>
+          <h2>{nothing.title}</h2>
+          <p>{nothing.body}</p>
         </div>
       ) : (
         visibleGroups.map((g) => {

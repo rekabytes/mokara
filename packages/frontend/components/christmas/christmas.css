@@ -1,0 +1,142 @@
+/* Christmas theme. Every rule needs one of these elements on the page, and
+   lib/christmas.ts stops drawing them after January 1. */
+.xmas-knit,
+.xmas-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* The mark is knitted into the background in the same place. */
+:is(.site-hero-bg, .site-close):has(> .xmas-knit) > svg,
+.app-rail-art:has(> .xmas-knit) > .app-mark {
+  visibility: hidden;
+}
+
+/* Lights */
+.xmas-lights {
+  display: block;
+  pointer-events: none;
+}
+.xmas-lights svg {
+  display: block;
+  overflow: visible;
+}
+.xmas-lights .wire {
+  fill: none;
+  stroke: #8e8da6;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+.xmas-lights .cap {
+  fill: #2b2850;
+}
+.xmas-lights .glass {
+  fill: #d9d8e8;
+  transition: fill 0.3s;
+}
+.xmas-lights .halo {
+  fill: var(--c);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.xmas-lights .lit .glass {
+  fill: var(--c);
+}
+.xmas-lights .lit .halo {
+  opacity: 0.2;
+}
+.xmas-lights .shine {
+  fill: #fff;
+  opacity: 0.55;
+}
+.xmas-lights.is-twinkling .lit {
+  animation: xmas-twinkle 3.6s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+@keyframes xmas-twinkle {
+  0%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.5;
+  }
+}
+
+/* Homepage */
+.site-hero:has(.xmas-drape) {
+  overflow-x: clip;
+}
+.site-close > .xmas-knit {
+  z-index: -1;
+}
+.site-close:has(> .xmas-knit) {
+  padding-bottom: 264px;
+}
+.xmas-drape {
+  position: absolute;
+  top: -50px;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+}
+.xmas-drape .wire {
+  stroke: #1f1a6b;
+}
+:is(.demo-head, .page-header) .xmas-lights {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+}
+.demo-title:has(+ .xmas-lights) {
+  flex: none;
+}
+@media (max-width: 900px) {
+  .site-close:has(> .xmas-knit) {
+    padding-bottom: 236px;
+  }
+  .xmas-drape {
+    top: -38px;
+  }
+  .demo-head .xmas-lights {
+    display: none;
+  }
+  .demo-title:has(+ .xmas-lights) {
+    flex: 1;
+  }
+}
+
+/* Signed-in app */
+.xmas-knit[data-band="rail"] {
+  position: fixed;
+  z-index: -1;
+}
+.xmas-knit[data-band="menu"] {
+  display: none;
+}
+.page-header h1:has(+ .xmas-lights) {
+  flex: 0 1 auto;
+}
+@media (max-width: 800px) {
+  .xmas-knit[data-band="rail"] {
+    display: none;
+  }
+  .xmas-knit[data-band="menu"] {
+    display: block;
+  }
+  /* The lights get their own row, under the menu button and the title. */
+  .page-header:has(> .xmas-lights) {
+    flex-wrap: wrap;
+  }
+  .page-header h1:has(+ .xmas-lights) {
+    flex: 1;
+  }
+  .page-header .xmas-lights {
+    flex: 0 0 calc(100% + 38px);
+    order: 9;
+    margin-left: -38px;
+  }
+}

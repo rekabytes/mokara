@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { goalValue, type KpiGoal, type KpiGoalReview } from "@/lib/kpi-goals";
 import { calendarDay, dayName } from "./days";
-import { useWidth } from "./use-width";
+import { useWidth } from "@/hooks/use-width";
 
 const HEIGHT = 190;
 const TOP = 22;

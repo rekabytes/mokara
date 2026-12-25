@@ -17,10 +17,16 @@ as a standalone page.
 Allowances are shared across all workspaces owned by an account. Existing tickets
 remain readable and replyable after a downgrade or a reached limit. Pausing a
 website stops new submissions without deleting earlier tickets; its form stays
-up and says it can't take new tickets. Configured
+up and says it can't take new tickets. The form says
+the same once the month's tickets are used. Configured
 websites, including paused ones, count toward the website allowance. Owners can
 edit an existing website instead of creating another. Self-hosted instances use
 unlimited website/ticket allowances, with the same public-form protections.
+
+After a downgrade, the owner's oldest websites stay on, up to the plan's limit,
+and the rest are paused by the plan. The owner can switch one off to use a paused
+one instead. An upgrade restores websites paused by the plan, but not ones the
+owner switched off. See `packages/backend/src/lib/plan-enforcement.ts`.
 
 Each ticket accepts up to three PNG, JPEG, GIF, WebP or PDF attachments, 3 MB each.
 The files use the existing S3-compatible bucket and the owner’s shared storage

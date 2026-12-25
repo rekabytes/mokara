@@ -235,6 +235,55 @@ if (!url) {
         same(await active(member), repos.slice(3));
       });
 
+      await t.test("support websites pause and return across an owner's workspaces", async () => {
+        const owner = await person("pro");
+        const teams = [await workspace(owner), await workspace(owner)];
+        const sites = [];
+        for (let n = 0; n < 3; n++) {
+          const site = await db.supportSite.create({
+            data: {
+              teamId: teams[n % 2],
+              name: `Site ${n}`,
+              origins: ["https://example.test"],
+              createdAt: new Date(Date.now() + n * 1000),
+            },
+          });
+          sites.push(site.id);
+        }
+        const read = () =>
+          db.supportSite.findMany({
+            where: { id: { in: sites } },
+            orderBy: { createdAt: "asc" },
+          });
+        const on = async () => (await read()).map((site) => site.enabled);
+        const change = async (plan) => {
+          await setPlan(owner, plan);
+          await applyPlanChange(owner);
+        };
+        await applyPlanChange(owner);
+        assert.deepEqual(await on(), [true, true, true]);
+        await change("starter");
+        assert.deepEqual(await on(), [true, false, false]);
+        const before = await read();
+        await applyPlanChange(owner);
+        assert.deepEqual(await read(), before);
+        await change("free");
+        assert.deepEqual(await on(), [false, false, false]);
+        // Back on Starter the oldest returns; the others wait for a higher plan.
+        await change("starter");
+        assert.deepEqual(await on(), [true, false, false]);
+        // The owner switches the first off and uses the second instead.
+        await db.supportSite.update({ where: { id: sites[0] }, data: { enabled: false } });
+        await db.supportSite.update({
+          where: { id: sites[1] },
+          data: { enabled: true, planPausedLimit: null },
+        });
+        await applyPlanChange(owner);
+        assert.deepEqual(await on(), [false, true, false]);
+        await change("pro");
+        assert.deepEqual(await on(), [false, true, true]);
+      });
+
       await t.test("two servers applying the same downgrade agree", async () => {
         const user = await person("free");
         const repos = await connect(user, await workspace(user), 8);

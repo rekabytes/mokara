@@ -14,6 +14,7 @@ import {
 } from "../lib/validation.ts";
 import {
   supportLimits,
+  supportTicketsThisMonth,
   supportConfigured,
   supportSiteDto,
   supportTicketDto,
@@ -47,17 +48,11 @@ supportRoutes.get(`${base}/sites`, validate("param", supportTeamParam), async (c
   const { teamId } = c.req.valid("param");
   const team = await prisma.team.findUnique({ where: { id: teamId }, include: { owner: true } });
   if (!team) return c.json({ error: "not_found", message: "Workspace not found." }, 404);
-  const limits = supportLimits(team.owner),
-    now = new Date();
+  const limits = supportLimits(team.owner);
   const [sites, ownedSites, tickets] = await Promise.all([
     prisma.supportSite.findMany({ where: { teamId }, orderBy: { createdAt: "asc" } }),
     prisma.supportSite.count({ where: { team: { ownerId: team.ownerId } } }),
-    prisma.supportTicket.count({
-      where: {
-        ownerId: team.ownerId,
-        createdAt: { gte: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)) },
-      },
-    }),
+    supportTicketsThisMonth(team.ownerId),
   ]);
   return c.json({
     sites: sites.map(supportSiteDto),
@@ -131,21 +126,51 @@ supportRoutes.put(
   validate("param", supportItemParam),
   validate("json", supportSiteSchema),
   async (c) => {
-    const { teamId, id } = c.req.valid("param");
-    if ((await getTeamRole(c.get("userId"), teamId)) !== "owner")
+    const { teamId, id } = c.req.valid("param"),
+      userId = c.get("userId");
+    if ((await getTeamRole(userId, teamId)) !== "owner")
       return c.json(
         { error: "forbidden", message: "Only the workspace owner can configure websites." },
         403
       );
     const { button_text_color, ...fields } = c.req.valid("json");
-    const result = await prisma.supportSite.updateMany({
-      where: { id, teamId },
-      data: {
-        ...fields,
-        ...(button_text_color !== undefined ? { buttonTextColor: button_text_color } : {}),
-      },
+    const result = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
+      const team = await tx.team.findFirst({
+        where: { id: teamId, ownerId: userId },
+        include: { owner: true },
+      });
+      const site = team && (await tx.supportSite.findUnique({ where: { id } }));
+      if (!site || site.teamId !== teamId) return "missing";
+      if (fields.enabled && !site.enabled) {
+        const { sites } = supportLimits(team.owner);
+        const others = await tx.supportSite.count({
+          where: { team: { ownerId: userId }, enabled: true, id: { not: id } },
+        });
+        if (others >= sites) return { limit: sites };
+      }
+      await tx.supportSite.updateMany({
+        where: { id, teamId },
+        data: {
+          ...fields,
+          ...(button_text_color !== undefined ? { buttonTextColor: button_text_color } : {}),
+          ...(fields.enabled ? { planPausedLimit: null } : {}),
+        },
+      });
+      return "saved";
     });
-    if (!result.count) return c.json({ error: "not_found", message: "Website not found." }, 404);
+    if (result === "missing")
+      return c.json({ error: "not_found", message: "Website not found." }, 404);
+    if (result !== "saved")
+      return c.json(
+        {
+          error: "support_limit",
+          message: result.limit
+            ? `Your plan has room for ${result.limit} active ${result.limit === 1 ? "website" : "websites"}. Switch one off first.`
+            : "Your plan doesn't include support websites.",
+        },
+        409
+      );
     return c.json({ ok: true });
   }
 );

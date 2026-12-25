@@ -47,7 +47,9 @@ const db = {
     findMany: async ({ where }) => s.sites.filter((r) => r.teamId === where.teamId),
     count: async ({ where }) => {
       assert.equal(where.team.ownerId, OWNER);
-      return s.siteCount ?? s.sites.length;
+      return s.sites.filter(
+        (r) => (!where.enabled || r.enabled) && (!where.id || r.id !== where.id.not)
+      ).length;
     },
     updateMany: async ({ where, data }) => {
       const row = s.sites.find((site) => site.id === where.id && site.teamId === where.teamId);
@@ -482,6 +484,47 @@ test("team access, owner configuration and shared website caps are enforced", as
       .status,
     400
   );
+});
+test("switching a website on stays within the plan, and switching one off makes room", async () => {
+  const first = s.sites[0];
+  const second = { ...first, id: id(), name: "Second", enabled: false, planPausedLimit: 1 };
+  s.sites.push(second);
+  const save = (site, enabled) =>
+    team.request(`${base}/sites/${site.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: site.name, origins: site.origins, enabled }),
+    });
+  const listed = await (await team.request(`${base}/sites`)).json();
+  assert.deepEqual(
+    listed.sites.map((site) => site.paused_by_plan),
+    [false, true]
+  );
+  const refused = await save(second, true);
+  assert.equal(refused.status, 409);
+  assert.match((await refused.json()).message, /room for 1 active website\./);
+  assert.equal(second.enabled, false);
+  // Editing a paused website keeps it waiting for an upgrade.
+  assert.equal((await save(second, false)).status, 200);
+  assert.equal(second.planPausedLimit, 1);
+  assert.equal((await save(first, true)).status, 200);
+  assert.equal((await save(first, false)).status, 200);
+  assert.equal((await save(second, true)).status, 200);
+  assert.equal(second.enabled, true);
+  assert.equal(second.planPausedLimit, null);
+  s.owner.plan = "free";
+  assert.match((await (await save(first, true)).json()).message, /doesn't include/);
+  assert.equal((await save({ ...first, id: id() }, false)).status, 404);
+});
+test("the public form shows as closed once the month's tickets are used", async () => {
+  const available = async () => (await (await pub.request(`/sites/${SITE}`)).json()).available;
+  s.ticketCount = 99;
+  assert.equal(await available(), true);
+  s.ticketCount = 100;
+  assert.equal(await available(), false);
+  assert.notEqual((await post(pub, `/sites/${SITE}/tickets`, input())).status, 201);
+  s.owner.plan = "pro";
+  assert.equal(await available(), true);
 });
 test("internal notes never send email; public replies queue once", async () => {
   const ticket = seed(),

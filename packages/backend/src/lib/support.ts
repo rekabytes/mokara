@@ -10,6 +10,16 @@ export function supportLimits(owner: PlanHolder) {
   return isHosted ? planSupportLimits(owner) : { sites: Infinity, tickets: Infinity };
 }
 
+/** New tickets this month across the owner's workspaces. Months are UTC. */
+export function supportTicketsThisMonth(
+  ownerId: string,
+  client: Prisma.TransactionClient = prisma
+): Promise<number> {
+  const now = new Date();
+  const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  return client.supportTicket.count({ where: { ownerId, createdAt: { gte: month } } });
+}
+
 export const SUPPORT_ATTACHMENT_BYTES = 3 * 1024 ** 2;
 export const SUPPORT_ATTACHMENT_COUNT = 3;
 export const SUPPORT_ACCESS_DAYS = 90;
@@ -77,6 +87,7 @@ export function supportSiteDto(site: SupportSite) {
     button_text_color: site.buttonTextColor ?? null,
     greeting: site.greeting,
     enabled: site.enabled,
+    paused_by_plan: !site.enabled && site.planPausedLimit != null,
     form_url: formUrl,
   };
 }

@@ -88,7 +88,9 @@ export function WebsitePanel({
                 <small>
                   {site.enabled
                     ? "The form is open to customers"
-                    : "Paused. Tickets you already have stay open"}
+                    : site.paused_by_plan
+                      ? "Paused by your plan. Tickets you already have stay open"
+                      : "Paused. Tickets you already have stay open"}
                 </small>
               </span>
               <i />

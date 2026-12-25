@@ -38,7 +38,11 @@ export function WebsiteList({
           </span>
           <span className="support-site-state" data-on={site.enabled || undefined}>
             <i aria-hidden="true" />
-            {site.enabled ? "Taking tickets" : "Paused"}
+            {site.enabled
+              ? "Taking tickets"
+              : site.paused_by_plan
+                ? "Paused by your plan"
+                : "Paused"}
           </span>
           <span className="support-site-menu" onClick={(event) => event.stopPropagation()}>
             <WebsiteMenu site={site} {...actions} />

@@ -3,9 +3,11 @@ import { isHosted } from "../env.ts";
 import { githubRepositoryLimit } from "./entitlements.ts";
 import { enqueueGitHubTaskSync } from "./github-sync.ts";
 import { log } from "./logger.ts";
+import { supportLimits } from "./support.ts";
 
 // Uploads, joins and new workspaces are checked when someone tries them. An
-// active repository keeps running after a downgrade, so it has to be paused.
+// active repository or support website keeps running after a downgrade, so it
+// has to be paused.
 //
 // `plan_paused_limit` holds the limit that paused something. It comes back only
 // when the limit is HIGHER than that. Switching one off to choose another never
@@ -124,9 +126,57 @@ export async function applyGitHubPlanLimitSafely(userId: string): Promise<void> 
   }
 }
 
+/** Bring one owner's support websites, across all their workspaces, in line with their plan. */
+export async function applySupportPlanLimit(ownerId: string): Promise<void> {
+  if (!isHosted) return;
+  await prisma.$transaction(
+    async (tx) => {
+      // The same lock as adding a website, switching one on and taking a ticket.
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${ownerId}::uuid FOR UPDATE`;
+      const owner = await tx.user.findUnique({
+        where: { id: ownerId },
+        select: { plan: true, planOverride: true },
+      });
+      if (!owner) return;
+      const limit = supportLimits(owner).sites;
+      // Oldest first: those are the ones most likely in use.
+      const sites = await tx.supportSite.findMany({
+        where: {
+          team: { ownerId },
+          OR: [{ enabled: true }, { planPausedLimit: { not: null } }],
+        },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        select: { id: true, enabled: true, planPausedLimit: true },
+      });
+      const { pause, restore, wait } = planPauses(sites, limit);
+      if (pause.length)
+        await tx.supportSite.updateMany({
+          where: { id: { in: pause } },
+          data: { enabled: false, planPausedLimit: limit },
+        });
+      if (wait.length)
+        await tx.supportSite.updateMany({
+          where: { id: { in: wait } },
+          data: { planPausedLimit: limit },
+        });
+      if (restore.length)
+        await tx.supportSite.updateMany({
+          where: { id: { in: restore } },
+          data: { enabled: true, planPausedLimit: null },
+        });
+    },
+    { isolationLevel: "ReadCommitted", timeout: 30_000 }
+  );
+}
+
 /** After an owner's plan changes. Their members' GitHub limits can change too. */
 export async function applyPlanChange(ownerId: string): Promise<void> {
   if (!isHosted) return;
+  try {
+    await applySupportPlanLimit(ownerId);
+  } catch (error) {
+    log.error("Plan limits: support websites not updated", error);
+  }
   try {
     const people = await prisma.user.findMany({
       where: {

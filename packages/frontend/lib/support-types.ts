@@ -23,6 +23,8 @@ export const supportSiteSchema = z.object({
     .optional(),
   greeting: z.string(),
   enabled: z.boolean(),
+  /** Optional during rolling deployment. */
+  paused_by_plan: z.boolean().optional(),
   form_url: z.string(),
 });
 export const supportTicketSchema = z.object({

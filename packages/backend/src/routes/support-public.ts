@@ -20,6 +20,7 @@ import {
   supportHash,
   supportConfigured,
   supportLimits,
+  supportTicketsThisMonth,
   supportTicketDto,
   supportTicketUrl,
   queueSupportEmail,
@@ -74,6 +75,16 @@ supportPublicRoutes.get("/sites/:id", validate("param", siteParam), async (c) =>
   const site = await prisma.supportSite.findUnique({ where: { id: c.req.valid("param").id } });
   if (!site)
     return c.json({ error: "not_found", message: "This ticket form is unavailable." }, 404);
+  const team = await prisma.team.findUnique({
+    where: { id: site.teamId },
+    include: { owner: true },
+  });
+  // Same check as submitting, so the page never invites a ticket it would refuse.
+  const available =
+    site.enabled &&
+    supportConfigured() &&
+    team !== null &&
+    (await supportTicketsThisMonth(team.ownerId)) < supportLimits(team.owner).tickets;
   const protection = signupProtection(env);
   return c.json({
     site: {
@@ -88,8 +99,8 @@ supportPublicRoutes.get("/sites/:id", validate("param", siteParam), async (c) =>
       required: protection.required,
       site_key: protection.configured ? protection.siteKey : null,
     },
-    // A paused form still opens, so its page can say so under the site's name.
-    available: site.enabled && supportConfigured(),
+    // A closed form still opens, so its page can say so under the site's name.
+    available,
     max_file_bytes: SUPPORT_ATTACHMENT_BYTES,
     max_files: SUPPORT_ATTACHMENT_COUNT,
   });
@@ -169,11 +180,7 @@ supportPublicRoutes.post(
       const duplicate = await tx.supportTicket.findUnique({ where: { submissionId: request_id } });
       if (duplicate)
         return duplicate.siteId === siteId && duplicate.submissionHash === hash ? duplicate : null;
-      const now = new Date(),
-        month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-      const count = await tx.supportTicket.count({
-        where: { ownerId: team.ownerId, createdAt: { gte: month } },
-      });
+      const count = await supportTicketsThisMonth(team.ownerId, tx);
       if (count >= supportLimits(owner).tickets) return "limit";
       const ticket = await tx.supportTicket.create({
         data: {

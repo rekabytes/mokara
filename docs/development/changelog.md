@@ -85,3 +85,10 @@ Version 0.2.31 (25 December 2026) adds a Christmas theme to the homepage and the
 signed-in app, and gives the homepage the Analytics timeline with a short list on
 phones. `lib/christmas.ts` ends the theme after January 1, 2027, Malaysia time.
 The code is in `components/christmas/`.
+
+Version 0.2.32 (26 December 2026) sets the GitHub repository limit by plan, using
+the best plan among a person's workspaces. Repositories and support websites over
+the limit are paused after a downgrade and restored after an upgrade, with an
+hourly check on the hosted service. It includes the
+`20261226100000_pause_github_repositories` and
+`20261226110000_pause_support_websites` migrations.

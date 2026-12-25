@@ -36,6 +36,7 @@ if (!url) {
   const { prisma: db } = await import("../src/db.ts");
   const { githubConfigured } = await import("../src/env.ts");
   const { applyGitHubPlanLimit, applyPlanChange } = await import("../src/lib/plan-enforcement.ts");
+  const { checkPlanLimits } = await import("../src/lib/plan-limit-worker.ts");
   const { activateGitHubRepositories } = await import("../src/lib/github-repositories.ts");
 
   const users = [];
@@ -283,6 +284,54 @@ if (!url) {
         await change("pro");
         assert.deepEqual(await on(), [false, true, true]);
       });
+
+      await t.test(
+        "the background check fixes missed changes despite a failing account",
+        async () => {
+          const missedDowngrade = await person("free");
+          const extra = await connect(missedDowngrade, await workspace(missedDowngrade), 5);
+          const missedUpgrade = await person("free");
+          const waiting = await connect(missedUpgrade, await workspace(missedUpgrade), 5);
+          await applyPlanChange(missedUpgrade);
+          await setPlan(missedUpgrade, "pro");
+          const siteOwner = await person("free");
+          const site = await db.supportSite.create({
+            data: {
+              teamId: await workspace(siteOwner),
+              name: "Site",
+              origins: ["https://example.test"],
+            },
+          });
+          // The database refuses this account's changes.
+          const failing = await person("free");
+          const stuck = await connect(failing, await workspace(failing), 4);
+          const { connectionId } = (await rows(failing))[0];
+          await db.$executeRawUnsafe(`CREATE FUNCTION plan_limit_test_fail() RETURNS trigger
+          LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'test failure'; END $$`);
+          await db.$executeRawUnsafe(`CREATE TRIGGER plan_limit_test_fail BEFORE UPDATE
+          ON github_account_repositories FOR EACH ROW
+          WHEN (OLD.connection_id = '${connectionId}') EXECUTE FUNCTION plan_limit_test_fail()`);
+          try {
+            // Stopping first does nothing, so a shutdown is never held up.
+            await checkPlanLimits(() => true);
+            same(await active(missedDowngrade), extra);
+            // Two servers at once.
+            await Promise.all([checkPlanLimits(), checkPlanLimits()]);
+            same(await active(missedDowngrade), extra.slice(2));
+            same(await active(missedUpgrade), waiting);
+            assert.equal(
+              (await db.supportSite.findUniqueOrThrow({ where: { id: site.id } })).enabled,
+              false
+            );
+            same(await active(failing), stuck);
+          } finally {
+            await db.$executeRawUnsafe("DROP FUNCTION plan_limit_test_fail() CASCADE");
+          }
+          // Once the problem is gone, the next check catches up.
+          await checkPlanLimits();
+          same(await active(failing), stuck.slice(1));
+        }
+      );
 
       await t.test("two servers applying the same downgrade agree", async () => {
         const user = await person("free");

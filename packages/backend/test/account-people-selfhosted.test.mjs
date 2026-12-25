@@ -9,11 +9,14 @@ mock.module("../src/lib/github-sync.ts", {
 });
 const { applyGitHubPlanLimit, applyPlanChange, applySupportPlanLimit } =
   await import("../src/lib/plan-enforcement.ts");
+const { checkPlanLimits, startPlanLimitWorker } = await import("../src/lib/plan-limit-worker.ts");
 test("self-hosted never pauses anything and never reads the database for it", async () => {
   // `prisma` is empty here, so any query would throw.
   await applyGitHubPlanLimit("owner");
   await applySupportPlanLimit("owner");
   await applyPlanChange("owner");
+  await checkPlanLimits();
+  await startPlanLimitWorker()();
 });
 test("self-hosted joins, people and workspace capacity remain unlimited without quota DB queries", async () => {
   assert.equal(await joinDenial({}, "workspace", "invitee"), null);

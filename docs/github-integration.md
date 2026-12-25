@@ -5,7 +5,7 @@
 ## Product rules
 
 - Each Mokara user connects their own GitHub account. Repository access is not shared with teammates.
-- GitHub may grant access to all repositories, but Mokara limits how many each user can have **active**, across personal and organization installations: 3 on Free and Starter, 10 on Pro and 25 on Ultra. Self-hosted instances have no limit.
+- GitHub may grant access to all repositories, but Mokara limits how many each user can have **active**, across personal and organization installations: 3 on Free and Starter, 10 on Pro and 25 on Ultra. The best plan counts, whether it is the person's own or belongs to the owner of a workspace they are in. Self-hosted instances have no limit.
 - After connecting, select repositories in **Settings → GitHub → Manage repositories**. Refresh preserves selections that are still accessible; switching GitHub identities clears selections. Inactive repositories remain visible in Settings but cannot publish or sync.
 - Issue creation is optional per task. A task links to at most one issue; title/body are copied only at publication and are not subsequently synchronized.
 - Issue links survive disconnection, repository deactivation and renames. These actions pause future synchronization; they do not close or delete anything on GitHub.

@@ -11,7 +11,12 @@ import {
   syncBillingForUser,
 } from "../lib/billing.ts";
 import { usedBytesOfOwner } from "../lib/quota.ts";
-import { limitsOfUser, memberScopeForOwner, peopleUsedByOwner } from "../lib/entitlements.ts";
+import {
+  githubRepositoryLimit,
+  limitsOfUser,
+  memberScopeForOwner,
+  peopleUsedByOwner,
+} from "../lib/entitlements.ts";
 import {
   effectivePlan,
   limitsFor,
@@ -94,7 +99,10 @@ billingRoutes.get("/me/billing", async (c) => {
       used: memberScopeForOwner(user) === "account" ? await peopleUsedByOwner(userId) : null,
       limit: publicCap(limits.members),
     },
-    caps: planCaps(limits, supportLimits(user)),
+    caps: planCaps(
+      { ...limits, githubRepositories: await githubRepositoryLimit(userId) },
+      supportLimits(user)
+    ),
     // The whole tier ladder, from the one table. The settings tile renders
     // "what the next tier unlocks" from this — numbers are never hardcoded
     // in the UI, so display and enforcement can't drift apart. Raw tiers,

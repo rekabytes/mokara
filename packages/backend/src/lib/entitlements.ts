@@ -2,6 +2,7 @@ import { prisma } from "../db.ts";
 import { isHosted } from "../env.ts";
 import {
   effectivePlan,
+  limitsFor,
   limitsForOwner,
   publicCap,
   UNLIMITED,
@@ -48,12 +49,31 @@ export async function limitsOfUser(
   return limitsForOwner(user ?? { plan: "free", planOverride: null, peoplePolicy: "account" });
 }
 
-/** How many GitHub repositories this person may keep active. Infinity = no cap. */
+/**
+ * How many GitHub repositories this person may keep active. Infinity = no cap.
+ *
+ * A GitHub connection belongs to a person, but a workspace owner pays. So the
+ * best plan counts, not the sum: their own, or any owner's whose workspace they
+ * are in. Every other limit follows the owner alone.
+ */
 export async function githubRepositoryLimit(
   userId: string,
   client: Prisma.TransactionClient = prisma
 ): Promise<number> {
-  return (await limitsOfUser(userId, client)).githubRepositories;
+  if (!isHosted) return UNLIMITED.githubRepositories;
+  const plan = { plan: true, planOverride: true } as const;
+  const user = await client.user.findUnique({
+    where: { id: userId },
+    select: {
+      ...plan,
+      memberships: { select: { team: { select: { owner: { select: plan } } } } },
+    },
+  });
+  const holders = user ? [user, ...user.memberships.map(({ team }) => team.owner)] : [];
+  return Math.max(
+    limitsFor("free").githubRepositories,
+    ...holders.map((holder) => limitsFor(effectivePlan(holder)).githubRepositories)
+  );
 }
 
 /**

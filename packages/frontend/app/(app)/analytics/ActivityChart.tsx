@@ -3,7 +3,7 @@ import { useState } from "react";
 import { barName } from "./ActivityTable";
 import { dayName } from "./days";
 import type { Bucket } from "./overview-model";
-import { useWidth } from "./use-width";
+import { useWidth } from "@/hooks/use-width";
 
 const HEIGHT = 248;
 const LEFT = 26;

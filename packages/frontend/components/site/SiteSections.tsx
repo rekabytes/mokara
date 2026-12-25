@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Knit } from "@/components/christmas/Knit";
+import { Snow } from "@/components/christmas/Snow";
 import { SiteIcon } from "./SiteIcons";
 import { SiteMark } from "./SiteMark";
 
@@ -8,18 +10,26 @@ export function SiteHero({
   lede,
   actions,
   note,
+  festive,
   children,
 }: {
   title: ReactNode;
   lede: string;
   actions?: ReactNode;
   note?: string;
+  festive?: boolean;
   children: ReactNode;
 }) {
   return (
     <div className="site-hero">
       <div className="site-hero-bg" data-site-hero>
         <SiteMark />
+        {festive && (
+          <>
+            <Knit band="foot" />
+            <Snow />
+          </>
+        )}
       </div>
       <div className="site-wrap">
         <div className="site-hero-top site-on-indigo">
@@ -83,14 +93,17 @@ export function SiteClose({
   title,
   actions,
   note,
+  festive,
 }: {
   title: ReactNode;
   actions: ReactNode;
   note: string;
+  festive?: boolean;
 }) {
   return (
     <div className="site-close site-on-indigo">
       <SiteMark />
+      {festive && <Knit band="foot" />}
       <div className="site-wrap">
         <h2>{title}</h2>
         <div className="site-cta">{actions}</div>

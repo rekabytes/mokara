@@ -11,6 +11,7 @@ import {
   SiteIntro,
   type SiteQuestion,
 } from "@/components/site/SiteSections";
+import { isChristmas } from "@/lib/christmas";
 import { AUTH_COOKIE } from "@/lib/cookies";
 import { HomeAccess } from "./HomeAccess";
 import { HomeDirectoryBadge } from "./HomeDirectoryBadge";
@@ -50,6 +51,7 @@ const QUESTIONS: SiteQuestion[] = [
 export default async function LandingPage() {
   const structuredData = getWebsiteStructuredData();
   const hasSession = (await cookies()).has(AUTH_COOKIE);
+  const festive = isChristmas();
   const start = (
     <Link className="site-btn site-btn-white" href={hasSession ? "/tasks" : "/signup"}>
       {hasSession ? "Open your workspace" : "Start your workspace"}
@@ -93,8 +95,9 @@ export default async function LandingPage() {
               ? "Pick up where you left off."
               : "Free for up to 3 people per team. No credit card."
           }
+          festive={festive}
         >
-          <HomeStage />
+          <HomeStage festive={festive} />
         </SiteHero>
 
         <section className="site-task" id="product">
@@ -124,8 +127,8 @@ export default async function LandingPage() {
         <section id="progress">
           <div className="site-wrap">
             <SiteIntro title="See what’s moving, and what isn’t.">
-              Every task sits on one timeline, from the day it was added to the day it’s due. Late
-              work stands out in red.
+              Every task sits on one timeline, from the day it’s planned to start to the day it’s
+              due. Late work stands out in red.
             </SiteIntro>
             <HomeTimeline />
           </div>
@@ -139,6 +142,7 @@ export default async function LandingPage() {
         </SiteFaq>
 
         <SiteClose
+          festive={festive}
           title={
             <>
               A fresh page.

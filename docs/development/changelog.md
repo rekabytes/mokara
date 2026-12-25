@@ -80,3 +80,8 @@ migration.
 Version 0.2.30 (23 December 2026) redesigns the What's new window and notice. A
 release can have a picture in `components/changelog/release-pictures.tsx`; any
 other gets a cover. Opened releases are remembered in the browser.
+
+Version 0.2.31 (25 December 2026) adds a Christmas theme to the homepage and the
+signed-in app, and gives the homepage the Analytics timeline with a short list on
+phones. `lib/christmas.ts` ends the theme after January 1, 2027, Malaysia time.
+The code is in `components/christmas/`.

@@ -327,7 +327,7 @@ beforeEach(() => {
   reminders = 0;
   beforeIssuePatch = null;
   state = {
-    user: { plan: "free", planOverride: null, peoplePolicy: "account" },
+    user: { plan: "free", planOverride: null, peoplePolicy: "account", memberships: [] },
     member: true,
     installationAccess: true,
     branchExists: true,
@@ -505,6 +505,26 @@ test("each plan has its own repository limit, and an admin grant counts", async 
   assert.equal(response.status, 200);
   assert.equal((await response.json()).repository_limit, 10);
   assert.equal(state.enabled.size, 4);
+});
+
+test("the best plan among a person's workspaces sets the limit, not the sum", async () => {
+  const { githubRepositoryLimit } = await import("../src/lib/entitlements.ts");
+  const member = (plan, planOverride = null) => ({ team: { owner: { plan, planOverride } } });
+  // A Free member of a Pro workspace.
+  state.user.memberships = [member("free"), member("pro")];
+  assert.equal(await githubRepositoryLimit(USER), 10);
+  // Several paid workspaces: the highest, including a granted plan.
+  state.user.memberships = [member("pro"), member("pro"), member("free", "ultra")];
+  assert.equal(await githubRepositoryLimit(USER), 25);
+  // Their own better plan still counts in someone else's Free workspace.
+  Object.assign(state.user, { plan: "pro", memberships: [member("free")] });
+  assert.equal(await githubRepositoryLimit(USER), 10);
+  // Leaving the Pro workspace lowers it again, for Settings and saving alike.
+  Object.assign(state.user, { plan: "free", memberships: [member("free")] });
+  state.connection.repositories = [];
+  const settings = await app.request("/me/integrations/github");
+  assert.equal((await settings.json()).repository_limit, 3);
+  assert.equal(await activateGitHubRepositories(USER, REPOS), "github_repository_limit");
 });
 
 test("a downgrade while saving a selection is caught inside the transaction", async () => {

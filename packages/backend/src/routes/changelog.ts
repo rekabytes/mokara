@@ -4,6 +4,27 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.31",
+    date: "2026-12-25",
+    title: "Merry Christmas from Mokara",
+    summary:
+      "Mokara is dressed for Christmas until January 1, and the homepage has a new timeline.",
+    changes: [
+      {
+        title: "Light up your tasks",
+        body: "A string of lights hangs beside the Tasks title. More of them come on as you finish tasks, and they all light up when nothing is left.",
+      },
+      {
+        title: "A knitted background",
+        body: "The sidebar and the homepage have a Christmas pattern. It goes away by itself after January 1.",
+      },
+      {
+        title: "A new timeline on the homepage",
+        body: "It now looks like the one in Analytics. On a phone it is a short list that says when each task is due.",
+      },
+    ],
+  },
+  {
     version: "0.2.30",
     date: "2026-12-23",
     title: "A better way to see what's new",

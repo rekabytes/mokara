@@ -86,6 +86,8 @@ export type GitHubRepository = {
   private: boolean;
   installation_account: string;
   enabled: boolean;
+  /** Optional during rolling deployment. */
+  paused_by_plan?: boolean;
   available: boolean;
 };
 

@@ -48,6 +48,9 @@ test("the repository limit comes from the plan, and self-hosting has none", () =
   assert.equal(atLimit(100, null), false);
   assert.match(limitNote(1, 10), /up to 10/);
   assert.match(limitNote(10, 10), /You can use 10 at a time/);
+  assert.match(limitNote(3, 3, 7), /includes 3, so 7 are paused/);
+  assert.match(limitNote(3, 3, 1), /so 1 is paused/);
+  assert.match(limitNote(2, 3, 7), /switch on 1 more/);
   assert.doesNotMatch(limitNote(100, null), /null|up to|at a time/);
 });
 

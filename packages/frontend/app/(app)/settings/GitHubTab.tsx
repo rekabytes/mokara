@@ -56,6 +56,7 @@ export function GitHubTab({ github }: { github: ReturnType<typeof useGitHub> }) 
   const { connection, repository_limit: limit } = data;
   const { repositories, reauthorization_required: lost, verification_error: unsure } = connection;
   const on = repositories.filter(isActive).length;
+  const paused = repositories.filter((row) => row.paused_by_plan && row.available).length;
   const shown = listRepositories(repositories, github.first, search);
   return (
     <>
@@ -159,7 +160,7 @@ export function GitHubTab({ github }: { github: ReturnType<typeof useGitHub> }) 
       <p className="settings-note">
         {repositories.length === 0
           ? "None yet. Choose which ones Mokara can see on GitHub."
-          : limitNote(on, limit)}
+          : limitNote(on, limit, paused)}
       </p>
       <ul className="work-rows">
         {shown.map((repository) => {
@@ -173,9 +174,11 @@ export function GitHubTab({ github }: { github: ReturnType<typeof useGitHub> }) 
                   <small>
                     {status === "unavailable"
                       ? "Mokara can’t reach it any more"
-                      : repository.private
-                        ? "Private"
-                        : "Public"}
+                      : repository.paused_by_plan
+                        ? "Paused by your plan"
+                        : repository.private
+                          ? "Private"
+                          : "Public"}
                   </small>
                 </span>
                 <button

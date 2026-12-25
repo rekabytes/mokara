@@ -9,8 +9,12 @@ export const isActive = (repository: GitHubRepository) => repositoryStatus(repos
 /** Null means there is no limit. */
 export const atLimit = (on: number, limit: number | null) => limit !== null && on >= limit;
 
-export function limitNote(on: number, limit: number | null) {
+export function limitNote(on: number, limit: number | null, paused = 0) {
   if (limit === null) return "Switch on the ones you use with Mokara.";
+  if (paused > 0)
+    return atLimit(on, limit)
+      ? `Your plan includes ${limit}, so ${paused} ${paused === 1 ? "is" : "are"} paused. Switch one off to use another.`
+      : `Your plan includes ${limit}. You can switch on ${limit - on} more.`;
   return atLimit(on, limit)
     ? `You can use ${limit} at a time. Switch one off to use another.`
     : `Switch on the ones you use with Mokara, up to ${limit}.`;

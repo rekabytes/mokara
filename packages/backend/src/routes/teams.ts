@@ -15,6 +15,7 @@ import {
   peopleUsedByOwner,
   teamCountDenial,
 } from "../lib/entitlements.ts";
+import { applyGitHubPlanLimitSafely } from "../lib/plan-enforcement.ts";
 import { publicCap } from "../lib/plans.ts";
 import { storageAccountForTeam, storageUploadDenial, withStorageAccount } from "../lib/quota.ts";
 import {
@@ -214,6 +215,8 @@ teamRoutes.post("/:id/leave", async (c) => {
   await prisma.teamMember.delete({
     where: { teamId_userId: { teamId, userId } },
   });
+  // Their GitHub limit may have come from this workspace's owner.
+  await applyGitHubPlanLimitSafely(userId);
   return c.body(null, 204);
 });
 

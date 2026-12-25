@@ -605,7 +605,8 @@ export const ERROR_RULES: Record<string, ErrorRule> = {
   github_repository_limit: {
     kind: "conflict",
     action: "inline",
-    message: "You can activate at most three GitHub repositories.",
+    message:
+      "That’s more active repositories than your plan includes. Switch one off to use another.",
   },
   github_repository_inactive: {
     kind: "conflict",

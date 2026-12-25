@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { prisma } from "../db.ts";
 import { env } from "../env.ts";
 import { log } from "../lib/logger.ts";
+import { applyPlanChange } from "../lib/plan-enforcement.ts";
 import { effectivePlan } from "../lib/plans.ts";
 import { validate } from "../lib/validate.ts";
 import {
@@ -280,8 +281,10 @@ adminRoutes.patch(
     });
     if (!result) return c.json({ error: "not_found", message: "user not found" }, 404);
     const { user } = result;
-    if (result.changed)
+    if (result.changed) {
       log.ok(`admin: ${user.username} operator grant changed (effective ${effectivePlan(user)})`);
+      await applyPlanChange(user.id);
+    }
     return c.json({
       user: {
         id: user.id,

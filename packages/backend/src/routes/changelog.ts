@@ -4,6 +4,27 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.32",
+    date: "2026-12-26",
+    title: "Limits that follow your plan",
+    summary:
+      "GitHub repositories and support websites now follow your plan, and nothing is deleted when you change it.",
+    changes: [
+      {
+        title: "Your best plan counts",
+        body: "Your GitHub repository limit comes from the best plan among your own and the owners of your workspaces.",
+      },
+      {
+        title: "Extras pause, not disappear",
+        body: "If you move to a smaller plan, repositories and support websites over the limit are paused. Upgrade and they come back on.",
+      },
+      {
+        title: "See what is paused",
+        body: "Settings marks each one with Paused by your plan, so you know why it stopped.",
+      },
+    ],
+  },
+  {
     version: "0.2.31",
     date: "2026-12-25",
     title: "Merry Christmas from Mokara",

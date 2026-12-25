@@ -100,6 +100,11 @@ jobs:
           AGENT_SYNC_TEST_DATABASE_URL: postgresql://mokara:mokara@localhost:5432/mokara_agent_qa
         run: pnpm --filter @mokara/backend test:agent-sync
 
+      - name: Plan limits PostgreSQL integration
+        env:
+          PLAN_LIMITS_TEST_DATABASE_URL: postgresql://mokara:mokara@localhost:5432/mokara_agent_qa
+        run: pnpm --filter @mokara/backend test:plan-limits
+
       - name: Business KPI PostgreSQL integration
         env:
           KPI_GOALS_TEST_DATABASE_URL: postgresql://mokara:mokara@localhost:5432/mokara_agent_qa

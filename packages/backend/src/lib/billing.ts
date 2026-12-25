@@ -2,7 +2,8 @@ import Stripe from "stripe";
 import { prisma } from "../db.ts";
 import { billingConfigured, env } from "../env.ts";
 import { log } from "./logger.ts";
-import { PLAN_BY_PRICE_LOOKUP_KEY, type Plan } from "./plans.ts";
+import { applyPlanChange } from "./plan-enforcement.ts";
+import { effectivePlan, PLAN_BY_PRICE_LOOKUP_KEY, type Plan } from "./plans.ts";
 
 // PRD-11 Phase 2 — the ONLY module that talks to Stripe. Everything the
 // processor knows about "who pays for what" funnels through here into the
@@ -101,14 +102,16 @@ async function writePlan(
   // New checkout subscriptions carry an explicit policy marker. Existing
   // subscriptions renewing the same tier retain their legacy policy; buying
   // a different mapped paid tier also transitions permanently to account-wide.
-  const current = data.clearGrant
-    ? await prisma.user.findUnique({ where: { id: userId }, select: { plan: true } })
-    : null;
+  const current = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { plan: true, planOverride: true },
+  });
+  const before = current && effectivePlan(current);
   const adoptAccountPolicy =
     data.clearGrant &&
     (sub.metadata.people_policy === "account" ||
       (current !== null && current.plan !== "free" && current.plan !== data.plan));
-  await prisma.user.update({
+  const updated = await prisma.user.update({
     where: { id: userId },
     data: {
       ...(data.plan ? { plan: data.plan } : {}),
@@ -121,7 +124,9 @@ async function writePlan(
       billingCancelAt: sub.cancel_at ? new Date(sub.cancel_at * 1000) : null,
       billingVerifiedAt: new Date(),
     },
+    select: { plan: true, planOverride: true },
   });
+  if (effectivePlan(updated) !== before) await applyPlanChange(userId);
 }
 
 /** The one mapping, applied to a freshly-retrieved subscription. */

@@ -167,7 +167,15 @@ export const sessionsSchema = z.object({
     })
   ),
 });
-const capsSchema = z.object({ members: cap, teams: cap, storage_bytes: cap, file_bytes: cap });
+const capsSchema = z.object({
+  members: cap,
+  teams: cap,
+  storage_bytes: cap,
+  file_bytes: cap,
+  github_repositories: cap.optional(),
+  support_sites: cap.optional(),
+  support_tickets: cap.optional(),
+});
 export const billingSchema = z.object({
   people: z
     .object({ scope: z.enum(["account", "workspace"]), used: count.nullable(), limit: cap })
@@ -185,7 +193,7 @@ export const billingSchema = z.object({
 export const githubIntegrationSchema = z.object({
   configured: z.boolean(),
   sync_configured: z.boolean(),
-  repository_limit: count,
+  repository_limit: cap,
   connection: z
     .object({
       github_login: z.string(),
@@ -199,6 +207,7 @@ export const githubIntegrationSchema = z.object({
           private: z.boolean(),
           installation_account: z.string(),
           enabled: z.boolean(),
+          paused_by_plan: z.boolean().optional(),
           available: z.boolean(),
         })
       ),

@@ -3,6 +3,7 @@ import { prisma } from "../db.ts";
 import { respondSchema } from "../lib/validation.ts";
 import { validate } from "../lib/validate.ts";
 import { joinDenial } from "../lib/entitlements.ts";
+import { applyGitHubPlanLimitSafely } from "../lib/plan-enforcement.ts";
 import { toInvitation } from "../lib/types.ts";
 import { notify, markInvitationResponded, regenerateDueSoonForTeam } from "../lib/notifications.ts";
 import type { Vars } from "../middleware/auth.ts";
@@ -113,6 +114,8 @@ invitationRoutes.post("/:id/respond", validate("json", respondSchema), async (c)
     return c.json({ error: denial.error, message: denial.message }, denial.status);
   }
 
+  // The owner's plan may allow more GitHub repositories than their own.
+  await applyGitHubPlanLimitSafely(userId);
   await markInvitationResponded(userId, invId, "accepted");
   // PRD-05: tell the inviter their invitation was accepted (best-effort).
   const team = await prisma.team.findUnique({ where: { id: inv.teamId }, select: { name: true } });

@@ -37,6 +37,7 @@ import { analyticsRoutes } from "./routes/analytics.ts";
 import { githubRoutes } from "./routes/github.ts";
 import { githubWebhookRoutes } from "./routes/github-webhook.ts";
 import { startGitHubSyncWorker } from "./lib/github-sync.ts";
+import { startPlanLimitWorker } from "./lib/plan-limit-worker.ts";
 import { validate } from "./lib/validate.ts";
 import { updateMeSchema, lastContainerSchema, tourStateSchema } from "./lib/validation.ts";
 import { env, adminConfigIssues, githubConfigIssues } from "./env.ts";
@@ -194,6 +195,7 @@ async function main() {
   const stopFileCleanup = startFileCleanupWorker();
   const stopSupportEmail = startSupportEmailWorker();
   const stopAgentLeases = startAgentLeaseWorker();
+  const stopPlanLimits = startPlanLimitWorker();
 
   // 4) Graceful shutdown — drop idle and live connections immediately so the
   //  listening socket frees before tsx watch's next child tries to bind.
@@ -204,7 +206,13 @@ async function main() {
     // Narrowed: the Http2 variant of ServerType lacks closeAllConnections.
     if (s && "closeIdleConnections" in s) s.closeIdleConnections();
     if (s && "closeAllConnections" in s) s.closeAllConnections();
-    await Promise.all([stopGitHubSync(), stopFileCleanup(), stopSupportEmail(), stopAgentLeases()]);
+    await Promise.all([
+      stopGitHubSync(),
+      stopFileCleanup(),
+      stopSupportEmail(),
+      stopAgentLeases(),
+      stopPlanLimits(),
+    ]);
     await disconnectRedis();
     await disconnectDB();
     log.ok("Stopped");

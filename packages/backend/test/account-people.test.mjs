@@ -74,6 +74,9 @@ const prisma = {
 };
 mock.module("../src/db.ts", { namedExports: { prisma } });
 mock.module("../src/env.ts", { namedExports: { isHosted: true } });
+mock.module("../src/lib/plan-enforcement.ts", {
+  namedExports: { applyGitHubPlanLimitSafely: async (id) => state.limited?.push(id) },
+});
 mock.module("../src/lib/notifications.ts", {
   namedExports: {
     notify: async () => {},

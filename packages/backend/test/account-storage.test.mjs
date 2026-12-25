@@ -137,6 +137,9 @@ mock.module("../src/env.ts", {
     env: { ENV: "development", AUTH_PUBLIC_URL: "" },
   },
 });
+mock.module("../src/lib/plan-enforcement.ts", {
+  namedExports: { applyGitHubPlanLimitSafely: async () => {} },
+});
 mock.module("../src/lib/notifications.ts", { namedExports: { notify: async () => {} } });
 mock.module("../src/lib/billing.ts", {
   namedExports: Object.fromEntries(

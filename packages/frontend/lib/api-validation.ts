@@ -207,6 +207,7 @@ export const githubIntegrationSchema = z.object({
           private: z.boolean(),
           installation_account: z.string(),
           enabled: z.boolean(),
+          paused_by_plan: z.boolean().optional(),
           available: z.boolean(),
         })
       ),

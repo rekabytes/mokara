@@ -50,7 +50,7 @@ export async function activateGitHubRepositories(userId: string, ids: string[]) 
     });
     await tx.gitHubAccountRepository.updateMany({
       where: { connectionId: connection.id, repositoryId: { in: ids } },
-      data: { enabled: true },
+      data: { enabled: true, planPausedLimit: null },
     });
     // Historical links remain, but disabled repositories stop participating.
     await tx.gitHubIssueLink.updateMany({

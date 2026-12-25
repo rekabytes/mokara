@@ -378,7 +378,7 @@ async function processLifecycle(event: GitHubInboundEvent, receivedAt: Date): Pr
       });
       await tx.gitHubAccountRepository.updateMany({
         where: { connection },
-        data: { enabled: false },
+        data: { enabled: false, planPausedLimit: null },
       });
       await tx.gitHubIssueLink.updateMany({
         where: { connection },
@@ -413,7 +413,7 @@ async function processLifecycle(event: GitHubInboundEvent, receivedAt: Date): Pr
         const repository = { installation };
         await tx.gitHubAccountRepository.updateMany({
           where: { repository },
-          data: { enabled: false },
+          data: { enabled: false, planPausedLimit: null },
         });
         await tx.gitHubIssueLink.updateMany({
           where: { repository },
@@ -440,7 +440,7 @@ async function processLifecycle(event: GitHubInboundEvent, receivedAt: Date): Pr
       });
       await tx.gitHubAccountRepository.updateMany({
         where: { repository },
-        data: { enabled: false },
+        data: { enabled: false, planPausedLimit: null },
       });
       await tx.gitHubIssueLink.updateMany({
         where: { repository },

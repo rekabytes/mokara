@@ -76,12 +76,13 @@ async function integrationPayload(userId: string) {
           status: connection.status,
           reauthorization_required: needsReauthorization,
           verification_error: needsReauthorization ? null : verificationError,
-          repositories: connection.repositories.map(({ repository, enabled }) => ({
+          repositories: connection.repositories.map(({ repository, enabled, planPausedLimit }) => ({
             id: repository.id,
             full_name: repository.fullName,
             private: repository.private,
             installation_account: repository.installation.accountLogin,
             enabled,
+            paused_by_plan: !enabled && planPausedLimit !== null,
             available:
               connection.status === "active" &&
               repository.active &&

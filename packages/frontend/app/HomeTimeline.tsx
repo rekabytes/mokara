@@ -1,172 +1,290 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { Group } from "@/components/site/SiteApp";
+import { SiteIcon } from "@/components/site/SiteIcons";
 import { Status } from "@/components/site/SiteMarks";
 
-/** Days count from December 4. The example's today is December 23. */
-const DAYS = 32;
-const TODAY = 19;
-/** Bars that reach today cover part of its column. */
-const NOW = TODAY + 0.4;
-const WEEKENDS = [2, 9, 16, 23, 30];
-const DATES = [
-  [3, "7"],
-  [10, "14"],
-  [17, "21"],
-  [24, "28"],
-  [31, "4"],
-] as const;
+// The look of Analytics > Timeline, with example work. Public pages cannot load
+// the signed-in app's styles, so a change there needs the same change here.
+//
+// Days are December dates: 0 is November 30 and 32 is January 1.
+const TODAY = 23;
+const FIRST = TODAY - 30;
+const LAST = TODAY + 30;
 
-type Row = { name: string; added: number; started?: number; due: number; finished?: number };
+type Row = {
+  name: string;
+  size: number;
+  planned: number;
+  started?: number;
+  due: number;
+  finished?: number;
+  /** A deadline it had before. */
+  moved?: number;
+  /** Also in the short list phones get. */
+  short?: boolean;
+};
 
 const GROUPS: { title: string; rows: Row[] }[] = [
   {
     title: "Late",
-    rows: [{ name: "Fix search on small screens", added: 6, started: 11, due: 18 }],
+    rows: [
+      {
+        name: "Fix search on small screens",
+        size: 2,
+        planned: 14,
+        started: 15,
+        due: 22,
+        short: true,
+      },
+    ],
   },
   {
     title: "In progress",
     rows: [
-      { name: "Audit design tokens", added: 8, started: 14, due: 19.5 },
-      { name: "Q3 brand deck for review", added: 3, started: 12, due: 23 },
-      { name: "Review the welcome screen", added: 11, started: 17, due: 20 },
+      { name: "Audit design tokens", size: 3, planned: 17, started: 18, due: 23, short: true },
+      { name: "Review the welcome screen", size: 1, planned: 20, started: 21, due: 24 },
+      {
+        name: "Q3 brand deck for review",
+        size: 2,
+        planned: 14,
+        started: 16,
+        due: 27,
+        moved: 24,
+        short: true,
+      },
     ],
   },
   {
     title: "Not started",
     rows: [
-      { name: "Set up crash reporting", added: 13, due: 24 },
-      { name: "Write onboarding emails", added: 15, due: 27 },
+      { name: "Set up crash reporting", size: 3, planned: 25, due: 28, short: true },
+      { name: "Write onboarding emails", size: 2, planned: 28, due: 31 },
     ],
   },
   {
     title: "Finished",
     rows: [
-      { name: "Ship color tokens v2", added: 1, started: 5, due: 16, finished: 14 },
-      { name: "Update pricing page copy", added: 5, started: 8, due: 17, finished: 16.5 },
+      {
+        name: "Update pricing page copy",
+        size: 2,
+        planned: 10,
+        started: 12,
+        due: 21,
+        finished: 20,
+        short: true,
+      },
+      { name: "Ship color tokens v2", size: 4, planned: 8, started: 9, due: 20, finished: 18 },
     ],
   },
 ];
 
+const isLate = (row: Row) => row.finished === undefined && row.due < TODAY;
+const statusOf = (row: Row) =>
+  row.finished !== undefined ? "done" : row.started !== undefined ? "going" : "todo";
+
+/** The plan first, so the work is drawn over it. `to` is the day after the bar. */
+function barsOf({ planned, started, due, finished }: Row) {
+  const bars = [{ kind: "planned", from: planned, to: Math.min(finished ?? due, due) + 1 }];
+  if (finished !== undefined)
+    bars.push({ kind: "done", from: started ?? planned, to: finished + 1 });
+  else {
+    if (started !== undefined)
+      bars.push({ kind: "active", from: started, to: Math.min(TODAY, due) + 1 });
+    if (due < TODAY) bars.push({ kind: "late", from: due + 1, to: TODAY + 1 });
+  }
+  return bars;
+}
+
 const KEY = [
-  ["demo-bar is-prog", "In progress"],
-  ["demo-bar is-plan", "Planned"],
-  ["demo-bar is-late", "Late"],
-  ["demo-bar is-fin", "Finished"],
-  ["demo-due", "Deadline"],
-];
+  ["active", "In progress"],
+  ["planned", "Planned"],
+  ["late", "Late"],
+  ["done", "Finished"],
+  ["due", "Deadline"],
+  ["moved", "Earlier deadline"],
+] as const;
 
-const at = (day: number) => ({ left: `${(day / DAYS) * 100}%` });
-const span = (from: number, to: number) => ({
-  ...at(from),
-  width: `${((to - from) / DAYS) * 100}%`,
-});
-
-function Bar({ row }: { row: Row }) {
-  const { added, started, due, finished } = row;
-  const late = finished === undefined && due < TODAY;
+function Key({ items }: { items: readonly (readonly [string, string])[] }) {
   return (
-    <div>
-      <i className="demo-wait" style={span(added, started ?? TODAY)} />
-      {finished !== undefined ? (
-        <>
-          <i className="demo-bar is-fin" style={span(started ?? added, finished)} />
-          <i className="demo-finish" style={at(finished)}>
-            <Status value="done" />
-          </i>
-        </>
-      ) : (
-        <>
-          {started !== undefined && (
-            <i className="demo-bar is-prog" style={span(started, late ? due : NOW)} />
-          )}
-          <i
-            className={`demo-bar ${late ? "is-late" : "is-plan"}`}
-            style={late ? span(due, NOW) : span(NOW, due)}
-          />
-          {late && (
-            <i className="demo-late-label" style={at(NOW)}>
-              1 day late
-            </i>
-          )}
-        </>
-      )}
-      <i className="demo-due" style={at(due)} />
+    <div className="plan-key" aria-hidden="true">
+      {items.map(([kind, label]) => (
+        <span key={kind}>
+          <i data-kind={kind} />
+          {label}
+        </span>
+      ))}
     </div>
   );
 }
 
-/** On a narrow screen the chart scrolls, so it opens near today. */
-function showToday(element: HTMLDivElement | null) {
-  const today = element?.querySelector<HTMLElement>(".demo-days .is-now");
-  if (!element || !today) return;
-  const days = today.parentElement as HTMLElement;
-  element.scrollLeft = days.offsetLeft + today.offsetLeft - element.clientWidth * 0.72;
-}
-
 export function HomeTimeline() {
   return (
-    <div className="demo-card">
+    <>
+      <FullTimeline />
+      <ShortTimeline />
+    </>
+  );
+}
+
+const days = (count: number) => `calc(var(--day) * ${count})`;
+const at = (day: number) => ({ left: days(day - FIRST) });
+const everyWeek = (from: number) =>
+  Array.from({ length: Math.floor((LAST - from) / 7) + 1 }, (_, index) => from + index * 7);
+
+const MONTHS = [
+  { name: "Nov", from: FIRST, to: 1 },
+  { name: "Dec", from: 1, to: 32 },
+  { name: "Jan", from: 32, to: LAST + 1 },
+];
+/** Next to today's own number there is no room for another. */
+const MONDAYS = everyWeek(-7).filter((day) => Math.abs(day - TODAY) > 1);
+const SATURDAYS = everyWeek(-2);
+const dateIn = (day: number) => (day < 1 ? day + 30 : day > 31 ? day - 31 : day);
+
+/** The chart is wider than its card, so it opens with today in view. */
+function showToday(node: HTMLDivElement | null) {
+  const names = node?.querySelector<HTMLElement>(".plan-axis > span");
+  const today = node?.querySelector<HTMLElement>(".plan-axis .is-today");
+  if (!node || !names || !today) return;
+  node.scrollLeft = today.offsetLeft - (node.clientWidth - names.offsetWidth) * 0.56;
+}
+
+function FullTimeline() {
+  return (
+    <div className="demo-card plan-full">
       <div
-        className="demo-timeline"
+        className="plan"
         ref={showToday}
         tabIndex={0}
         role="group"
         aria-label="Example timeline"
+        style={{ "--days": LAST - FIRST + 1, "--now": TODAY - FIRST } as CSSProperties}
       >
-        <div>
-          <div className="demo-days">
-            {WEEKENDS.map((day) => (
-              <i key={day} style={span(day - 0.5, Math.min(day + 1.5, DAYS))} />
-            ))}
-            <i className="is-now" style={at(TODAY)} />
-          </div>
-          <div className="demo-line demo-dates">
+        <div className="plan-sheet">
+          <div className="plan-axis" aria-hidden="true">
             <span />
             <div>
-              <b style={at(0)}>Dec</b>
-              <b style={at(28)}>Jan</b>
-              {DATES.map(([day, label]) => (
-                <i key={day} style={at(day)}>
-                  {label}
-                </i>
+              {MONTHS.map(({ name, from, to }) => (
+                <div key={name} style={{ ...at(from), width: days(to - from) }}>
+                  <b>{name}</b>
+                </div>
               ))}
-              <i className="is-now" style={at(TODAY)}>
-                23
-              </i>
+              {MONDAYS.map((day) => (
+                <em key={day} style={at(day)}>
+                  {dateIn(day)}
+                </em>
+              ))}
+              <em className="is-today" style={at(TODAY)}>
+                {TODAY}
+              </em>
             </div>
           </div>
+          {SATURDAYS.map((day) => (
+            <div
+              key={day}
+              className="plan-weekend"
+              style={{ left: `calc(var(--names) + ${days(day - FIRST)})` }}
+            />
+          ))}
+          <div className="plan-now" />
           {GROUPS.map((group) => (
             <Group key={group.title} title={group.title} note={group.rows.length}>
               {group.rows.map((row) => (
-                <div className="demo-line" key={row.name}>
-                  <span>
-                    <Status
-                      value={
-                        row.finished !== undefined
-                          ? "done"
-                          : row.started !== undefined
-                            ? "going"
-                            : "todo"
-                      }
-                    />
-                    <span>{row.name}</span>
+                <div className="plan-row" key={row.name}>
+                  <span className="plan-name">
+                    <Status value={statusOf(row)} />
+                    <b>{row.name}</b>
+                    <small aria-hidden="true">{row.size}</small>
+                    <span className="sr-only">{`, ${inWords(row)}`}</span>
                   </span>
-                  <Bar row={row} />
+                  <Track row={row} />
                 </div>
               ))}
             </Group>
           ))}
         </div>
       </div>
-      <div className="demo-key">
-        {KEY.map(([className, label]) => (
-          <span key={label}>
-            <i className={className} />
-            {label}
-          </span>
-        ))}
+      <Key items={KEY} />
+    </div>
+  );
+}
+
+function Track({ row }: { row: Row }) {
+  return (
+    <span className="plan-track" aria-hidden="true">
+      {barsOf(row).map(({ kind, from, to }) => (
+        <i key={kind} data-kind={kind} style={{ ...at(from), width: days(to - from) }} />
+      ))}
+      {row.moved !== undefined && <i data-kind="moved" style={at(row.moved + 1)} />}
+      <i data-kind="due" style={at(row.due + 1)} />
+      {row.finished !== undefined && (
+        <i data-kind="tick" style={at(row.finished + 1)}>
+          <SiteIcon name="tick" size={12} weight={3.4} />
+        </i>
+      )}
+      {isLate(row) && <small style={at(TODAY + 1)}>{inWords(row)}</small>}
+    </span>
+  );
+}
+
+function inWords(row: Row) {
+  if (row.finished !== undefined) return `Done Dec ${row.finished}`;
+  if (row.due < TODAY) return `${TODAY - row.due} day late`;
+  return row.due === TODAY ? "Due today" : `Due Dec ${row.due}`;
+}
+
+/** Phones see December 10 to 31, which fits without scrolling. */
+const SHORT_FIRST = 10;
+const SHORT_DAYS = 22;
+const share = (count: number) => `${((count / SHORT_DAYS) * 100).toFixed(2)}%`;
+const shortAt = (day: number) => ({ left: share(day - SHORT_FIRST) });
+
+function ShortTimeline() {
+  return (
+    <div
+      className="demo-card plan-short"
+      role="group"
+      aria-label="Example timeline"
+      style={{ "--now": share(TODAY + 1 - SHORT_FIRST) } as CSSProperties}
+    >
+      <div className="plan-dates" aria-hidden="true">
+        <span>Dec 10</span>
+        <span style={shortAt(17.5)}>17</span>
+        <span className="is-today" style={shortAt(TODAY + 1)}>
+          Today
+        </span>
+        <span>31</span>
       </div>
+      {GROUPS.map((group) => (
+        <div key={group.title}>
+          <h3>{group.title}</h3>
+          <ul>
+            {group.rows
+              .filter((row) => row.short)
+              .map((row) => (
+                <li key={row.name}>
+                  <div>
+                    <Status value={statusOf(row)} />
+                    <b>{row.name}</b>
+                    <span data-late={isLate(row) || undefined}>{inWords(row)}</span>
+                  </div>
+                  <div className="plan-lane" aria-hidden="true">
+                    {barsOf(row).map(({ kind, from, to }) => (
+                      <i
+                        key={kind}
+                        data-kind={kind}
+                        style={{ ...shortAt(from), width: share(to - from) }}
+                      />
+                    ))}
+                  </div>
+                </li>
+              ))}
+          </ul>
+        </div>
+      ))}
+      <Key items={KEY.slice(0, 4)} />
     </div>
   );
 }

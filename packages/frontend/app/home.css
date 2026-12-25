@@ -506,174 +506,324 @@
     border-color: #15803d;
     box-shadow: 0 0 0 5px rgba(21, 128, 61, 0.2);
   }
-  /* Timeline */
-  .demo-timeline {
+  /* Timeline: the look of Analytics > Timeline in the app */
+  .plan {
+    --names: 320px;
+    --day: 24px;
     overflow-x: auto;
-  }
-  .demo-timeline > div {
-    position: relative;
-    min-width: 900px;
-    padding: 0 28px 22px 0;
-    --n: 270px;
-  }
-  .demo-timeline .demo-line {
-    display: grid;
-    grid-template-columns: var(--n) minmax(0, 1fr);
-    align-items: center;
-    min-height: 44px;
-  }
-  .demo-timeline .demo-line > span {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding-left: 30px;
-    font-weight: 500;
+    padding-bottom: 20px;
     font-size: 1rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.5;
+    scrollbar-width: thin;
+    scrollbar-color: #cfcee0 transparent;
   }
-  .demo-timeline .demo-line > div {
+  .plan-sheet {
     position: relative;
-    height: 44px;
+    width: calc(var(--names) + var(--day) * var(--days));
   }
-  .demo-timeline .demo-group {
-    min-height: 44px;
-    margin-top: 0;
-    padding-left: 30px;
-  }
-  .demo-timeline .demo-dates {
-    min-height: 66px;
+  .plan-axis {
+    display: flex;
+    height: 52px;
     border-bottom: 1px solid var(--site-hairline);
-    margin-bottom: 8px;
   }
-  .demo-timeline .demo-dates b,
-  .demo-timeline .demo-dates i {
+  .plan-axis > span,
+  .plan .demo-group,
+  .plan-name {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    flex: none;
+    width: var(--names);
+    border-right: 1px solid var(--site-hairline);
+    background: #fff;
+  }
+  .plan-axis > div {
+    position: relative;
+    flex: 1;
+  }
+  .plan-axis div div {
     position: absolute;
-    transform: translateX(-50%);
-    font-style: normal;
-    white-space: nowrap;
+    top: 6px;
   }
-  .demo-timeline .demo-dates b {
-    top: -1px;
+  .plan-axis b {
+    position: sticky;
+    left: var(--names);
+    display: inline-block;
+    padding: 0 7px;
+    font-size: 0.9rem;
     font-weight: 600;
-    transform: none;
-    font-size: 0.95rem;
   }
-  .demo-timeline .demo-dates i {
-    top: 24px;
+  .plan-axis em {
+    position: absolute;
+    top: 29px;
+    width: var(--day);
     color: var(--site-faint);
-    font-size: 0.88rem;
+    font-size: 0.8rem;
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    line-height: 19px;
+    text-align: center;
   }
-  .demo-timeline .demo-dates .is-now {
-    top: 22px;
-    padding: 1px 8px;
+  .plan-axis .is-today {
     border-radius: 7px;
     background: var(--site-indigo);
     color: #fff;
     font-weight: 600;
   }
-  .demo-days {
+  .plan-weekend {
     position: absolute;
-    inset: 67px 28px 0 var(--n);
-  }
-  .demo-days i {
-    position: absolute;
-    top: 0;
+    top: 52px;
     bottom: 0;
-    background: #f7f7fb;
+    width: calc(var(--day) * 2);
+    background: rgba(20, 18, 43, 0.022);
   }
-  .demo-days .is-now {
+  .plan-now {
+    position: absolute;
+    top: 52px;
+    bottom: 0;
+    left: calc(var(--names) + var(--day) * var(--now) + var(--day) / 2);
+    z-index: 1;
     width: 1.5px;
     background: var(--site-indigo);
-    opacity: 0.65;
-    z-index: 2;
+    opacity: 0.55;
   }
-  .demo-timeline .demo-bar {
-    position: absolute;
-    top: 16px;
-    height: 12px;
-    border-radius: 5px;
+  .plan .demo-group {
+    height: 52px;
+    margin: 0;
+    padding: 14px 10px 0 32px;
   }
-  .demo-timeline .demo-wait {
-    position: absolute;
-    top: 21.5px;
-    height: 1.5px;
-    background: #c9c8db;
-  }
-  .demo-bar.is-prog {
-    background: var(--site-indigo);
-  }
-  .demo-bar.is-plan {
-    background: #dcdcfb;
-  }
-  .demo-bar.is-late {
-    background: var(--site-crimson);
-  }
-  .demo-bar.is-fin {
-    background: #c4c3d6;
-  }
-  .demo-timeline .demo-due {
-    position: absolute;
-    top: 11px;
-    width: 2.5px;
-    height: 22px;
-    margin-left: -1px;
-    border-radius: 2px;
-    background: var(--site-ink);
-    z-index: 1;
-  }
-  .demo-timeline .demo-late-label {
-    font-style: normal;
-    position: absolute;
-    top: 11px;
-    margin-left: 10px;
-    color: var(--site-crimson);
-    font-size: 0.9rem;
-    font-weight: 500;
-    line-height: 22px;
-    white-space: nowrap;
-    z-index: 3;
-    background: #fff;
-    padding: 0 4px;
-  }
-  .demo-timeline .site-st {
-    z-index: 1;
-  }
-  .demo-timeline .demo-finish {
-    position: absolute;
-    top: 12px;
-    margin-left: -10px;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    box-shadow: 0 0 0 2px #fff;
-    z-index: 1;
-  }
-  .demo-key {
+  .plan-row {
+    position: relative;
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px 26px;
-    padding: 16px 30px;
-    border-top: 1px solid var(--site-hairline);
-    color: var(--site-muted);
-    font-size: 0.93rem;
+    height: 46px;
   }
-  .demo-key span {
+  .plan-name {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 12px;
+    padding: 0 14px 0 32px;
   }
-  .demo-key .demo-bar {
+  .plan-name b {
+    overflow: hidden;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .plan-name small {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-left: auto;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1.5px #c9c8dc;
+    color: #4a4868;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .plan-track {
+    position: relative;
+    flex: 1;
+  }
+  .plan-track i {
+    position: absolute;
+    top: 50%;
+    height: 14px;
+    border-radius: 5px;
+    translate: 0 -50%;
+  }
+  .plan-track small {
+    position: absolute;
+    top: 50%;
+    margin-left: 10px;
+    color: var(--site-crimson);
+    font-size: 0.84rem;
+    white-space: nowrap;
+    translate: 0 -50%;
+  }
+  .demo-card [data-kind="active"] {
+    background: var(--site-indigo);
+  }
+  .demo-card [data-kind="planned"] {
+    background: #dcdcfb;
+  }
+  .demo-card [data-kind="done"] {
+    background: #c3c2d6;
+  }
+  .demo-card [data-kind="late"] {
+    background: var(--site-crimson);
+  }
+  .demo-card [data-kind="due"] {
+    width: 2px;
+    height: 26px;
+    margin-left: -1px;
+    background: var(--site-ink);
+  }
+  .demo-card [data-kind="moved"] {
+    width: 0;
+    height: 26px;
+    border-left: 2px dotted #8e8da6;
+    border-radius: 0;
+  }
+  .plan-track [data-kind="tick"] {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-left: -14px;
+    border-radius: 50%;
+    background: var(--site-ok);
+    box-shadow: 0 0 0 2px #fff;
+    color: #fff;
+  }
+  .plan-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0 32px;
+    padding: 14px 0;
+    border-top: 1px solid var(--site-hairline);
+    color: var(--site-muted);
+    font-size: 0.92rem;
+  }
+  .plan-key span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .plan-key i {
     width: 18px;
-    height: 8px;
-    border-radius: 4px;
+    height: 9px;
+    border-radius: 3px;
   }
-  .demo-key .demo-due {
-    width: 2.5px;
+  .plan-key [data-kind="due"],
+  .plan-key [data-kind="moved"] {
     height: 16px;
+    margin: 0;
+  }
+
+  /* Phones get a short list, with one bar under each name */
+  .plan-short {
+    display: none;
+    padding: 18px 18px 16px;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .plan-dates {
+    position: relative;
+    height: 24px;
+    color: var(--site-faint);
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 24px;
+  }
+  .plan-dates span {
+    position: absolute;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+  .plan-dates span:first-child {
+    left: 0;
+    translate: none;
+  }
+  .plan-dates span:last-child {
+    right: 0;
+    translate: none;
+  }
+  .plan-dates .is-today {
+    padding: 0 8px;
+    border-radius: 7px;
+    background: var(--site-indigo);
+    color: #fff;
+    font-weight: 600;
+  }
+  .plan-short h3 {
+    margin-top: 22px;
+    color: var(--site-faint);
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.4;
+  }
+  .plan-dates + div h3 {
+    margin-top: 14px;
+  }
+  .plan-short li {
+    margin-top: 10px;
+  }
+  .plan-short li + li {
+    margin-top: 20px;
+  }
+  .plan-short li > div:first-child {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+  }
+  .plan-short li b {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .plan-short li b + span {
+    color: var(--site-muted);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  .plan-short li b + [data-late] {
+    color: var(--site-crimson);
+    font-weight: 600;
+  }
+  .plan-lane {
+    position: relative;
+    height: 14px;
+    margin-top: 9px;
+    border-radius: 5px;
+    background: #f4f4fb;
+  }
+  .plan-lane i {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 5px;
+  }
+  .plan-lane::after {
+    content: "";
+    position: absolute;
+    inset: -4px auto -4px var(--now);
+    width: 2px;
     border-radius: 2px;
     background: var(--site-ink);
+    box-shadow: 0 0 0 1.5px #fff;
+  }
+  .plan-short [data-kind="planned"] {
+    background: #d0d0fa;
+  }
+  .plan-short [data-kind="done"] {
+    background: #b5b4ca;
+  }
+  .plan-short .plan-key {
+    gap: 6px 14px;
+    margin: 24px 0 0;
+    padding: 14px 0 0;
+    font-size: 0.82rem;
+  }
+  .plan-short .plan-key span {
+    gap: 6px;
+  }
+  .plan-short .plan-key i {
+    width: 12px;
+  }
+  @media (max-width: 720px) {
+    .plan-full {
+      display: none;
+    }
+    .plan-short {
+      display: block;
+    }
   }
   @media (max-width: 1180px) {
     .demo-body {
@@ -715,37 +865,8 @@
     .demo-compare {
       gap: 16px;
     }
-    .demo-timeline > div {
-      --n: 190px;
-      min-width: 820px;
-    }
-    .demo-timeline .demo-line > span {
-      position: sticky;
-      left: 0;
-      z-index: 5;
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 9px;
-      height: 44px;
-      padding: 0 10px 0 16px;
-      background: #fff;
-      font-size: 0.94rem;
-      line-height: 1.2;
-      white-space: normal;
-    }
-    .demo-timeline .demo-group {
-      position: sticky;
-      left: 0;
-      z-index: 5;
-      width: var(--n);
-      padding-left: 16px;
-      background: #fff;
-    }
-    .demo-timeline .demo-dates > span {
-      height: 66px;
-    }
-    .demo-key {
-      padding: 16px 18px;
+    .plan {
+      --names: 230px;
     }
   }
   .demo-file .demo-type {

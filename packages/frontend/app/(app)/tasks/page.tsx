@@ -21,6 +21,8 @@ import { useSession } from "@/lib/session";
 import { taskFilterAtom, taskSortAtom, useCollapsedGroups, type GroupId } from "./task-view";
 import type { TourProgress } from "@/lib/onboarding";
 import { DUR, snap, noMotion, taskPanelVariants } from "@/lib/motion";
+import { TaskLights } from "@/components/christmas/Lights";
+import { isChristmas } from "@/lib/christmas";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { PageHeader } from "@/components/PageHeader";
 import { TourOverlay } from "./TourOverlay";
@@ -193,6 +195,8 @@ export default function TasksPage() {
 
   const ready = teamId !== null && !loading;
   const openCount = tasks.filter((t) => !isClosed(t)).length;
+  const doneCount = tasks.filter((t) => t.status === "done").length;
+  const festive = isChristmas() && ready && openCount + doneCount > 0;
 
   return (
     // The sheet in AppShell is the size of the window, and this page fills it:
@@ -202,6 +206,7 @@ export default function TasksPage() {
         <div className="work-head">
           <PageHeader
             note={ready && totalTasks > 0 ? `${openCount} open` : undefined}
+            ornament={festive && <TaskLights total={openCount + doneCount} done={doneCount} />}
             actions={
               <button
                 type="button"
@@ -264,6 +269,7 @@ export default function TasksPage() {
             totalTasks={totalTasks}
             totalVisible={totalVisible}
             filter={filter}
+            allLit={festive && openCount === 0}
             visibleGroups={visibleGroups}
             visibleByGroup={visibleByGroup}
             collapsed={collapsed}

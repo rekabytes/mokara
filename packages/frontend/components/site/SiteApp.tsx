@@ -126,6 +126,7 @@ export function SiteAppList({
   title,
   count,
   tile,
+  ornament,
   action,
   tabs,
   children,
@@ -135,6 +136,8 @@ export function SiteAppList({
   title: string;
   count?: string;
   tile?: string;
+  /** Drawn between the title and the bell. */
+  ornament?: ReactNode;
   action?: ReactNode;
   tabs: ReactNode;
   children: ReactNode;
@@ -149,6 +152,7 @@ export function SiteAppList({
           {title}
           {count && <span>{count}</span>}
         </div>
+        {ornament}
         <SiteIcon name="bell" />
         {action}
       </div>

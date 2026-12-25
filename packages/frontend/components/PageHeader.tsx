@@ -9,12 +9,15 @@ export function PageHeader({
   lead,
   children,
   note,
+  ornament,
   actions,
 }: {
   /** A picture before the name. */
   lead?: ReactNode;
   children: ReactNode;
   note?: string;
+  /** Drawn in the free space after the name. */
+  ornament?: ReactNode;
   actions?: ReactNode;
 }) {
   return (
@@ -24,6 +27,7 @@ export function PageHeader({
         {children}
         {note && <span>{note}</span>}
       </h1>
+      {ornament}
       <NotificationBell />
       {actions}
     </header>

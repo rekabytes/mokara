@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { HeroLights, TaskLights } from "@/components/christmas/Lights";
 import {
   AppButton,
   Group,
@@ -81,7 +82,7 @@ function Row({
 }
 
 /** Hero demo: a request on the right changes the board on the left. */
-export function HomeStage() {
+export function HomeStage({ festive }: { festive?: boolean }) {
   const [active, setActive] = useState(0);
   const scenario = SCENARIOS[active];
   const { step, play } = useTimedSteps(scenario.log.length + 1, SITE_DEMO.board);
@@ -93,10 +94,12 @@ export function HomeStage() {
 
   return (
     <div className="site-stage">
+      {festive && <HeroLights />}
       <SiteApp page="tasks">
         <SiteAppList
           title="Tasks"
           count={`${created ? 8 : finished ? 6 : 7} open`}
+          ornament={festive && <TaskLights total={created ? 10 : 9} done={finished ? 3 : 2} />}
           action={<AppButton>New task</AppButton>}
           focused={focused}
           tabs={

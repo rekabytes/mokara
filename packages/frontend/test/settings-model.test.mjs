@@ -16,8 +16,9 @@ import {
   planChoices,
   planNote,
   planRows,
-  priceText,
 } from "../app/(app)/settings/billing-copy.ts";
+import { priceText, signupToStart, startChoice, startPath } from "../lib/plan-choice.ts";
+import { authReturnPath } from "../lib/auth-return-path.ts";
 
 const repository = (id, enabled, available = true) => ({
   id,
@@ -159,4 +160,31 @@ test("a failed payment shows the date first, then that the Free limits apply", (
   assert.match(paymentNote("free", until), /Free limits now, and nothing was deleted/);
   assert.doesNotMatch(paymentNote("free", until), /until/);
   assert.equal(planNote({ ...billing, grace_until: until }), null);
+});
+
+test("a plan picked on the pricing page survives sign-up and opens the plan tab", () => {
+  const pick = { plan: "pro", interval: "yearly" };
+  const from = new URL(signupToStart(pick), "https://mokara.invalid").searchParams.get("from");
+  assert.equal(from, "/settings?start=pro-yearly");
+  assert.equal(authReturnPath(from), from);
+  assert.deepEqual(startChoice(from), pick);
+  assert.deepEqual(landing(startPath(pick).slice("/settings".length)), {
+    tab: "plan",
+    notice: null,
+    start: pick,
+  });
+  for (const bad of [null, "", "/settings", "?start=ultra-monthly", "?start=pro-weekly"])
+    assert.equal(startChoice(bad), null);
+});
+
+test("the plan tab says when the free month ends and what comes next", () => {
+  const paying = {
+    ...billing,
+    plan: "starter",
+    period_end: "2027-01-26T12:00:00.000Z",
+    billing_interval: "monthly",
+  };
+  assert.match(planNote({ ...paying, trial: "active" }), /^Free until .*26.*, then \$4 a month$/);
+  assert.match(planNote({ ...paying, trial: "canceled" }), /^Free until .*won’t be charged/);
+  assert.match(planNote({ ...paying, trial: null }), /^Renews on/);
 });

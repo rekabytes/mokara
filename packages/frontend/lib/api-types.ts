@@ -258,8 +258,10 @@ export type BillingInfo = {
   has_subscription: boolean;
   period_end: string | null;
   grace_until: string | null;
-  /** Both optional during rolling deployment. */
+  /** These three are optional during rolling deployment. */
   billing_interval?: "monthly" | "yearly" | null;
+  /** The account's one free month. "canceled" still runs to its end. */
+  trial?: "available" | "active" | "canceled" | null;
   /** Which paid plans can be bought, by billing interval. */
   purchase_options?: Record<string, { monthly: boolean; yearly: boolean }>;
   caps: PlanCaps;

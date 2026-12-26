@@ -1,5 +1,6 @@
 import type { McpConnection, SessionUser } from "@/lib/api";
 import { ERROR_RULES } from "@/lib/errors";
+import { startChoice, type PlanChoice } from "@/lib/plan-choice";
 
 export const TABS = [
   { id: "profile", label: "Profile" },
@@ -24,8 +25,10 @@ const GITHUB: Record<string, Notice> = {
 };
 
 /** Google, GitHub and the payment page send people back here with the result in
- * the address. It picks the tab and says how it went. */
-export function landing(search: string): { tab: Tab; notice: Notice | null } | null {
+ * the address, and the pricing page sends the plan someone picked. It picks the tab and says how it went. */
+export function landing(
+  search: string
+): { tab: Tab; notice: Notice | null; start?: PlanChoice } | null {
   const query = new URLSearchParams(search);
   const github = query.get("github");
   if (github)
@@ -45,6 +48,8 @@ export function landing(search: string): { tab: Tab; notice: Notice | null } | n
       tab: "plan",
       notice: { text: "Thank you. If your new plan isn’t here yet, reload in a minute." },
     };
+  const start = startChoice(search);
+  if (start) return { tab: "plan", notice: null, start };
   return null;
 }
 

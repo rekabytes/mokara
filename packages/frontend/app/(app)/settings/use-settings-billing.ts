@@ -4,13 +4,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type BillingInfo } from "@/lib/api";
 import { useAsyncError } from "@/hooks/useAsyncError";
 import { useContainers } from "@/lib/containers";
-import { planChoices, type PlanChoice } from "./billing-copy";
+import type { PlanChoice } from "@/lib/plan-choice";
+import { planChoices } from "./billing-copy";
 
 type Options = Pick<ReturnType<typeof useAsyncError>, "run" | "clearError"> & {
   containers: ReturnType<typeof useContainers>["containers"];
+  /** The plan picked on the pricing page before signing up. */
+  start?: PlanChoice;
 };
 
-export function useSettingsBilling({ run, clearError, containers }: Options) {
+export function useSettingsBilling({ run, clearError, containers, start }: Options) {
   // --- plan & billing (PRD-11 Phase 2) ---
   const { error: billingError, clearError: clearBillingError, run: runBilling } = useAsyncError();
   const billingRead = useRef<AbortController | null>(null);
@@ -93,5 +96,18 @@ export function useSettingsBilling({ run, clearError, containers }: Options) {
     billing.checkout_configured &&
     planChoices(billing.purchase_options).length > 0;
 
-  return { billing, billingError, billingBusy, loadBilling, onUpgrade, onManage, showPitch };
+  // Someone who picked a plan before signing up goes straight on to checkout, once.
+  // Without a free month they stay here and see the price first.
+  const picked = useRef(start);
+  useEffect(() => {
+    const choice = picked.current;
+    if (!choice || !billing || containers.length === 0) return;
+    picked.current = undefined;
+    const sold = planChoices(billing.purchase_options).some(
+      (c) => c.plan === choice.plan && c.interval === choice.interval
+    );
+    if (showPitch && billing.trial === "available" && sold) void onUpgrade(choice);
+  });
+
+  return { billing, billingError, billingBusy, loadBilling, onUpgrade, onManage, showPitch, start };
 }

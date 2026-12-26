@@ -9,6 +9,7 @@ import { SiteMark } from "@/components/site/SiteMark";
 import { SiteClose, SiteFaq, SiteHero, SiteIntro } from "@/components/site/SiteSections";
 import { SITE_TEST_RUN } from "@/components/site/site-test-run";
 import { AUTH_COOKIE } from "@/lib/cookies";
+import { priceText, signupToStart, type PaidPlan } from "@/lib/plan-choice";
 import { PlanFinder } from "./PlanFinder";
 import {
   MYR_ESTIMATE,
@@ -52,7 +53,8 @@ export default async function PricingPage() {
           ))}
         </div>
         <p className="site-fine">
-          Charged in US dollars by card or Link. Cancel anytime. The ringgit amount is an estimate
+          The free month is 30 days, once per account, and needs a card. Cancel before it ends and
+          you pay nothing. Charged in US dollars by card or Link. The ringgit amount is an estimate
           from {MYR_ESTIMATE.asOf}, and your bank’s rate may differ.
         </p>
       </SiteHero>
@@ -169,7 +171,7 @@ export default async function PricingPage() {
             {hasSession ? "Open Plan & billing" : "Create free account"}
           </Link>
         }
-        note="Upgrade from Settings when your team grows."
+        note="Try Starter or Pro free for a month when your team grows."
       />
     </main>
   );
@@ -177,12 +179,14 @@ export default async function PricingPage() {
 
 function Card({ card, hasSession }: { card: PlanCard; hasSession: boolean }) {
   const plan = PLANS.find((item) => item.id === card.id)!;
-  const paid = plan.monthlyUsd > 0;
+  const paid: PaidPlan | null = card.id === "starter" || card.id === "pro" ? card.id : null;
   const action = hasSession
     ? paid
       ? { href: "/settings#plan", label: "Upgrade in Settings" }
       : { href: "/tasks", label: "Open app" }
-    : { href: "/signup", label: paid ? "Start free, then upgrade" : "Create free account" };
+    : paid
+      ? { href: signupToStart({ plan: paid, interval: "monthly" }), label: "Start 1 month free" }
+      : { href: "/signup", label: "Create free account" };
 
   return (
     <article
@@ -196,14 +200,22 @@ function Card({ card, hasSession }: { card: PlanCard; hasSession: boolean }) {
         {paid && <small>/ month for the whole team</small>}
       </p>
       <p className="site-rm">
-        {paid ? `About ${estimatedMyr(plan.monthlyUsd)} a month` : "No card, no trial clock"}
+        {paid
+          ? `1 month free, then about ${estimatedMyr(plan.monthlyUsd)} a month`
+          : "No card, no trial clock"}
       </p>
       <Link
         className={`site-btn ${paid ? "site-btn-white" : "site-btn-indigo"}`}
         href={action.href}
       >
         {action.label}
+        {paid && !hasSession && <span className="sr-only"> of {plan.name}</span>}
       </Link>
+      {paid && !hasSession && (
+        <Link className="site-yearly" href={signupToStart({ plan: paid, interval: "yearly" })}>
+          Or pay {priceText({ plan: paid, interval: "yearly" })} after the free month
+        </Link>
+      )}
       <dl>
         {card.capacity.map((row) => (
           <div key={row.label}>

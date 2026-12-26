@@ -4,6 +4,26 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.35",
+    date: "2026-12-27",
+    title: "Your first month is free",
+    summary: "Try Starter or Pro for 30 days before you pay.",
+    changes: [
+      {
+        title: "Start with $0 today",
+        body: "Choose Starter or Pro and add a card. You pay nothing for 30 days, then the plan’s normal price. Each account gets one free month.",
+      },
+      {
+        title: "Cancel and pay nothing",
+        body: "If you cancel before the 30 days are over, you aren’t charged. Your account moves to Free and nothing is deleted.",
+      },
+      {
+        title: "See when it ends",
+        body: "The Plan tab in Settings shows the last day of your free month and the price after it.",
+      },
+    ],
+  },
+  {
     version: "0.2.34",
     date: "2026-12-26",
     title: "Pro and yearly billing",

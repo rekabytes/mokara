@@ -144,6 +144,21 @@ export function effectivePlan(holder: PlanHolder): Plan {
 }
 
 /**
+ * Where this account is with its one free month. Only for showing: checkout asks
+ * Stripe before it gives one. Null means it was used, or nobody has checked yet.
+ */
+export function trialState(user: {
+  stripeCustomerId: string | null;
+  billingStatus: string | null;
+  billingCancelAtPeriodEnd: boolean | null;
+  billingCancelAt: Date | null;
+}): "available" | "active" | "canceled" | null {
+  if (!user.stripeCustomerId || user.billingStatus === "none") return "available";
+  if (user.billingStatus !== "trialing") return null;
+  return user.billingCancelAtPeriodEnd || user.billingCancelAt ? "canceled" : "active";
+}
+
+/**
  * Infinity is a code-side sentinel; JSON has no such literal, so anything
  * crossing to the client reports `null` for "no cap".
  */

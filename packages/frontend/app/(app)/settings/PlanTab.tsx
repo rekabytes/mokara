@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ReadFailed } from "@/components/ReadFailed";
 import type { BillingInfo, TeamWithRole } from "@/lib/api";
+import { priceText, type PlanChoice } from "@/lib/plan-choice";
 import {
   bytesText,
   capNum,
@@ -13,8 +14,6 @@ import {
   planChoices,
   planNote,
   planRows,
-  priceText,
-  type PlanChoice,
 } from "./billing-copy";
 import { Attention } from "./Section";
 import type { useSettingsBilling } from "./use-settings-billing";
@@ -27,6 +26,7 @@ export function PlanTab({
   onUpgrade,
   onManage,
   showPitch,
+  start,
   containers,
 }: ReturnType<typeof useSettingsBilling> & { containers: TeamWithRole[] }) {
   if (!billing)
@@ -128,7 +128,9 @@ export function PlanTab({
           <dd>For each file added to a task or mDrive.</dd>
         </div>
       </dl>
-      {showPitch && <PlanPicker billing={billing} busy={billingBusy} onUpgrade={onUpgrade} />}
+      {showPitch && (
+        <PlanPicker billing={billing} start={start} busy={billingBusy} onUpgrade={onUpgrade} />
+      )}
       <Link className="settings-link" href="/pricing">
         Compare all plans
       </Link>
@@ -140,19 +142,24 @@ const INTERVALS = { monthly: "Monthly", yearly: "Yearly, 2 months free" };
 
 function PlanPicker({
   billing,
+  start,
   busy,
   onUpgrade,
 }: {
   billing: BillingInfo;
+  start?: PlanChoice;
   busy: boolean;
   onUpgrade: (choice: PlanChoice) => Promise<void>;
 }) {
   const choices = planChoices(billing.purchase_options);
-  const [choice, setChoice] = useState(choices[0]);
+  const [choice, setChoice] = useState(
+    choices[0] && start ? pickChoice(choices, choices[0], start) : choices[0]
+  );
   if (!choice) return null;
   const plans = [...new Set(choices.map((c) => c.plan))];
   const intervals = [...new Set(choices.map((c) => c.interval))];
   const name = capWord(choice.plan);
+  const trial = billing.trial === "available";
   const rows = planRows(billing.plans, choice.plan);
   return (
     <section className="plan-up" aria-label="Upgrade">
@@ -190,9 +197,13 @@ function PlanPicker({
       )}
       <div aria-live="polite">
         <h2>
-          {name}, {priceText(choice)}
+          {name}, {trial ? "1 month free" : priceText(choice)}
         </h2>
-        <p>Cancel whenever you like.</p>
+        <p>
+          {trial
+            ? `$0 today, then ${priceText(choice)}. Cancel in the first 30 days and you pay nothing.`
+            : "Cancel whenever you like."}
+        </p>
       </div>
       <button
         type="button"
@@ -200,7 +211,7 @@ function PlanPicker({
         disabled={busy}
         onClick={() => void onUpgrade(choice)}
       >
-        {busy ? "Opening…" : `Upgrade to ${name}`}
+        {busy ? "Opening…" : trial ? "Start 1 month free" : `Upgrade to ${name}`}
       </button>
       {rows.length > 0 && (
         <table>

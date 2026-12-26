@@ -147,6 +147,7 @@ mock.module("../src/lib/billing.ts", {
       [
         "createPortalSession",
         "handleStripeEvent",
+        "openPlanChange",
         "priceIdFor",
         "startCheckout",
         "stripeClient",

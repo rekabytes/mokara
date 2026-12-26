@@ -537,12 +537,74 @@ async function createCheckoutSession(input: {
 }
 
 /** Stripe-hosted manage/cancel/change-card page (default portal configuration). */
-export async function createPortalSession(customerId: string, origin: string): Promise<string> {
+export async function createPortalSession(
+  customerId: string,
+  origin: string,
+  flow?: Stripe.BillingPortal.SessionCreateParams.FlowData
+): Promise<string> {
   const session = await stripeClient().billingPortal.sessions.create({
     customer: customerId,
     return_url: `${origin}/settings`,
+    ...(flow ? { flow_data: flow } : {}),
   });
   return session.url;
+}
+
+type PlanChange = { url: string } | { refused: "no_subscription" | "two_steps" | "unavailable" };
+
+/**
+ * The billing page, ready to confirm one change of plan or interval. It changes
+ * nothing here: Stripe's update, or the sync on return, applies the result.
+ */
+export async function openPlanChange(input: {
+  customerId: string;
+  plan: PricedPlan;
+  interval: BillingInterval;
+  priceId: string;
+  origin: string;
+}): Promise<PlanChange> {
+  const { customerId, plan, interval, priceId, origin } = input;
+  try {
+    const open = (await mokaraSubscriptions(customerId)).filter((sub) => !ENDED.has(sub.status));
+    const [sub] = open;
+    if (!sub) return { refused: "no_subscription" };
+    const [item] = sub.items.data;
+    const from = { plan: planForSubscription(sub), interval: intervalForSubscription(sub) };
+    // Stripe cannot change these here, or there is nothing to change. The normal
+    // page lets them pay, keep the subscription or drop a scheduled change first.
+    if (
+      open.length > 1 ||
+      !item ||
+      sub.items.data.length > 1 ||
+      (sub.status !== "active" && sub.status !== "trialing") ||
+      sub.schedule ||
+      sub.cancel_at_period_end ||
+      sub.cancel_at ||
+      !from.plan ||
+      !from.interval ||
+      (from.plan === plan && from.interval === interval)
+    )
+      return { url: await createPortalSession(customerId, origin) };
+    // Stripe delays a change when the price drops or the interval gets shorter. Pro
+    // yearly to Starter monthly is both, but Starter yearly to Pro monthly would
+    // delay an upgrade, and Pro monthly to Starter yearly would rush a downgrade.
+    const both = from.plan !== plan && from.interval !== interval;
+    if (both && (plan === "pro") === (interval === "monthly")) return { refused: "two_steps" };
+    const url = await createPortalSession(customerId, origin, {
+      type: "subscription_update_confirm",
+      subscription_update_confirm: {
+        subscription: sub.id,
+        items: [{ id: item.id, price: priceId, quantity: item.quantity ?? 1 }],
+      },
+      after_completion: { type: "redirect", redirect: { return_url: `${origin}/settings` } },
+    });
+    return { url };
+  } catch (error) {
+    // Includes a billing page that is not set up to allow this change.
+    if (!(error instanceof Stripe.errors.StripeError)) throw error;
+    log.warn(`billing: plan change not opened — ${error.type}`);
+    return { refused: "unavailable" };
+  }
 }
 
 function invoiceSubscriptionId(invoice: Stripe.Invoice): string | null {

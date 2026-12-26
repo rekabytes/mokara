@@ -7,7 +7,7 @@ import { SizeBadge } from "@/components/SizeBadge";
 import { StatusMark } from "@/components/StatusMark";
 import type { ProgressTask } from "@/lib/api";
 import { openTaskAtom } from "@/lib/open-task";
-import { sizeOf } from "@/lib/task-plan";
+import { sizeOf } from "@mokara/shared/task-sizes";
 import { dayName } from "./days";
 import { lane, story, verdict } from "./timeline-model";
 

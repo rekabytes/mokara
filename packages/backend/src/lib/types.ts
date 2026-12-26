@@ -2,6 +2,7 @@
 // Field names are snake_case to preserve the existing API contract — the
 // frontend's `Task`, `Team`, etc. types depend on this exact shape.
 
+import type { TourState } from "@mokara/shared/options";
 import type {
   Task as PrismaTask,
   Project as PrismaProject,
@@ -222,10 +223,6 @@ export function toUser(
     created_at: u.createdAt.toISOString(),
   };
 }
-
-// PRD-13: the first-run tour's dismissal state. The DB CHECK allows exactly
-// these two values or NULL.
-export type TourState = "completed" | "skipped";
 
 // The SESSION user: what GET /me, signup, login and PATCH /me hand back. This
 // is deliberately not toUser() widened — toUser is embedded in comment payloads

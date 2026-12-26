@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MCP_PRESETS, type McpScope } from "@/lib/mcp-permissions";
+import { MCP_PRESETS, type McpScope } from "@mokara/shared/agent-access";
 
 const LEVEL_NOTES: Record<string, string> = {
   read: "It can look, and change nothing.",

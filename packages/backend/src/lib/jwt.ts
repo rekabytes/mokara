@@ -1,7 +1,8 @@
+import { DAYS } from "@mokara/shared/limits";
 import { SignJWT, jwtVerify } from "jose";
 import { env } from "../env.ts";
 
-export const TOKEN_LIFETIME_S = 7 * 24 * 60 * 60; // 7 days
+export const TOKEN_LIFETIME_S = DAYS.session * 24 * 60 * 60;
 
 // Dev fallback only — auth fails closed when no secret is set in prod.
 const secret = new TextEncoder().encode(

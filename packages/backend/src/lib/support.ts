@@ -1,13 +1,14 @@
+import { DAYS } from "@mokara/shared/limits";
 import { brandedSupportSender, supportSenderMailbox } from "./support-email-sender.ts";
 import { z } from "zod";
 import { prisma } from "../db.ts";
 import { createHash, createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import type { Prisma, SupportTicket, SupportSite } from "@mokara/db/prisma/generated/client";
 import { env, isHosted } from "../env.ts";
-import { supportLimits as planSupportLimits } from "./plans.ts";
-import type { PlanHolder } from "./plans.ts";
+import { effectivePlan, limitsFor, UNLIMITED, type PlanHolder } from "./plans.ts";
 export function supportLimits(owner: PlanHolder) {
-  return isHosted ? planSupportLimits(owner) : { sites: Infinity, tickets: Infinity };
+  const limits = isHosted ? limitsFor(effectivePlan(owner)) : UNLIMITED;
+  return { sites: limits.supportSites, tickets: limits.supportTickets };
 }
 
 /** New tickets this month across the owner's workspaces. Months are UTC. */
@@ -19,10 +20,6 @@ export function supportTicketsThisMonth(
   const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   return client.supportTicket.count({ where: { ownerId, createdAt: { gte: month } } });
 }
-
-export const SUPPORT_ATTACHMENT_BYTES = 3 * 1024 ** 2;
-export const SUPPORT_ATTACHMENT_COUNT = 3;
-export const SUPPORT_ACCESS_DAYS = 90;
 
 export function supportConfigured() {
   try {
@@ -125,7 +122,7 @@ export async function queueSupportEmail(
       data: {
         accessHash: supportHash(token),
         accessEncrypted: encryptSupport(token),
-        accessExpiresAt: new Date(Date.now() + SUPPORT_ACCESS_DAYS * 86400_000),
+        accessExpiresAt: new Date(Date.now() + DAYS.ticketLink * 86400_000),
       },
     });
   }
@@ -140,7 +137,7 @@ export async function queueSupportEmail(
       sender: brandedSupportSender(site?.name ?? "", env.SUPPORT_EMAIL_FROM),
       subject: `Ticket ${ticket.reference}: ${ticket.subject}`,
       textEncrypted: encryptSupport(
-        `${text}\n\nView your ticket and reply:\n${supportTicketUrl(ticket)}\n\nThis private link expires after ${SUPPORT_ACCESS_DAYS} days. Do not share it. Replies are accepted on the ticket page, not by email.`
+        `${text}\n\nView your ticket and reply:\n${supportTicketUrl(ticket)}\n\nThis private link expires after ${DAYS.ticketLink} days. Do not share it. Replies are accepted on the ticket page, not by email.`
       ),
     },
   });

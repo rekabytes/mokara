@@ -1,4 +1,5 @@
 "use client";
+import { TEXT } from "@mokara/shared/limits";
 import { useState } from "react";
 import Link from "next/link";
 import { AppDialog } from "@/components/AppDialog";
@@ -106,7 +107,7 @@ export function InviteDialog({
           @
           <input
             data-autofocus
-            maxLength={20}
+            maxLength={TEXT.username}
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}

@@ -1,19 +1,8 @@
+import { sizeOf } from "@mokara/shared/task-sizes";
 import { dueDay } from "@/lib/due-date";
 
-// A task's size is how much work it is. The suggested due date is that many
-// working days after the start. The backend's lib/task-plan.ts does the same sum
-// for agents, and a test keeps the two in step.
-export const SIZES = [
-  { size: 1, short: "Hours", label: "A few hours", workdays: 0 },
-  { size: 2, short: "1 day", label: "About a day", workdays: 1 },
-  { size: 3, short: "3 days", label: "About 3 days", workdays: 3 },
-  { size: 4, short: "1 week", label: "About a week", workdays: 5 },
-  { size: 5, short: "2 weeks", label: "About 2 weeks", workdays: 10 },
-] as const;
-
-export const sizeOf = (size: number | null | undefined) =>
-  SIZES.find((entry) => entry.size === size) ?? null;
-
+// The suggested due date is a size's working days after the start. The backend's
+// lib/task-plan.ts does the same sum for agents, and a test keeps the two in step.
 export function toIso(day: Date): string {
   const month = String(day.getMonth() + 1).padStart(2, "0");
   return `${day.getFullYear()}-${month}-${String(day.getDate()).padStart(2, "0")}`;

@@ -1,15 +1,5 @@
-export const MCP_SCOPES = [
-  "mokara:read",
-  "mokara:write",
-  "mokara:delete",
-  "mokara:github",
-  "mokara:drive:read",
-  "mokara:drive:upload",
-  "mokara:agent:manage",
-  "mokara:agent:execute",
-  "mokara:uat",
-] as const;
-export type McpScope = (typeof MCP_SCOPES)[number];
+import { MCP_SCOPES } from "@mokara/shared/agent-access";
+
 export function validScopes(scopes: string[]) {
   return (
     scopes.length > 0 &&

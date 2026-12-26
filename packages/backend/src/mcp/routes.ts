@@ -1,3 +1,4 @@
+import { base64Length, FILES, MiB } from "@mokara/shared/limits";
 import { Hono } from "hono";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { env } from "../env.ts";
@@ -28,9 +29,8 @@ mcpRoutes.all("/", async (c) => {
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
-    // Fits a 3 MiB UAT screenshot once base64-encoded (4 MiB) plus the rest of
-    // the call. Other tools still enforce their own, smaller file limits.
-    maxRequestBodySize: 5 * 1024 * 1024,
+    // Fits the largest UAT screenshot as base64, plus the rest of the call. Other tools still enforce their own, smaller file limits.
+    maxRequestBodySize: base64Length(FILES.screenshotBytes) + MiB,
   });
   try {
     await server.connect(transport);

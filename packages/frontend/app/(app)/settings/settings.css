@@ -326,6 +326,9 @@
 .plan-up tbody th {
   width: 46%;
 }
+.plan-up :is(th, td):not(:last-child) {
+  padding-right: 12px;
+}
 .plan-up td:last-child {
   color: #fff;
   font-weight: 600;

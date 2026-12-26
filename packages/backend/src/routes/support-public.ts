@@ -1,3 +1,4 @@
+import { COUNTS, DAYS, FILES } from "@mokara/shared/limits";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { getConnInfo } from "@hono/node-server/conninfo";
@@ -25,9 +26,6 @@ import {
   supportTicketUrl,
   queueSupportEmail,
   customerTicket,
-  SUPPORT_ACCESS_DAYS,
-  SUPPORT_ATTACHMENT_BYTES,
-  SUPPORT_ATTACHMENT_COUNT,
 } from "../lib/support.ts";
 import { supportAttachmentRoutes } from "./support-attachments.ts";
 import { collectionPage, collectionAfter, collectionCursor } from "../lib/collection-page.ts";
@@ -101,8 +99,8 @@ supportPublicRoutes.get("/sites/:id", validate("param", siteParam), async (c) =>
     },
     // A closed form still opens, so its page can say so under the site's name.
     available,
-    max_file_bytes: SUPPORT_ATTACHMENT_BYTES,
-    max_files: SUPPORT_ATTACHMENT_COUNT,
+    max_file_bytes: FILES.ticketFileBytes,
+    max_files: COUNTS.ticketFiles,
   });
 });
 supportPublicRoutes.post(
@@ -198,7 +196,7 @@ supportPublicRoutes.post(
           customerEmail: fields.customer_email,
           accessHash: supportHash(token),
           accessEncrypted: encryptSupport(token),
-          accessExpiresAt: new Date(Date.now() + SUPPORT_ACCESS_DAYS * 86400_000),
+          accessExpiresAt: new Date(Date.now() + DAYS.ticketLink * 86400_000),
         },
       });
       await tx.notification.create({

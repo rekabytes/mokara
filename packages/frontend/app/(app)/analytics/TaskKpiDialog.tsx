@@ -1,4 +1,5 @@
 "use client";
+import { TEXT } from "@mokara/shared/limits";
 import { useState } from "react";
 import { AppDialog } from "@/components/AppDialog";
 import { ErrorBanner } from "@/components/ErrorBanner";
@@ -57,7 +58,7 @@ export function TaskKpiDialog({
         Name
         <input
           data-autofocus
-          maxLength={50}
+          maxLength={TEXT.taskKpiName}
           autoComplete="off"
           placeholder="Release quality"
           disabled={busy}

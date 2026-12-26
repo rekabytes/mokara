@@ -4,7 +4,7 @@ import { AppDialog } from "@/components/AppDialog";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { useAction } from "@/hooks/use-action";
 import { api } from "@/lib/api";
-import { newPasswordError, PASSWORD_GUIDANCE } from "@/lib/password-policy";
+import { newPasswordError, PASSWORD_GUIDANCE } from "@mokara/shared/passwords";
 
 export function PasswordDialog({ onSaved, onClose }: { onSaved: () => void; onClose: () => void }) {
   const [current, setCurrent] = useState("");

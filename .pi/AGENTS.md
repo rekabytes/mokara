@@ -6,9 +6,9 @@ How to work in this repository. Project **facts, decisions and traps** live in
 
 ## Stack
 
-- pnpm workspace monorepo: `@mokara/frontend` (Next 16), `@mokara/backend` (Hono), `@mokara/admin` (Hono operator console — no DB/Redis/Stripe, proxies to the backend), `@mokara/db` (Prisma 7), `@mokara/redis` (ioredis). Node ≥24, pnpm 11.13. Postgres 16 + Redis 7 run in Docker (dev only). Redis is a **hard runtime dependency** of the backend (session revocation): `REDIS_URL` (default `redis://127.0.0.1:6379`), startup ping fails fast, auth middleware fails closed (503) when it is unreachable. Backend :4700, frontend :4701, admin :4702.
+- pnpm workspace monorepo: `@mokara/frontend` (Next 16), `@mokara/backend` (Hono), `@mokara/admin` (Hono operator console — no DB/Redis/Stripe, proxies to the backend), `@mokara/db` (Prisma 7), `@mokara/redis` (ioredis), `@mokara/shared` (plans, limits, choices, error words). Node ≥24, pnpm 11.13. Postgres 16 + Redis 7 run in Docker (dev only). Redis is a **hard runtime dependency** of the backend (session revocation): `REDIS_URL` (default `redis://127.0.0.1:6379`), startup ping fails fast, auth middleware fails closed (503) when it is unreachable. Backend :4700, frontend :4701, admin :4702.
 - Browser calls same-origin `/api` through the frontend proxy (`BACKEND_URL` at runtime). Auth is an HS256 JWT in the `mokara_token` httpOnly cookie (carries a `jti`; logout writes it to a Redis denylist so a copied cookie dies too); passwords are bcrypt.
-- Every API failure is `{ error, message }`; codes are mapped in `packages/frontend/lib/errors.ts` and pages consume them through `hooks/useAsyncError.ts`. API responses are snake_case via `lib/types.ts` mappers. Server input is Zod-validated with strict schemas.
+- Every API failure is `{ error, message }`; codes are mapped in `packages/shared/src/errors.ts` and pages consume them through `hooks/useAsyncError.ts`. API responses are snake_case via `lib/types.ts` mappers. Server input is Zod-validated with strict schemas.
 
 ## Commands
 
@@ -28,6 +28,8 @@ How to work in this repository. Project **facts, decisions and traps** live in
 6. **Runtime URLs:** Follow the global persistent instruction to never hardcode service URLs or invent hostname fallbacks. Mokara’s backend `AUTH_PUBLIC_URL` owns the public MCP endpoint; frontend docs and installation snippets must read its discovery metadata at runtime, never duplicate the domain or require a second public-URL setting.
 
 ## Code conventions
+
+- **One source for shared facts:** plans, prices, limits, fixed choices, agent permissions and error words live once in `packages/shared`. Import them, never retype them. After changing one, compare the pages that show it. Map and steps: `docs/development/single-source.md`.
 
 - Engineering behavior: use `.agents/skills/mokara-engineering/SKILL.md` for Jotai state, effects, Framer Motion, typed errors and relevant production concerns. Use official Jotai utilities instead of recreating them; effects are a last choice for necessary external synchronization and never drive animations. Extend the existing unified error path instead of adding private handlers.
 
@@ -50,7 +52,7 @@ How to work in this repository. Project **facts, decisions and traps** live in
 ## CI & release
 
 - CI on `dev`: install --frozen-lockfile → `db:generate` → typecheck → lint → format → **`build:frontend`** (standalone). Local gates are a subset — CI has the final word.
-- Release: bump `version` in **all six** `package.json` files (+ README/PRD-07/release.yml examples) in one `chore(release)` commit → push `dev` → `git fetch --tags` → `git tag -a vX.Y.Z` → push the tag. The release gate compares the tag to the **root** `package.json` and runs the real build + every migration on an empty Postgres; it publishes `ghcr.io/rekabytes/mokara-{backend,frontend,admin}:{version, major.minor, latest}` and creates no GitHub release.
+- Release: bump `version` in **every** `package.json` file (`node scripts/bump-version.mjs`) (+ README/PRD-07/release.yml examples) in one `chore(release)` commit → push `dev` → `git fetch --tags` → `git tag -a vX.Y.Z` → push the tag. The release gate compares the tag to the **root** `package.json` and runs the real build + every migration on an empty Postgres; it publishes `ghcr.io/rekabytes/mokara-{backend,frontend,admin}:{version, major.minor, latest}` and creates no GitHub release.
 
 ## Where things live
 

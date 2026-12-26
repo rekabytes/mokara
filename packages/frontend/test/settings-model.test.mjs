@@ -9,7 +9,7 @@ import {
 } from "../app/(app)/settings/repositories.ts";
 import { ago, landing, operationName, tabFromHash } from "../app/(app)/settings/settings-model.ts";
 import {
-  bytesText,
+  capBytes,
   isUnlimited,
   paymentNote,
   pickChoice,
@@ -17,7 +17,10 @@ import {
   planNote,
   planRows,
 } from "../app/(app)/settings/billing-copy.ts";
-import { priceText, signupToStart, startChoice, startPath } from "../lib/plan-choice.ts";
+import { priceText } from "@mokara/shared/plans";
+import { COMPARISON, PLAN_CARDS } from "../app/(marketing)/pricing/pricing-data.ts";
+import { planCaps } from "../lib/plan-facts.ts";
+import { signupToStart, startChoice, startPath } from "../lib/plan-choice.ts";
 import { authReturnPath } from "../lib/auth-return-path.ts";
 
 const repository = (id, enabled, available = true) => ({
@@ -116,8 +119,8 @@ test("the plan tab takes its numbers from the server and sells no logo", () => {
   assert.deepEqual(rows[2], ["Storage", "1 GB", "10 GB"]);
   assert.doesNotMatch(JSON.stringify(rows), /logo/i);
   assert.deepEqual(planRows({}, "starter"), []);
-  assert.equal(bytesText(0), "0 MB");
-  assert.equal(bytesText(18.4 * GB), "18.4 GB");
+  assert.equal(capBytes(0), "0 MB");
+  assert.equal(capBytes(18.4 * GB), "18.4 GB");
 });
 
 test("only plans with a price can be picked, and the pick stays buyable", () => {
@@ -148,10 +151,9 @@ test("Pro shows what the server gives it, including repositories and websites", 
   const pro = planRows(plans, "pro");
   assert.deepEqual(pro[0], ["People", "3 per workspace", "25 in total"]);
   assert(pro.some((row) => row.join() === "Active GitHub repositories,3,10"));
-  assert(pro.some((row) => row.join() === "Support form for customers,No,3 websites"));
+  assert(pro.some((row) => row.join() === "Websites with a support form,Not included,3"));
   const starter = planRows(plans, "starter");
-  assert(!starter.some(([label]) => label === "Active GitHub repositories"));
-  assert(starter.some((row) => row.join() === "Support form for customers,No,1 website"));
+  assert(starter.some((row) => row.join() === "Websites with a support form,Not included,1"));
 });
 
 test("a failed payment shows the date first, then that the Free limits apply", () => {
@@ -187,4 +189,19 @@ test("the plan tab says when the free month ends and what comes next", () => {
   assert.match(planNote({ ...paying, trial: "active" }), /^Free until .*26.*, then \$4 a month$/);
   assert.match(planNote({ ...paying, trial: "canceled" }), /^Free until .*won’t be charged/);
   assert.match(planNote({ ...paying, trial: null }), /^Renews on/);
+});
+
+test("the Plan tab and the pricing page say the same about every plan", () => {
+  const words = (value) => (value === true ? "Included" : value === false ? "Not included" : value);
+  const plans = Object.fromEntries(PLAN_CARDS.map(({ id }) => [id, planCaps(id)]));
+  const table = new Map(COMPARISON[0].rows);
+  PLAN_CARDS.forEach(({ id, capacity }, index) => {
+    if (id === "free") return;
+    for (const [label, free, paid] of planRows(plans, id)) {
+      assert.equal(free, words(table.get(label)[0]), label);
+      assert.equal(paid, words(table.get(label)[index]), label);
+      const card = capacity.find((row) => row[0] === label);
+      if (card) assert.equal(paid, card[1], label);
+    }
+  });
 });

@@ -1,11 +1,12 @@
+import type { ErrorCode } from "@mokara/shared/errors";
 import type { Context } from "hono";
-import { MCP_SCOPES } from "./permissions.ts";
+import { MCP_SCOPES } from "@mokara/shared/agent-access";
 import { mcpOAuthConfig } from "./oauth-config.ts";
 import { log } from "../lib/logger.ts";
 
 export class McpFailure extends Error {
   constructor(
-    readonly code: string,
+    readonly code: ErrorCode,
     message: string,
     readonly status: 400 | 401 | 403 | 404 | 409 | 413 | 429 | 503,
     readonly retryAfter?: number,

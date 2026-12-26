@@ -1,3 +1,5 @@
+import { TASK_STATUSES } from "@mokara/shared/options";
+import { PLAN_IDS } from "@mokara/shared/plans";
 import type { Prisma } from "@mokara/db/prisma/generated/client";
 import packageInfo from "../../package.json" with { type: "json" };
 import { prisma } from "../db.ts";
@@ -10,7 +12,7 @@ import {
   githubConfigured,
   githubWebhookConfigured,
 } from "../env.ts";
-import { effectivePlan, PLAN_IDS } from "../lib/plans.ts";
+import { effectivePlan } from "../lib/plans.ts";
 import { readOperationalMetrics, safeMetricCode } from "../lib/operational-metrics.ts";
 import { GITHUB_USER_VERIFICATION_TTL_MS } from "../lib/github-repositories.ts";
 
@@ -34,9 +36,12 @@ export function planDistribution(
     _count: { _all: number };
   }[]
 ) {
-  const counts = { free: 0, starter: 0, pro: 0, ultra: 0 };
-  for (const row of rows) counts[effectivePlan(row)] += row._count._all;
-  return PLAN_IDS.map((plan) => ({ plan, count: counts[plan] }));
+  return PLAN_IDS.map((plan) => ({
+    plan,
+    count: rows
+      .filter((row) => effectivePlan(row) === plan)
+      .reduce((sum, row) => sum + row._count._all, 0),
+  }));
 }
 
 async function bounded<T>(operation: () => Promise<T>, timeoutMs = 5000): Promise<T> {
@@ -147,7 +152,7 @@ async function databaseSnapshot(now: Date) {
         (logos._sum.logoBytes ?? 0) +
         (library._sum.sizeBytes ?? 0) +
         (pendingFiles._sum.sizeBytes ?? 0),
-      task_statuses: ["todo", "in_progress", "done", "canceled"].map((status) => ({
+      task_statuses: TASK_STATUSES.map((status) => ({
         status,
         count: statusCounts.get(status) ?? 0,
       })),

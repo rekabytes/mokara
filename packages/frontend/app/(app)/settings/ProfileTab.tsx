@@ -1,4 +1,5 @@
 "use client";
+import { TEXT } from "@mokara/shared/limits";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
@@ -53,7 +54,7 @@ export function ProfileTab({ contactEmail }: { contactEmail: string | null }) {
           <label className="app-dialog-field">
             Name
             <input
-              maxLength={50}
+              maxLength={TEXT.displayName}
               autoComplete="name"
               placeholder={user?.username}
               disabled={busy}

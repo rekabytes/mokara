@@ -1,3 +1,4 @@
+import { DAYS } from "@mokara/shared/limits";
 import OAuth2Server from "@node-oauth/oauth2-server";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -22,7 +23,8 @@ import {
 } from "./oauth-config.ts";
 import { McpOAuthFailure, handleMcpOAuthError } from "./oauth-errors.ts";
 import { storeConsent, readConsent, consumeConsent } from "./oauth-flow.ts";
-import { MCP_SCOPES, parseScopes } from "./permissions.ts";
+import { MCP_SCOPES } from "@mokara/shared/agent-access";
+import { parseScopes } from "./permissions.ts";
 import { validateRepositoryGrant } from "./repositories.ts";
 import { oauthModel, oauthServer } from "./oauth-model.ts";
 
@@ -123,7 +125,7 @@ mcpOAuthRoutes.get("/consent", async (c) => {
     scope: flow.params.scope,
     requested_scopes: parseScopes(flow.params.scope),
     repository_access: "active",
-    expires_in_days: 30,
+    expires_in_days: DAYS.agentSignIn,
     workspaces: memberships.map((row) => row.team),
   });
 });

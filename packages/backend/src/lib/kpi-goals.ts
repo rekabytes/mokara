@@ -1,3 +1,4 @@
+import type { ErrorCode } from "@mokara/shared/errors";
 import { numericGoalProgress } from "./kpi-goal-progress.ts";
 import { createHash } from "node:crypto";
 import { Prisma } from "@mokara/db/prisma/generated/client";
@@ -23,14 +24,14 @@ type CheckIn = z.infer<typeof checkInKpiGoalSchema>;
 type Update = z.infer<typeof updateKpiGoalSchema>;
 export class KpiGoalError extends Error {
   constructor(
-    public code: string,
+    public code: ErrorCode,
     message: string,
     public status: 400 | 403 | 404 | 409 = 400
   ) {
     super(message);
   }
 }
-const fail = (code: string, message: string, status: 400 | 403 | 404 | 409 = 400): never => {
+const fail = (code: ErrorCode, message: string, status: 400 | 403 | 404 | 409 = 400): never => {
   throw new KpiGoalError(code, message, status);
 };
 const date = (value: Date) => value.toISOString().slice(0, 10);

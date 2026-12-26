@@ -1,7 +1,7 @@
+import { TICKET_STATUSES, type TicketStatus } from "@mokara/shared/options";
 import type { SupportTicket } from "@/lib/support-types";
 import { supportDay } from "@/lib/support-model";
 
-export type TicketStatus = SupportTicket["status"];
 export type TicketView = "open" | "resolved";
 export type TicketPage = { tickets: SupportTicket[]; next_cursor: string | null };
 /** `null` means everything is loaded; `deep` that older pages were asked for. */
@@ -14,8 +14,7 @@ export const STATUS_LABEL: Record<TicketStatus, string> = {
   waiting: "Waiting for customer",
   resolved: "Resolved",
 };
-export const TICKET_STATUSES: TicketStatus[] = ["open", "in_progress", "waiting", "resolved"];
-export const OPEN_STATUSES: TicketStatus[] = ["open", "in_progress", "waiting"];
+export const OPEN_STATUSES = TICKET_STATUSES.filter((status) => status !== "resolved");
 /** The status circle each one shows. */
 export const STATUS_MARK = {
   open: "todo",
@@ -23,7 +22,6 @@ export const STATUS_MARK = {
   waiting: "waiting",
   resolved: "done",
 } as const;
-export const PRIORITIES: SupportTicket["priority"][] = ["high", "medium", "low"];
 export const PRIORITY_LABEL = { high: "High", medium: "Medium", low: "Low" } as const;
 
 export const NO_TICKETS: Tickets = {

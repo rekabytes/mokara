@@ -1,3 +1,5 @@
+import type { SocialProvider, WorkspaceKind } from "@mokara/shared/options";
+import type { PlanChoice } from "@mokara/shared/plans";
 import {
   kpiGoalListSchema,
   kpiGoalResultSchema,
@@ -156,7 +158,8 @@ export type {
 // re-exports keep `import { isApiError } from "@/lib/api"` working.
 export { isApiError } from "@/lib/errors";
 export type { ApiError } from "@/lib/errors";
-import { ERROR_RULES, type ApiError } from "@/lib/errors";
+import type { ApiError } from "@/lib/errors";
+import { ERROR_RULES, errorText } from "@mokara/shared/errors";
 import type { z } from "zod";
 
 // The browser console is failure-only (PRD: routine calls stay silent — the
@@ -207,7 +210,7 @@ async function req<T>(
       // The proxy answers 502 when it cannot reach the backend, so a failure here
       // is this origin being unreachable — naming the API path is the only
       // location still meaningful now that requests are same-origin.
-      message: `${ERROR_RULES.network_error.message} (${BASE})`,
+      message: `${errorText("network_error")} (${BASE})`,
       status: 0,
     } satisfies ApiError;
   }
@@ -648,7 +651,7 @@ export const api = {
       cache: "no-store",
       signal,
     }),
-  startSocial: (provider: "google" | "github", data: { intent: "login" | "link"; from?: string }) =>
+  startSocial: (provider: SocialProvider, data: { intent: "login" | "link"; from?: string }) =>
     req(navigationSchema, `/auth/social/${provider}/start`, {
       method: "POST",
       body: JSON.stringify(data),
@@ -722,10 +725,7 @@ export const api = {
   getBilling: (signal?: AbortSignal) => req(billingSchema, "/me/billing", { signal }),
   // Checkout/portal return a Stripe-hosted URL to navigate to; the redirect
   // grants nothing (the webhook + sync do), so a failed click is harmless.
-  startCheckout: (
-    teamId: string,
-    choice: { plan: "starter" | "pro"; interval: "monthly" | "yearly" }
-  ) =>
+  startCheckout: (teamId: string, choice: PlanChoice) =>
     req(navigationSchema, `/teams/${teamId}/billing/checkout`, {
       method: "POST",
       body: JSON.stringify(choice),
@@ -776,7 +776,7 @@ export const api = {
     }),
 
   // ---- Teams ----
-  createTeam: (data: { name: string; kind?: "workspace" | "team" }) =>
+  createTeam: (data: { name: string; kind?: WorkspaceKind }) =>
     req(teamResultSchema, "/teams", {
       method: "POST",
       body: JSON.stringify(data),

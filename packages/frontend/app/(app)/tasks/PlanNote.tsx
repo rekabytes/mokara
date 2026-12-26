@@ -1,4 +1,5 @@
-import { longDate, planProblem, sizeOf, todayIso } from "@/lib/task-plan";
+import { longDate, planProblem, todayIso } from "@/lib/task-plan";
+import { sizeOf } from "@mokara/shared/task-sizes";
 
 /** One line under the size: the dates it leads to, or what is wrong with them. */
 export function PlanNote({

@@ -1,3 +1,4 @@
+import type { ErrorCode } from "@mokara/shared/errors";
 import { Hono } from "hono";
 import { prisma } from "../db.ts";
 import {
@@ -22,7 +23,8 @@ import type { Vars } from "../middleware/auth.ts";
 export const subtaskRoutes = new Hono<{ Variables: Vars }>();
 
 type TaskGate =
-  { ok: true; teamId: string } | { ok: false; status: 403 | 404; error: string; message: string };
+  | { ok: true; teamId: string }
+  | { ok: false; status: 403 | 404; error: ErrorCode; message: string };
 
 // Existence first (404), then membership (403) — the order routes/tasks.ts uses
 // for task-keyed paths.

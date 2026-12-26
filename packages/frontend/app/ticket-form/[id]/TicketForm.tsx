@@ -1,4 +1,6 @@
 "use client";
+import { bytesText } from "@mokara/shared/format";
+import { TEXT } from "@mokara/shared/limits";
 import { useCallback, useRef, useState, type FormEvent } from "react";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { SupportVerification } from "@/components/support/SupportVerification";
@@ -10,13 +12,14 @@ import { manualError } from "@/lib/errors";
 import type { SupportConfig } from "@/lib/support-types";
 import { AttachmentPicker, type PendingFile } from "./AttachmentPicker";
 import { TicketField } from "./TicketField";
+import { UPLOAD_TYPES } from "@mokara/shared/options";
 import { TicketSent, type CreatedTicket } from "./TicketSent";
 
 const EMPTY = { subject: "", details: "", area: "", name: "", email: "" };
 type Values = typeof EMPTY;
 type Errors = Partial<Record<keyof Values, string>>;
 type Step = "topic" | "details" | "contact";
-const FILE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"];
+const FILE_TYPES: readonly string[] = UPLOAD_TYPES;
 
 export function TicketForm({ config }: { config: SupportConfig }) {
   const { run, error, setError, clearError } = useAsyncError();
@@ -74,7 +77,7 @@ export function TicketForm({ config }: { config: SupportConfig }) {
     ) {
       setError(
         manualError(
-          `Choose up to ${config.max_files} images or PDFs, no larger than ${Math.round(config.max_file_bytes / 1024 ** 2)} MB each.`
+          `Choose up to ${config.max_files} images or PDFs, no larger than ${bytesText(config.max_file_bytes)} each.`
         )
       );
       return;
@@ -215,21 +218,21 @@ export function TicketForm({ config }: { config: SupportConfig }) {
               {...field("subject")}
               label="In a few words"
               placeholder={topic.subject}
-              maxLength={200}
+              maxLength={TEXT.ticketSubject}
             />
             <TicketField
               {...field("details")}
               label="The details"
               placeholder={topic.details}
               note="Never include passwords or card details."
-              maxLength={10000}
+              maxLength={TEXT.ticketDetails}
               long
             />
             <TicketField
               {...field("area")}
               label="Which part of our site?"
               placeholder="Checkout, orders, my account"
-              maxLength={100}
+              maxLength={TEXT.ticketArea}
             />
           </div>
           <AttachmentPicker
@@ -270,14 +273,19 @@ export function TicketForm({ config }: { config: SupportConfig }) {
       >
         <TicketSteps step={3} onBack={busy ? undefined : () => go("details")} />
         <div className="ct-pair" ref={arrive}>
-          <TicketField {...field("name")} label="Your name" autoComplete="name" maxLength={100} />
+          <TicketField
+            {...field("name")}
+            label="Your name"
+            autoComplete="name"
+            maxLength={TEXT.customerName}
+          />
           <TicketField
             {...field("email")}
             label="Email address"
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
-            maxLength={254}
+            maxLength={TEXT.email}
           />
         </div>
         <p className="ct-hint">We only use your email for this ticket.</p>

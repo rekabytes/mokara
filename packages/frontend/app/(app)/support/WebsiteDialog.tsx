@@ -1,4 +1,5 @@
 "use client";
+import { TEXT } from "@mokara/shared/limits";
 import { useId, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ErrorBanner } from "@/components/ErrorBanner";
@@ -118,7 +119,7 @@ export function WebsiteDialog({
               <input
                 data-autofocus
                 name="name"
-                maxLength={100}
+                maxLength={TEXT.siteName}
                 placeholder="Your business"
                 autoComplete="off"
                 value={draft.name}
@@ -162,7 +163,7 @@ export function WebsiteDialog({
               <textarea
                 name="greeting"
                 rows={2}
-                maxLength={200}
+                maxLength={TEXT.siteGreeting}
                 value={draft.greeting}
                 onChange={(event) => set({ greeting: event.target.value })}
               />

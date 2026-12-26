@@ -1,17 +1,17 @@
+import type { ErrorCode } from "@mokara/shared/errors";
 import type { WorkspaceFolder, WorkspaceFile } from "@mokara/db/prisma/generated/client";
 
 export const FILE_PAGE_SIZE = 40;
-export const TRASH_DAYS = 30;
 export const MAX_FOLDER_DEPTH = 20;
 export const MAX_FOLDERS = 1000;
 export const UPLOAD_LEASE_MS = 15 * 60_000;
 export type FileDenial = {
   status: 400 | 403 | 404 | 409 | 416 | 503;
-  error: string;
+  error: ErrorCode;
   message: string;
 };
 export const fileDenial = (
-  error: string,
+  error: ErrorCode,
   message: string,
   status: FileDenial["status"] = 409
 ): FileDenial => ({ error, message, status });

@@ -1,3 +1,5 @@
+import { isPaidPlan, PLAN_IDS, planName, type PlanLimits } from "@mokara/shared/plans";
+import type { ErrorCode } from "@mokara/shared/errors";
 import { Hono } from "hono";
 import type Stripe from "stripe";
 import { prisma } from "../db.ts";
@@ -19,16 +21,7 @@ import {
   memberScopeForOwner,
   peopleUsedByOwner,
 } from "../lib/entitlements.ts";
-import {
-  effectivePlan,
-  limitsFor,
-  PLAN_IDS,
-  publicCap,
-  supportLimits as planSupportLimits,
-  trialState,
-  type PlanLimits,
-} from "../lib/plans.ts";
-import { supportLimits } from "../lib/support.ts";
+import { effectivePlan, limitsFor, publicCap, trialState } from "../lib/plans.ts";
 import { getTeamRole } from "../lib/team-membership.ts";
 import { checkoutSchema } from "../lib/validation.ts";
 import type { Vars } from "../middleware/auth.ts";
@@ -54,15 +47,15 @@ function publicOrigin(c: {
   return c.req.header("origin") ?? new URL(c.req.url).origin;
 }
 
-function planCaps(limits: PlanLimits, support: { sites: number; tickets: number }) {
+function planCaps(limits: PlanLimits) {
   return {
     members: publicCap(limits.members),
     teams: publicCap(limits.teams),
     storage_bytes: publicCap(limits.storageBytes),
     file_bytes: publicCap(limits.maxFileBytes),
     github_repositories: publicCap(limits.githubRepositories),
-    support_sites: publicCap(support.sites),
-    support_tickets: publicCap(support.tickets),
+    support_sites: publicCap(limits.supportSites),
+    support_tickets: publicCap(limits.supportTickets),
   };
 }
 
@@ -114,28 +107,17 @@ billingRoutes.get("/me/billing", async (c) => {
       used: memberScopeForOwner(user) === "account" ? await peopleUsedByOwner(userId) : null,
       limit: publicCap(limits.members),
     },
-    caps: planCaps(
-      { ...limits, githubRepositories: await githubRepositoryLimit(userId) },
-      supportLimits(user)
-    ),
+    caps: planCaps({ ...limits, githubRepositories: await githubRepositoryLimit(userId) }),
     // The whole tier ladder, from the one table. The settings tile renders
     // "what the next tier unlocks" from this — numbers are never hardcoded
     // in the UI, so display and enforcement can't drift apart. Raw tiers,
     // not DEPLOY_MODE-filtered: on self-hosted the pitch is hidden anyway.
-    plans: Object.fromEntries(
-      PLAN_IDS.map((id) => [
-        id,
-        planCaps(
-          limitsFor(id),
-          planSupportLimits({ plan: id, planOverride: null, graceUntil: null })
-        ),
-      ])
-    ),
+    plans: Object.fromEntries(PLAN_IDS.map((id) => [id, planCaps(limitsFor(id))])),
   });
 });
 
 type Choice = Pick<Parameters<typeof openPlanChange>[0], "plan" | "interval" | "priceId">;
-type Refusal = { status: 400 | 409; error: string; message: string };
+type Refusal = { status: 400 | 409; error: ErrorCode; message: string };
 
 /** The plan and interval in a request body, with the server's own price for them. */
 function readChoice(body: string): Choice | Refusal {
@@ -151,11 +133,11 @@ function readChoice(body: string): Choice | Refusal {
     return { status: 400, error: "invalid_input", message };
   }
   const { plan, interval } = parsed.data;
-  if (plan === "ultra")
-    return { status: 409, error: "plan_unavailable", message: "Ultra isn’t available yet." };
+  const name = planName(plan);
+  if (!isPaidPlan(plan))
+    return { status: 409, error: "plan_unavailable", message: `${name} isn’t available yet.` };
   const priceId = priceIdFor(plan, interval);
   if (priceId) return { plan, interval, priceId };
-  const name = plan === "pro" ? "Pro" : "Starter";
   return {
     status: 409,
     error: "plan_unavailable",

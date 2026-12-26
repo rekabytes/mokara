@@ -16,7 +16,7 @@ All tools require the existing base `mokara:read` connection scope. Drive permis
 - Native image response: up to 1 MiB. Model/client support for image content is required to understand the image.
 - PDF text extraction: source up to 10 MiB, at most five pages per call, 16,000 characters total per response. Follow `next_page`; follow each page's `next_text_offset` with that single page and `page_count=1` for remaining text. Empty text can indicate scans; no OCR or page rendering is performed.
 - Raw file reading: `mode=bytes`, chunks up to 64 KiB. Follow `next_offset` and reconstruct bytes in order; this supports larger existing files without buffering the whole object in one response.
-- MCP upload: non-empty and up to 1 MiB decoded; base64 must fit the existing 2 MiB MCP request limit. Use the web app for larger uploads. Package-based mDrive web-upload limits and owner account quotas are unchanged.
+- MCP upload: non-empty and up to 1 MiB decoded; its base64 must fit the MCP request limit in `mcp/routes.ts`. Use the web app for larger uploads. Package-based mDrive web-upload limits and owner account quotas are unchanged.
 
 PDF extraction uses pdf-parse/PDF.js in a Node worker thread, with a 15-second deadline, V8 heap limits and two concurrent readers per backend process. Workers accept only downloaded bytes, not agent-supplied URLs, disable eval/font rendering, return bounded page text and terminate after completion/failure. Worker threads are resource/lifecycle isolation, not an operating-system security sandbox; native allocations are not fully covered by V8 heap limits. Encrypted/malformed PDFs and out-of-range pages return safe errors. No document text, file bytes, secrets or bucket keys enter application logs.
 

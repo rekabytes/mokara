@@ -2,20 +2,16 @@
 
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { SiteIcon } from "@/components/site/SiteIcons";
-import { COMPARISON, PLANS, estimatedMyr } from "./pricing-data";
+import { FREE_PLAN, PLANS } from "@mokara/shared/plans";
+import { COMPARISON, estimatedMyr } from "./pricing-data";
 
-const MAX = 60;
+/** Past the biggest plan, so the slider can say so. */
+const MAX = Math.max(...PLANS.map((plan) => plan.limits.members)) + 10;
 const ROWS: typeof COMPARISON = [
   {
     rows: [
-      [
-        "Price per month",
-        PLANS.map((plan) => `$${plan.monthlyUsd}`) as [string, string, string, string],
-      ],
-      [
-        "Estimate in ringgit",
-        PLANS.map((plan) => estimatedMyr(plan.monthlyUsd)) as [string, string, string, string],
-      ],
+      ["Price per month", PLANS.map((plan) => `$${plan.monthlyUsd}`)],
+      ["Estimate in ringgit", PLANS.map((plan) => estimatedMyr(plan.monthlyUsd))],
       ...COMPARISON[0].rows,
     ],
   },
@@ -37,15 +33,15 @@ function advice(index: number): [string, string] {
   if (plan.monthlyUsd === 0) return ["Free fits.", "You can stay on it as long as you like."];
   return [
     `${plan.name} fits.`,
-    `It’s $${plan.monthlyUsd} a month in total, for up to ${plan.people} people.`,
+    `It’s $${plan.monthlyUsd} a month in total, for up to ${plan.limits.members} people.`,
   ];
 }
 
 /** Team-size slider that marks the matching column in the comparison table. */
 export function PlanFinder() {
-  const [people, setPeople] = useState(3);
+  const [people, setPeople] = useState<number>(FREE_PLAN.limits.members);
   const table = useRef<HTMLDivElement>(null);
-  const match = PLANS.findIndex((plan) => people <= plan.people);
+  const match = PLANS.findIndex((plan) => people <= plan.limits.members);
   const [headline, detail] = advice(match);
   const fit = (index: number) => (index === match ? "site-fit" : undefined);
 

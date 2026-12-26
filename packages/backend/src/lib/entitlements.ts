@@ -1,3 +1,5 @@
+import type { PlanLimits } from "@mokara/shared/plans";
+import type { ErrorCode } from "@mokara/shared/errors";
 import { prisma } from "../db.ts";
 import { isHosted } from "../env.ts";
 import {
@@ -7,7 +9,6 @@ import {
   publicCap,
   UNLIMITED,
   type PeoplePlanHolder,
-  type PlanLimits,
 } from "./plans.ts";
 import type { Prisma } from "@mokara/db/prisma/generated/client";
 
@@ -18,7 +19,7 @@ import type { Prisma } from "@mokara/db/prisma/generated/client";
 //   const d = await joinDenial(prisma, teamId, inviteeId);
 //   if (d) return c.json({ error: d.error, message: d.message }, d.status);
 
-export type EntitlementDenial = { status: 404 | 409; error: string; message: string };
+export type EntitlementDenial = { status: 404 | 409; error: ErrorCode; message: string };
 
 /**
  * The limits that govern a workspace. A workspace's tier is its LEADER's plan

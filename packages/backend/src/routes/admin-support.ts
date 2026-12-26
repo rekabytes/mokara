@@ -1,3 +1,4 @@
+import { TASK_STATUSES } from "@mokara/shared/options";
 import { invitationHistory } from "./admin-relationships.ts";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -243,7 +244,7 @@ adminSupportRoutes.get(
           role: member.role,
           joined_at: member.joinedAt.toISOString(),
         })),
-        task_statuses: ["todo", "in_progress", "done", "canceled"].map((status) => ({
+        task_statuses: TASK_STATUSES.map((status) => ({
           status,
           count: counts.get(status) ?? 0,
         })),

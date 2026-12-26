@@ -1,3 +1,7 @@
+import { bytesText } from "@mokara/shared/format";
+import { DAYS } from "@mokara/shared/limits";
+import { PAID_PLANS, planInfo, PLANS } from "@mokara/shared/plans";
+import { FREE_NOTE } from "@/lib/plan-facts";
 import { getPublicMetadata } from "@/lib/seo.server";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -18,10 +22,13 @@ export function generateMetadata(): Metadata {
   return getPublicMetadata("/product");
 }
 
+const FIRST_PAID = planInfo(PAID_PLANS[0]);
+const WITH_SUPPORT = PLANS.find(({ limits }) => limits.supportSites > 0) ?? FIRST_PAID;
+
 const DRIVE_POINTS = [
-  "Images and PDFs, up to 100 MB each on Starter",
+  `Images and PDFs, up to ${bytesText(FIRST_PAID.limits.maxFileBytes)} each on ${FIRST_PAID.name}`,
   "Folders and search across the workspace",
-  "Deleted files can be restored for 30 days",
+  `Deleted files can be restored for ${DAYS.trash} days`,
 ];
 const FOLDERS = [
   ["Brand", "12 items"],
@@ -60,7 +67,7 @@ export default async function ProductPage() {
             </Link>
           </>
         }
-        note="Free for up to 3 people per team. No credit card."
+        note={FREE_NOTE}
       >
         <ProductTour />
       </SiteHero>
@@ -83,7 +90,7 @@ export default async function ProductPage() {
           </SiteIntro>
           <ProductSupport />
           <p className="site-fine">
-            Support forms come with Starter and up.{" "}
+            Support forms come with {WITH_SUPPORT.name} and up.{" "}
             <Link className="site-link" href="/pricing">
               Compare plans
             </Link>

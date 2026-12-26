@@ -1,6 +1,8 @@
 "use client";
+import { TEXT } from "@mokara/shared/limits";
 import { AppSelect } from "@/components/AppSelect";
-import { UAT_ENVIRONMENTS, type UatWebsiteDraft } from "@/lib/uat";
+import type { UatWebsiteDraft } from "@/lib/uat";
+import { UAT_ENVIRONMENTS } from "@mokara/shared/options";
 import { ENVIRONMENT_LABELS } from "./uat-model";
 
 /** What is wrong with a website before it is sent, or null. */
@@ -31,7 +33,7 @@ export function UatWebsiteFields({
         <label className="app-dialog-field">
           Website name
           <input
-            maxLength={80}
+            maxLength={TEXT.testWebsiteName}
             autoComplete="off"
             placeholder="Customer portal"
             value={value.name}

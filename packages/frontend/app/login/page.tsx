@@ -1,5 +1,6 @@
 "use client";
 
+import { TEXT } from "@mokara/shared/limits";
 import { Suspense, useState, useRef, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { authReturnPath } from "@/lib/auth-return-path";
@@ -86,7 +87,7 @@ function LoginForm() {
             autoFocus
             required
             minLength={3}
-            maxLength={20}
+            maxLength={TEXT.username}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Your username"

@@ -7,6 +7,7 @@
 // must read ONE instance of `containerMembersAtom` — if a future split ever
 // re-declared it, the drawer's and the create-modal's assignee lists would
 // become two disconnected stores and drift apart with no error anywhere.
+import { PRIORITIES } from "@mokara/shared/options";
 import { atom } from "jotai";
 import type { TaskPriority, TaskStatus, TeamMember } from "@/lib/api";
 import type { GroupId, TaskFilter, TaskSort } from "./task-view";
@@ -42,7 +43,7 @@ export const GROUPS: { id: GroupId; name: string }[] = [
 // same four/five literals in five places.
 export const GROUP_IDS: GroupId[] = GROUPS.map((g) => g.id);
 export const STATUS_IDS: TaskStatus[] = GROUP_IDS;
-export const PRIORITY_IDS: TaskPriority[] = ["high", "medium", "low"];
+export const PRIORITY_IDS = PRIORITIES.toReversed();
 
 export const PRIORITY_RANK: Record<TaskPriority, number> = { high: 0, medium: 1, low: 2 };
 

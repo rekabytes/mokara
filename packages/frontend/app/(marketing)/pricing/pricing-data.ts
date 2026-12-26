@@ -1,23 +1,26 @@
-// The public pricing ladder — advertising copy, not enforcement.
+// What the pricing page says. The plans, prices and limits come from
+// @mokara/shared/plans and lib/plan-facts.ts, the same ones the server enforces and
+// the Plan tab shows, so a new plan or a new number needs no change here. Only the
+// ringgit estimate and the words are kept in this file.
 //
-// Three places hold a piece of this truth, and they must agree:
-//   · docs/development/PRD-11-subscription-plans.md §2 (tier table), §4 (what
-//     each tier adds) and §5 (storage quotas) — the owner-approved source for
-//     every value below;
-//   · packages/backend/src/lib/plans.ts — the ONE table that enforces caps;
-//   · the live Stripe prices (lookup keys in plans.ts). The amounts here and in
-//     Settings (billing-copy.ts) are labels, not reads.
-//
-// Deliberately NOT fetched from the API: /settings shows a signed-in user's
-// LIVE caps from GET /me/billing, while this page advertises the ladder to
-// anonymous visitors and must render from the HTML — no fetch, no spinner,
-// shareable. That trade is why this file names its sources instead of deriving.
-//
-// Ultra has no Stripe price yet, so it is compared in the table with no
-// purchase path — never a CTA.
+// The page doesn't ask the API: visitors have no account, and it must render from
+// the HTML with no spinner.
 
 import type { SiteQuestion } from "@/components/site/SiteSections";
-import { FREE_CAPACITY } from "@/lib/free-plan";
+import { planAdds, planCaps, planFacts, type PlanFact } from "@/lib/plan-facts";
+import { bytesText, inWords } from "@mokara/shared/format";
+import { COUNTS, FILES } from "@mokara/shared/limits";
+import {
+  FREE_PLAN,
+  FREE_YEAR_MONTHS,
+  paidPlanNames,
+  planInfo,
+  planName,
+  PLANS,
+  TRIAL_DAYS,
+  YEAR_COSTS_MONTHS,
+  type PlanId,
+} from "@mokara/shared/plans";
 
 // Display-only estimate, manually maintained; never used by Stripe checkout.
 // BNM USD/MYR display, 14 October 2026: https://www.bnm.gov.my/exchange-rates
@@ -31,124 +34,71 @@ export function estimatedMyr(monthlyUsd: number): string {
   }).format(monthlyUsd * MYR_ESTIMATE.rate)}`;
 }
 
-export type Plan = {
-  id: "free" | "starter" | "pro" | "ultra";
-  name: string;
-  monthlyUsd: number;
-  /** Largest team the plan holds; the team-size slider picks the first that fits. */
-  people: number;
-  /** Only open plans get a card and a way to sign up. */
-  open: boolean;
-};
-
-export const PLANS: Plan[] = [
-  { id: "free", name: "Free", monthlyUsd: 0, people: 3, open: true },
-  { id: "starter", name: "Starter", monthlyUsd: 4, people: 8, open: true },
-  { id: "pro", name: "Pro", monthlyUsd: 15, people: 25, open: true },
-  { id: "ultra", name: "Ultra", monthlyUsd: 29, people: 50, open: false },
-];
+const PLAN_FACTS = PLANS.map(({ id }) => planFacts(id, planCaps(id)));
 
 export type PlanCard = {
-  id: Plan["id"];
-  tagline: string;
-  capacity: { label: string; value: string }[];
+  id: PlanId;
+  capacity: PlanFact[];
   /** Header for the list below: what this plan adds to the one before it. */
   addsLabel: string;
   adds: string[];
 };
 
-export const PLAN_CARDS: PlanCard[] = [
-  {
-    id: "free",
-    tagline: "A real workspace for up to three people.",
-    capacity: [
-      ...FREE_CAPACITY,
-      { label: "Largest file", value: "25 MB" },
-      { label: "Website testing (UAT)", value: "No run limit" },
-    ],
-    addsLabel: "The whole workspace",
-    adds: [
-      "Tasks, steps, comments and files",
-      "Projects, progress and reminders",
-      "Your own AI agent, connected",
-      "A screenshot for every website test step",
-    ],
-  },
-  {
-    id: "starter",
-    tagline: "For small teams that need more room.",
-    capacity: [
-      { label: "People", value: "8, including you" },
-      { label: "Workspaces", value: "Personal + 3 teams" },
-      { label: "Storage", value: "10 GB" },
-      { label: "Largest file", value: "100 MB" },
-      { label: "Website testing (UAT)", value: "No run limit" },
-    ],
-    addsLabel: "Everything in Free, plus",
-    adds: [
-      "10 times the room for files and test screenshots",
-      "A support form for 1 website",
-      "100 new support tickets a month",
-      "Priority support",
-    ],
-  },
-  {
-    id: "pro",
-    tagline: "For bigger teams with more projects running.",
-    capacity: [
-      { label: "People", value: "25, including you" },
-      { label: "Workspaces", value: "Personal + 10 teams" },
-      { label: "Storage", value: "50 GB" },
-      { label: "Largest file", value: "250 MB" },
-      { label: "Website testing (UAT)", value: "No run limit" },
-    ],
-    addsLabel: "Everything in Starter, plus",
-    adds: [
-      "5 times the room for files and test screenshots",
-      "Up to 10 active GitHub repositories",
-      "Support forms for 3 websites",
-      "500 new support tickets a month",
-    ],
-  },
-];
+/** A card for every open plan. */
+export const PLAN_CARDS: PlanCard[] = PLANS.flatMap(({ id, open }, index) => {
+  if (!open) return [];
+  const before = PLANS[index - 1];
+  return {
+    id,
+    capacity: [...PLAN_FACTS[index].slice(0, 4), ["Website testing (UAT)", "No run limit"]],
+    addsLabel: before ? `Everything in ${before.name}, plus` : "The whole workspace",
+    adds: before
+      ? planAdds(id, before.id)
+      : [
+          "Tasks, steps, comments and files",
+          "Projects, progress and reminders",
+          "Your own AI agent, connected",
+          "A screenshot for every website test step",
+        ],
+  };
+});
 
-type Cells<T> = [T, T, T, T];
-const same = (value: string): Cells<string> => [value, value, value, value];
+const same = (value: string | boolean) => PLANS.map(() => value);
 
-/** One value per plan, in PLANS order. `true` is a tick, `false` is "Not included". */
-export const COMPARISON: { title?: string; rows: [string, Cells<string | boolean>][] }[] = [
+/** One value per plan, in the order of the plans. `true` is a tick. */
+export const COMPARISON: { title?: string; rows: [string, (string | boolean)[]][] }[] = [
   {
     rows: [
-      ["People", ["3 per workspace", "8 in total", "25 in total", "50 in total"]],
-      ["Workspaces", ["Personal + 1", "Personal + 3", "Personal + 10", "Personal + 20"]],
-      ["Storage", ["1 GB", "10 GB", "50 GB", "200 GB"]],
-      ["Largest file", ["25 MB", "100 MB", "250 MB", "1 GB"]],
-      ["Websites with a support form", [false, "1", "3", "10"]],
-      ["New support tickets a month", [false, "100", "500", "2,000"]],
-      ["Tasks, projects and AI agents", [true, true, true, true]],
+      ...PLAN_FACTS[0].map(([label], row): [string, (string | boolean)[]] => [
+        label,
+        PLAN_FACTS.map((facts) => facts[row][1]),
+      ]),
+      ["Tasks, projects and AI agents", same(true)],
     ],
   },
   {
-    // packages/backend/src/lib/uat.ts holds the step and screenshot limits.
     title: "Website testing (UAT)",
     rows: [
       ["Websites and tests", same("No limit")],
       ["Test runs", same("No limit")],
-      ["Steps in one test", same("Up to 50")],
-      ["Screenshot size", same("Up to 3 MB")],
+      ["Steps in one test", same(`Up to ${COUNTS.testSteps}`)],
+      ["Screenshot size", same(`Up to ${bytesText(FILES.screenshotBytes)}`)],
       [
         "Room for screenshots",
-        ["In your 1 GB", "In your 10 GB", "In your 50 GB", "In your 200 GB"],
+        PLANS.map(({ limits }) => `In your ${bytesText(limits.storageBytes)}`),
       ],
     ],
   },
 ];
 
+const starter = planInfo("starter").limits;
+const firstWithForms = PLANS.find(({ limits }) => limits.supportSites > 0) ?? FREE_PLAN;
+const paidOr = paidPlanNames("or");
+
 export const PRICING_QUESTIONS: SiteQuestion[] = [
   {
     question: "How are people counted?",
-    answer:
-      "On paid plans, each person counts once across every workspace you own, and you’re one of them. On Starter, the same eight people can be in all three team workspaces. On Free, the limit is three people in each workspace.",
+    answer: `On paid plans, each person counts once across every workspace you own, and you’re one of them. On ${planName("starter")}, the same ${inWords(starter.members)} people can be in all ${inWords(starter.teams)} team workspaces. On ${FREE_PLAN.name}, the limit is ${inWords(FREE_PLAN.limits.members)} people in each workspace.`,
   },
   {
     question: "What happens when I hit a limit?",
@@ -172,8 +122,7 @@ export const PRICING_QUESTIONS: SiteQuestion[] = [
   },
   {
     question: "How does the free month work?",
-    answer:
-      "Choose Starter or Pro and add a card. You pay nothing for 30 days, then Stripe charges the plan’s price. If you cancel before the 30 days are over, you pay nothing and your account moves to Free. Each account gets one free month.",
+    answer: `Choose ${paidOr} and add a card. You pay nothing for ${TRIAL_DAYS} days, then Stripe charges the plan’s price. If you cancel before the ${TRIAL_DAYS} days are over, you pay nothing and your account moves to Free. Each account gets one free month.`,
   },
   {
     question: "Can I cancel whenever I want?",
@@ -182,8 +131,7 @@ export const PRICING_QUESTIONS: SiteQuestion[] = [
   },
   {
     question: "How do I upgrade?",
-    answer:
-      "Open Settings, then Plan. Choose Starter or Pro and add your card on Stripe’s page. The plan starts right away.",
+    answer: `Open Settings, then Plan. Choose ${paidOr} and add your card on Stripe’s page. The plan starts right away.`,
   },
   {
     question: "How can I pay, and why in dollars?",
@@ -191,8 +139,7 @@ export const PRICING_QUESTIONS: SiteQuestion[] = [
   },
   {
     question: "Can I receive support tickets from my website?",
-    answer:
-      "Yes, from Starter up. You add a form to your site and requests arrive in Mokara. The monthly allowance is shared by every workspace you own and resets in UTC. Each ticket can carry up to three images or PDFs of 3 MB each. At the limit, existing tickets stay and you can still reply.",
+    answer: `Yes, from ${firstWithForms.name} up. You add a form to your site and requests arrive in Mokara. The monthly allowance is shared by every workspace you own and resets in UTC. Each ticket can carry up to ${inWords(COUNTS.ticketFiles)} images or PDFs of ${bytesText(FILES.ticketFileBytes)} each. At the limit, existing tickets stay and you can still reply.`,
   },
   {
     question: "I already have an account. Do the people limits change?",
@@ -201,7 +148,6 @@ export const PRICING_QUESTIONS: SiteQuestion[] = [
   },
   {
     question: "Can I pay yearly?",
-    answer:
-      "Yes, for Starter and Pro. A year costs the same as ten months, so two months are free. You can choose yearly here or in Settings.",
+    answer: `Yes, for ${paidPlanNames("and")}. A year costs the same as ${inWords(YEAR_COSTS_MONTHS)} months, so ${inWords(FREE_YEAR_MONTHS)} months are free. You can choose yearly here or in Settings.`,
   },
 ];

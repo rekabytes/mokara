@@ -1,4 +1,5 @@
 "use client";
+import { TEXT, TOKEN_DAYS } from "@mokara/shared/limits";
 import { useState } from "react";
 import { AppDialog } from "@/components/AppDialog";
 import { AppOption } from "@/components/AppOption";
@@ -7,7 +8,12 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { LineIcon } from "@/components/LineIcon";
 import { useAction } from "@/hooks/use-action";
 import { api, type TeamWithRole } from "@/lib/api";
-import { matchingPreset, MCP_PERMISSIONS, MCP_PRESETS, type McpScope } from "@/lib/mcp-permissions";
+import {
+  matchingPreset,
+  MCP_PERMISSIONS,
+  MCP_PRESETS,
+  type McpScope,
+} from "@mokara/shared/agent-access";
 
 const MOST_WORKSPACES = 20;
 
@@ -77,7 +83,7 @@ export function TokenDialog({
             Agent name
             <input
               data-autofocus
-              maxLength={80}
+              maxLength={TEXT.agentName}
               autoComplete="off"
               placeholder="Build server"
               value={name}
@@ -87,9 +93,11 @@ export function TokenDialog({
           <label className="app-dialog-field">
             Access ends after
             <AppSelect value={days} onChange={(event) => setDays(Number(event.target.value))}>
-              <option value={7}>7 days</option>
-              <option value={30}>30 days</option>
-              <option value={90}>90 days</option>
+              {TOKEN_DAYS.map((days) => (
+                <option key={days} value={days}>
+                  {days} days
+                </option>
+              ))}
             </AppSelect>
           </label>
         </div>

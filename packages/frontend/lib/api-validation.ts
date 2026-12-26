@@ -1,4 +1,17 @@
-import { MCP_SCOPES } from "./mcp-permissions";
+import { MCP_SCOPES } from "@mokara/shared/agent-access";
+import { DAYS } from "@mokara/shared/limits";
+import {
+  INVITATION_STATUSES,
+  PRIORITIES,
+  SCOPES,
+  SOCIAL_PROVIDERS,
+  TASK_STATUSES,
+  TEAM_ROLES,
+  TOUR_STATES,
+  UPLOAD_TYPES,
+  WORKSPACE_KINDS,
+} from "@mokara/shared/options";
+import { BILLING_INTERVALS, TRIAL_STATES } from "@mokara/shared/plans";
 import { z } from "zod";
 import type {
   McpConnection,
@@ -27,7 +40,7 @@ export const sessionUserSchema = userRef.extend({
   created_at: z.string(),
   password_login_enabled: z.boolean(),
   username_claimed: z.boolean(),
-  tour_state: z.enum(["completed", "skipped"]).nullable(),
+  tour_state: z.enum(TOUR_STATES).nullable(),
   tour_resolved_at: z.string().nullable(),
 }) satisfies z.ZodType<SessionUser>;
 export const sessionSchema = z.object({ user: sessionUserSchema });
@@ -42,7 +55,7 @@ const owned = z.object({
   updated_at: z.string(),
 });
 const projectSchema = owned.extend({
-  scope: z.enum(["team", "personal"]),
+  scope: z.enum(SCOPES),
   color: z.string().nullable(),
   archived: z.boolean(),
   task_count: z.number().int().nonnegative(),
@@ -118,9 +131,9 @@ export const uploadSchema = z.object({ attachment: attachmentSchema });
 
 const count = z.number().int().nonnegative();
 const cap = count.nullable();
-const role = z.enum(["owner", "member"]);
-const status = z.enum(["todo", "in_progress", "done", "canceled"]);
-const provider = z.enum(["google", "github"]);
+const role = z.enum(TEAM_ROLES);
+const status = z.enum(TASK_STATUSES);
+const provider = z.enum(SOCIAL_PROVIDERS);
 export const emptySchema = z.void();
 // A referenced project is archived instead of removed; both are successful.
 export const projectDeletionSchema = z
@@ -187,8 +200,8 @@ export const billingSchema = z.object({
   has_subscription: z.boolean(),
   period_end: z.string().nullable(),
   grace_until: z.string().nullable(),
-  billing_interval: z.enum(["monthly", "yearly"]).nullable().optional(),
-  trial: z.enum(["available", "active", "canceled"]).nullable().optional(),
+  billing_interval: z.enum(BILLING_INTERVALS).nullable().optional(),
+  trial: z.enum(TRIAL_STATES).nullable().optional(),
   purchase_options: z
     .record(z.string(), z.object({ monthly: z.boolean(), yearly: z.boolean() }))
     .optional(),
@@ -248,7 +261,7 @@ export const taskSchema = z.object({
   title: z.string(),
   description: z.string(),
   status,
-  priority: z.enum(["low", "medium", "high"]),
+  priority: z.enum(PRIORITIES),
   project_id: z.string().nullable(),
   kpis: z.array(
     z.object({ kpi_id: z.string(), name: z.string(), weight: z.number().nonnegative() })
@@ -272,7 +285,7 @@ const teamSchema = z.object({
   name: z.string(),
   slug: z.string(),
   owner_id: z.string(),
-  kind: z.enum(["workspace", "team"]),
+  kind: z.enum(WORKSPACE_KINDS),
   has_logo: z.boolean(),
   member_count: count,
   member_limit: cap,
@@ -290,7 +303,7 @@ const invitationSchema = z.object({
   inviter_id: z.string(),
   inviter_name: z.string().optional(),
   invitee_username: z.string(),
-  status: z.enum(["pending", "accepted", "declined", "expired"]),
+  status: z.enum(INVITATION_STATUSES),
   created_at: z.string(),
   expires_at: z.string(),
   responded_at: z.string().nullable(),
@@ -387,7 +400,7 @@ export const mcpConsentSchema = z.object({
   repositories: z
     .array(z.object({ id: z.uuid(), name: z.string(), private: z.boolean() }))
     .default([]),
-  expires_in_days: z.literal(30),
+  expires_in_days: z.literal(DAYS.agentSignIn),
   workspaces: z.array(z.object({ id: z.uuid(), name: z.string() })),
 });
 export const mcpDeviceSchema = z.object({
@@ -454,7 +467,7 @@ export const workspaceFileSchema = z.object({
   name: z.string(),
   uploader_name: z.string(),
   size_bytes: z.number().int().positive(),
-  content_type: z.enum(["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"]),
+  content_type: z.enum(UPLOAD_TYPES),
   created_at: z.string(),
   trashed_at: z.string().nullable(),
   can_manage: z.boolean(),

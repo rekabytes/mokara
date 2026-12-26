@@ -1,3 +1,4 @@
+import { asErrorCode } from "@mokara/shared/errors";
 import { z } from "zod";
 import { prisma } from "../db.ts";
 import { isUniqueViolation } from "../lib/db-error.ts";
@@ -8,7 +9,7 @@ import {
   checkLimit,
   type McpPrincipal,
 } from "./access.ts";
-import type { McpScope } from "./permissions.ts";
+import type { McpScope } from "@mokara/shared/agent-access";
 import { McpFailure } from "./errors.ts";
 
 function canonical(value: unknown): unknown {
@@ -99,7 +100,7 @@ export async function mutation(
   const data = payloadSchema.parse(row.result);
   if (row.status === "failed") {
     const failure = failureSchema.parse(data);
-    throw new McpFailure(failure.error, failure.message, 409);
+    throw new McpFailure(asErrorCode(failure.error), failure.message, 409);
   }
   return { ...data, request_id: input.request_id, replayed: true };
 }

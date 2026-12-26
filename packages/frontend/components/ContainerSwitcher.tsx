@@ -1,5 +1,7 @@
 "use client";
 
+import type { WorkspaceKind } from "@mokara/shared/options";
+import { TEXT } from "@mokara/shared/limits";
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -25,7 +27,7 @@ export function ContainerSwitcher() {
   const modalFocus = useDialogFocus();
   const [modalOpen, setModalOpen] = useState(false);
   const [name, setName] = useState("");
-  const [kind, setKind] = useState<"workspace" | "team">("workspace");
+  const [kind, setKind] = useState<WorkspaceKind>("workspace");
   const trigger = useRef<HTMLButtonElement>(null);
   const pending = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -217,7 +219,7 @@ export function ContainerSwitcher() {
                     data-autofocus
                     type="text"
                     required
-                    maxLength={50}
+                    maxLength={TEXT.teamName}
                     disabled={busy}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -268,7 +270,7 @@ export function ContainerSwitcher() {
   );
 }
 
-function audience(container: { kind: "workspace" | "team"; member_count: number }) {
+function audience(container: { kind: WorkspaceKind; member_count: number }) {
   if (container.kind === "workspace") return "Private workspace";
   return `${container.member_count} member${container.member_count === 1 ? "" : "s"}`;
 }
@@ -307,7 +309,7 @@ function KindChoice({
   );
 }
 
-function KindIcon({ kind }: { kind: "workspace" | "team" }) {
+function KindIcon({ kind }: { kind: WorkspaceKind }) {
   if (kind === "team") {
     return (
       <svg

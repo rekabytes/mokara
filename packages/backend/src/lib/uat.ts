@@ -1,3 +1,6 @@
+import type { ErrorCode } from "@mokara/shared/errors";
+import { bytesText } from "@mokara/shared/format";
+import { FILES } from "@mokara/shared/limits";
 import type { z } from "zod";
 import { z as schema } from "zod";
 import type { Prisma } from "@mokara/db/prisma/generated/client";
@@ -35,23 +38,20 @@ type Status = 400 | 403 | 404 | 409 | 413 | 503;
 
 export class UatError extends Error {
   constructor(
-    public code: string,
+    public code: ErrorCode,
     message: string,
     public status: Status = 400
   ) {
     super(message);
   }
 }
-function fail(code: string, message: string, status: Status = 400): never {
+function fail(code: ErrorCode, message: string, status: Status = 400): never {
   throw new UatError(code, message, status);
 }
 
 /** The MCP connection reporting a run. Web users never start or report runs. */
 export type UatAgent = { userId: string; connectionId: string };
 
-export const UAT_SCREENSHOT_MAX_BYTES = 3 * 1024 * 1024;
-/** Base64 length of the largest screenshot (4 characters per 3 bytes). */
-export const UAT_SCREENSHOT_MAX_BASE64 = Math.ceil(UAT_SCREENSHOT_MAX_BYTES / 3) * 4;
 const RUN_PAGE = 30;
 const ISSUE_FILING_STALE_MS = 120_000;
 
@@ -786,10 +786,10 @@ function decodeScreenshot(data: string) {
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(data) || data.length % 4 !== 0)
     fail("uat_invalid_screenshot", "Send the screenshot as base64 image data.", 400);
   const bytes = new Uint8Array(Buffer.from(data, "base64"));
-  if (bytes.byteLength > UAT_SCREENSHOT_MAX_BYTES)
+  if (bytes.byteLength > FILES.screenshotBytes)
     fail(
       "uat_screenshot_too_large",
-      "Screenshots can be up to 3 MiB. Capture the viewport, not the full page, and use JPEG or WebP if a PNG is too large.",
+      `Screenshots can be up to ${bytesText(FILES.screenshotBytes)}. Capture the viewport, not the full page, and use JPEG or WebP if a PNG is too large.`,
       413
     );
   const type = detectImageType(bytes);

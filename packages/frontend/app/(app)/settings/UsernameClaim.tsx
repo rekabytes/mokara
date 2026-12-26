@@ -1,4 +1,6 @@
 "use client";
+import { TEXT } from "@mokara/shared/limits";
+import { isUsername, USERNAME_RULE } from "@mokara/shared/usernames";
 import { useState, type FormEvent } from "react";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { useAction } from "@/hooks/use-action";
@@ -10,7 +12,7 @@ import { Section } from "./Section";
 export function UsernameClaim({ temporary }: { temporary: string }) {
   const [username, setUsername] = useState("");
   const { act, busy, error } = useAction();
-  const valid = /^[a-z0-9_]{3,20}$/.test(username);
+  const valid = isUsername(username);
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!valid) return;
@@ -30,7 +32,7 @@ export function UsernameClaim({ temporary }: { temporary: string }) {
           <span className="app-at">
             @
             <input
-              maxLength={20}
+              maxLength={TEXT.username}
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
@@ -48,7 +50,7 @@ export function UsernameClaim({ temporary }: { temporary: string }) {
         </button>
       </form>
       <p className="settings-hint" id="username-rule">
-        3 to 20 small letters, numbers or underscores. Until then you’re @{temporary}.
+        {USERNAME_RULE}. Until then you’re @{temporary}.
       </p>
       <ErrorBanner className="mt-4" message={error?.message} />
     </Section>

@@ -1,3 +1,4 @@
+import { asErrorCode } from "@mokara/shared/errors";
 import { Hono } from "hono";
 import { z } from "zod";
 import { prisma } from "../db.ts";
@@ -96,7 +97,7 @@ export async function domainJson(
   if (!response.ok) {
     const failure = errorSchema.safeParse(data);
     throw new McpFailure(
-      failure.success ? failure.data.error : "internal_error",
+      failure.success ? asErrorCode(failure.data.error) : "internal_error",
       failure.success ? failure.data.message : "Operation unavailable.",
       response.status === 400
         ? 400

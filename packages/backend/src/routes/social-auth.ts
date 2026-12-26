@@ -1,3 +1,4 @@
+import { SOCIAL_PROVIDERS } from "@mokara/shared/options";
 import { Hono, type Context } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { z } from "zod";
@@ -74,10 +75,10 @@ function socialFailure(c: Context, error: unknown, linking = false) {
 socialAuthRoutes.get("/social/providers", (c) => {
   c.header("Cache-Control", "no-store");
   return c.json({
-    providers: ["google", "github"].map((value) => {
-      const provider = SocialProviderSchema.parse(value);
-      return { provider, enabled: socialProviderConfig(provider).enabled };
-    }),
+    providers: SOCIAL_PROVIDERS.map((provider) => ({
+      provider,
+      enabled: socialProviderConfig(provider).enabled,
+    })),
   });
 });
 

@@ -60,11 +60,18 @@ const {
   handleStripeEvent,
   priceIdFor,
   purchaseOptions,
-  createCheckoutSession,
 } = await import("../src/lib/billing.ts");
 const { checkoutConfigured } = await import("../src/env.ts");
 const { effectivePlan } = await import("../src/lib/plans.ts");
 const { default: Stripe } = await import("stripe");
+const { Hono } = await import("hono");
+const { billingRoutes } = await import("../src/routes/billing.ts");
+const app = new Hono();
+app.use("*", async (c, next) => {
+  c.set("userId", USER);
+  await next();
+});
+app.route("/", billingRoutes);
 const client = stripeClient();
 function subscription(status = "active", lookupKey = "starter_monthly", interval = "month") {
   return {
@@ -280,19 +287,87 @@ test("a missing price only makes that option unavailable", () => {
   assert.equal(priceIdFor("pro", "monthly"), "price_pro_monthly");
   assert.equal(checkoutConfigured, true);
 });
-test("checkout still sells Starter monthly", async () => {
-  let sent;
+/** POST checkout as the web app does: always marked as JSON, even without a body. */
+async function checkout(body, { role = "owner" } = {}) {
+  db.teamMember = { findUnique: async () => (role ? { role } : null) };
+  const sessions = [];
   client.checkout.sessions.create = async (input) => {
-    sent = input;
+    sessions.push(input);
     return { url: "https://checkout.invalid/session" };
   };
-  await createCheckoutSession({
-    userId: USER,
-    teamId: USER,
-    customerId: "cus_isolated",
-    origin: "https://app.invalid",
+  const response = await app.request(`/teams/${USER}/billing/checkout`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://app.invalid" },
+    body: body === undefined || typeof body === "string" ? body : JSON.stringify(body),
   });
-  assert.deepEqual(sent.line_items, [{ price: "price_starter_monthly", quantity: 1 }]);
+  return { status: response.status, body: await response.json(), sessions };
+}
+test("checkout sells the chosen plan and interval at the server's price", async () => {
+  for (const [plan, interval, price] of [
+    ["starter", "monthly", "price_starter_monthly"],
+    ["starter", "yearly", "price_starter_yearly"],
+    ["pro", "monthly", "price_pro_monthly"],
+  ]) {
+    const { status, body, sessions } = await checkout({ plan, interval });
+    assert.equal(status, 200, price);
+    assert.equal(body.url, "https://checkout.invalid/session");
+    assert.deepEqual(sessions[0].line_items, [{ price, quantity: 1 }]);
+    assert.equal(sessions[0].customer, "cus_isolated");
+    assert.equal(sessions[0].subscription_data.metadata.people_policy, "account");
+  }
+});
+test("a request without a choice still opens Starter monthly", async () => {
+  const { status, sessions } = await checkout(undefined);
+  assert.equal(status, 200);
+  assert.deepEqual(sessions[0].line_items, [{ price: "price_starter_monthly", quantity: 1 }]);
+});
+test("Ultra and prices that are not set up are refused with a clear message", async () => {
+  for (const [choice, message] of [
+    [{ plan: "ultra", interval: "monthly" }, /Ultra isn’t available yet/],
+    [{ plan: "pro", interval: "yearly" }, /Pro isn’t available with yearly billing yet/],
+  ]) {
+    const { status, body, sessions } = await checkout(choice);
+    assert.equal(status, 409);
+    assert.equal(body.error, "plan_unavailable");
+    assert.match(body.message, message);
+    assert.equal(sessions.length, 0);
+  }
+});
+test("checkout refuses incomplete choices, price ids, amounts and broken requests", async () => {
+  const choice = { plan: "starter", interval: "monthly" };
+  for (const bad of [
+    {},
+    { plan: "pro" },
+    { interval: "yearly" },
+    { ...choice, plan: "free" },
+    { ...choice, interval: "weekly" },
+    { ...choice, price: "price_other" },
+    { ...choice, amount: 1 },
+    null,
+    "not json",
+  ]) {
+    const { status, body, sessions } = await checkout(bad);
+    assert.equal(status, 400, JSON.stringify(bad));
+    assert.equal(body.error, "invalid_input");
+    assert.equal(sessions.length, 0);
+  }
+});
+test("only the workspace owner without a paid plan can start checkout", async () => {
+  const choice = { plan: "pro", interval: "monthly" };
+  for (const [role, error] of [
+    ["member", "owner_only"],
+    [null, "forbidden"],
+  ]) {
+    const { status, body, sessions } = await checkout(choice, { role });
+    assert.equal(status, 403);
+    assert.equal(body.error, error);
+    assert.equal(sessions.length, 0);
+  }
+  state.user.plan = "starter";
+  const { status, body, sessions } = await checkout(choice);
+  assert.equal(status, 409);
+  assert.equal(body.error, "already_subscribed");
+  assert.equal(sessions.length, 0);
 });
 
 test("the billing interval is saved with a subscription and cleared when it ends", async () => {

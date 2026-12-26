@@ -712,3 +712,11 @@ export const uatIssueSchema = z
     mode: z.enum(["new", "comment"]),
   })
   .strict();
+
+// Strict, so a price id or an amount from the browser is refused, not ignored.
+export const checkoutSchema = z
+  .object({
+    plan: z.enum(["starter", "pro", "ultra"], "Choose Starter or Pro."),
+    interval: z.enum(["monthly", "yearly"], "Choose monthly or yearly."),
+  })
+  .strict();

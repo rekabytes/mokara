@@ -7,6 +7,7 @@ import {
   createPortalSession,
   ensureStripeCustomer,
   handleStripeEvent,
+  priceIdFor,
   purchaseOptions,
   stripeClient,
   syncBillingForUser,
@@ -28,6 +29,7 @@ import {
 } from "../lib/plans.ts";
 import { supportLimits } from "../lib/support.ts";
 import { getTeamRole } from "../lib/team-membership.ts";
+import { checkoutSchema } from "../lib/validation.ts";
 import type { Vars } from "../middleware/auth.ts";
 
 // PRD-11 Phase 2 routes. Two apps because the webhook is the one billing
@@ -126,12 +128,26 @@ billingRoutes.get("/me/billing", async (c) => {
   });
 });
 
-// POST /teams/:id/billing/checkout — leader-only, per PRD §2.2. Returns the
+/** The web app's Upgrade button sends no body, which means Starter monthly. */
+async function checkoutChoice(request: { text: () => Promise<string> }) {
+  const body = await request.text();
+  if (body === "") return checkoutSchema.safeParse({ plan: "starter", interval: "monthly" });
+  let value: unknown;
+  try {
+    value = JSON.parse(body);
+  } catch {
+    // Not JSON: the schema refuses it below.
+  }
+  return checkoutSchema.safeParse(value);
+}
+
+// POST /teams/:id/billing/checkout — leader-only, per PRD §2.2. Takes a plan and
+// an interval; the price comes from the server's own settings. Returns the
 // Stripe-hosted redirect; grants NOTHING (the webhook / sync do that).
 billingRoutes.post("/teams/:id/billing/checkout", async (c) => {
   const userId = c.get("userId");
   const teamId = c.req.param("id")!;
-  if (!checkoutConfigured) {
+  if (!billingConfigured) {
     return c.json(
       { error: "billing_not_configured", message: "billing is not enabled on this instance" },
       409
@@ -143,6 +159,26 @@ billingRoutes.post("/teams/:id/billing/checkout", async (c) => {
   }
   if (role !== "owner") {
     return c.json({ error: "owner_only", message: "only the workspace leader can subscribe" }, 403);
+  }
+  const choice = await checkoutChoice(c.req);
+  if (!choice.success) {
+    const message = choice.error.issues[0]?.message ?? "Choose a plan and how often to pay.";
+    return c.json({ error: "invalid_input", message }, 400);
+  }
+  const { plan, interval } = choice.data;
+  if (plan === "ultra") {
+    return c.json({ error: "plan_unavailable", message: "Ultra isn’t available yet." }, 409);
+  }
+  const priceId = priceIdFor(plan, interval);
+  if (!priceId) {
+    const name = plan === "pro" ? "Pro" : "Starter";
+    return c.json(
+      {
+        error: "plan_unavailable",
+        message: `${name} isn’t available with ${interval} billing yet.`,
+      },
+      409
+    );
   }
   const me = await prisma.user.findUnique({ where: { id: userId }, select: { plan: true } });
   if (!me) {
@@ -169,6 +205,7 @@ billingRoutes.post("/teams/:id/billing/checkout", async (c) => {
     userId,
     teamId,
     customerId,
+    priceId,
     origin: publicOrigin(c),
   });
   return c.json({ url });

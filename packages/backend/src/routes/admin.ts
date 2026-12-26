@@ -257,7 +257,7 @@ adminRoutes.patch(
       await tx.$queryRaw`SELECT id FROM users WHERE id = ${id}::uuid FOR UPDATE`;
       const existing = await tx.user.findUnique({
         where: { id },
-        select: { id: true, username: true, plan: true, planOverride: true },
+        select: { id: true, username: true, plan: true, planOverride: true, graceUntil: true },
       });
       if (!existing) return null;
       const override = plan === "free" ? null : plan;
@@ -265,7 +265,7 @@ adminRoutes.patch(
       const user = await tx.user.update({
         where: { id },
         data: { planOverride: override },
-        select: { id: true, username: true, plan: true, planOverride: true },
+        select: { id: true, username: true, plan: true, planOverride: true, graceUntil: true },
       });
       await tx.adminAuditEvent.create({
         data: {

@@ -181,6 +181,28 @@ if (!url) {
           assert.equal(jobs.filter((job) => job.payload.taskId === taskId).length, 1);
       });
 
+      await t.test(
+        "the background check pauses extras once a failed payment's 7 days end",
+        async () => {
+          const user = await person("pro");
+          const repos = await connect(user, await workspace(user), 5);
+          const grace = (ms) =>
+            db.user.update({
+              where: { id: user },
+              data: { graceUntil: ms === null ? null : new Date(Date.now() + ms) },
+            });
+          await grace(60_000);
+          await checkPlanLimits();
+          same(await active(user), repos);
+          await grace(-1);
+          await checkPlanLimits();
+          same(await active(user), repos.slice(2));
+          await grace(null);
+          await applyPlanChange(user);
+          same(await active(user), repos);
+        }
+      );
+
       await t.test("people can choose others, and what they switch off stays off", async () => {
         const user = await person("pro");
         const repos = await connect(user, await workspace(user), 5);

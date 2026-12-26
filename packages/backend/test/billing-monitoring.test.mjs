@@ -1,4 +1,4 @@
-import { test, beforeEach } from "node:test";
+import { test, beforeEach, mock } from "node:test";
 import assert from "node:assert/strict";
 Object.assign(process.env, {
   ENV: "development",
@@ -63,6 +63,8 @@ const {
   createCheckoutSession,
 } = await import("../src/lib/billing.ts");
 const { checkoutConfigured } = await import("../src/env.ts");
+const { effectivePlan } = await import("../src/lib/plans.ts");
+const { default: Stripe } = await import("stripe");
 const client = stripeClient();
 function subscription(status = "active", lookupKey = "starter_monthly", interval = "month") {
   return {
@@ -98,6 +100,7 @@ beforeEach(() => {
   };
   client.subscriptions.list = async () => ({ data: [subscription()], has_more: false });
   client.subscriptions.retrieve = async () => subscription();
+  client.invoices.list = async () => ({ data: [], has_more: false });
 });
 test("verified subscription is separate from grants and records successful reconciliation", async () => {
   await syncBillingForUser(USER);
@@ -319,4 +322,125 @@ test("only plans with a price can be bought, and Ultra never can yet", () => {
     pro: { monthly: true, yearly: false },
     ultra: { monthly: false, yearly: false },
   });
+});
+
+const DAY = 86_400;
+const FAILED = 1_800_000_000;
+const at = (seconds) => new Date(seconds * 1000);
+const openInvoice = (finalized_at, attempted = true) => ({
+  created: finalized_at - 3600,
+  attempted,
+  status_transitions: { finalized_at },
+});
+/** A Starter customer whose payment failed at FAILED, with a clock the test moves. */
+function failedPayment(t, open = [openInvoice(FAILED)]) {
+  mock.timers.enable({ apis: ["Date"], now: FAILED * 1000 });
+  t.after(() => mock.timers.reset());
+  Object.assign(state.user, { plan: "starter", planOverride: null, graceUntil: null });
+  const stripe = { status: "past_due", open };
+  client.subscriptions.retrieve = async () => subscription(stripe.status);
+  client.subscriptions.list = async () => ({
+    data: [subscription(stripe.status)],
+    has_more: false,
+  });
+  client.invoices.list = async ({ subscription: id, status }) => {
+    assert.equal(id, "sub_isolated");
+    assert.equal(status, "open");
+    return { data: stripe.open, has_more: false };
+  };
+  return {
+    stripe,
+    update: () => applySubscriptionById("sub_isolated"),
+    wait: (days) => mock.timers.tick(days * DAY * 1000),
+  };
+}
+test("the grace date is set once and stays the same through retries and late updates", async (t) => {
+  const { update, wait } = failedPayment(t);
+  await update();
+  assert.deepEqual(state.user.graceUntil, at(FAILED + 7 * DAY));
+  for (let day = 0; day < 6; day++) {
+    wait(1);
+    await update();
+    await syncBillingForUser(USER);
+    assert.deepEqual(state.user.graceUntil, at(FAILED + 7 * DAY));
+    assert.equal(effectivePlan(state.user), "starter");
+  }
+  // The same answer when the first update only arrives now.
+  state.user.graceUntil = null;
+  await update();
+  assert.deepEqual(state.user.graceUntil, at(FAILED + 7 * DAY));
+});
+test("Free limits apply when the 7 days end, and paying restores the plan straight away", async (t) => {
+  const { stripe, update, wait } = failedPayment(t);
+  await update();
+  mock.timers.tick(7 * DAY * 1000 - 1);
+  assert.equal(effectivePlan(state.user), "starter");
+  mock.timers.tick(1);
+  assert.equal(effectivePlan(state.user), "free");
+  wait(3);
+  stripe.status = "unpaid";
+  await update();
+  await syncBillingForUser(USER);
+  assert.equal(effectivePlan(state.user), "free");
+  assert.equal(state.user.plan, "starter", "still a customer, so no second checkout");
+  state.planChanges = 0;
+  stripe.status = "active";
+  stripe.open = [];
+  await update();
+  assert.equal(effectivePlan(state.user), "starter");
+  assert.equal(state.user.graceUntil, null);
+  assert.equal(state.planChanges, 1, "paused items come back");
+});
+test("a subscription marked unpaid early still keeps its plan for the 7 days", async (t) => {
+  const { stripe, update, wait } = failedPayment(t);
+  await update();
+  wait(2);
+  stripe.status = "unpaid";
+  await update();
+  assert.equal(effectivePlan(state.user), "starter");
+  assert.deepEqual(state.user.graceUntil, at(FAILED + 7 * DAY));
+});
+test("a separate failed payment gets its own 7 days, even if the recovery update was lost", async (t) => {
+  const { stripe, update, wait } = failedPayment(t);
+  await update();
+  // Paid in between, but Mokara never heard. The first invoice is no longer open.
+  wait(30);
+  stripe.open = [openInvoice(FAILED + 30 * DAY)];
+  await update();
+  assert.deepEqual(state.user.graceUntil, at(FAILED + 37 * DAY));
+  assert.equal(effectivePlan(state.user), "starter");
+});
+test("another invoice while one is unpaid does not extend the grace period", async (t) => {
+  const { update } = failedPayment(t, [
+    openInvoice(FAILED + 5 * DAY),
+    openInvoice(FAILED),
+    // Not charged yet, so not a failed payment.
+    openInvoice(FAILED - 3 * DAY, false),
+  ]);
+  await update();
+  assert.deepEqual(state.user.graceUntil, at(FAILED + 7 * DAY));
+});
+test("an admin grant outlasts a failed payment", async (t) => {
+  const { update, wait } = failedPayment(t);
+  state.user.planOverride = "pro";
+  await update();
+  wait(30);
+  await update();
+  assert.equal(state.user.planOverride, "pro");
+  assert.equal(effectivePlan(state.user), "pro");
+});
+test("a key without invoice access sets the date once; other errors are retried", async (t) => {
+  const { update, wait } = failedPayment(t);
+  client.invoices.list = async () => {
+    throw new Stripe.errors.StripePermissionError({ message: "no access" });
+  };
+  await update();
+  wait(2);
+  await update();
+  assert.deepEqual(state.user.graceUntil, at(FAILED + 7 * DAY));
+  client.invoices.list = async () => {
+    throw new Error("network");
+  };
+  await assert.rejects(update());
+  assert.deepEqual(state.user.graceUntil, at(FAILED + 7 * DAY));
 });

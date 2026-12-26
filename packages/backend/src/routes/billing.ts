@@ -94,7 +94,10 @@ billingRoutes.get("/me/billing", async (c) => {
     checkout_configured: checkoutConfigured,
     has_subscription: user.stripeCustomerId !== null,
     period_end: user.periodEnd ? user.periodEnd.toISOString() : null,
-    grace_until: user.graceUntil ? user.graceUntil.toISOString() : null,
+    // An operator grant stays on whatever happens to the payment, so there is
+    // no date to warn about.
+    grace_until:
+      user.graceUntil && user.planOverride === null ? user.graceUntil.toISOString() : null,
     billing_interval: user.billingInterval,
     purchase_options: purchaseOptions(),
     storage: { scope: "account", used_bytes: storageUsed },
@@ -114,7 +117,10 @@ billingRoutes.get("/me/billing", async (c) => {
     plans: Object.fromEntries(
       PLAN_IDS.map((id) => [
         id,
-        planCaps(limitsFor(id), planSupportLimits({ plan: id, planOverride: null })),
+        planCaps(
+          limitsFor(id),
+          planSupportLimits({ plan: id, planOverride: null, graceUntil: null })
+        ),
       ])
     ),
   });

@@ -37,7 +37,9 @@ async function teamPayload(teamId: string) {
   const [team, members] = await Promise.all([
     prisma.team.findUnique({
       where: { id: teamId },
-      include: { owner: { select: { plan: true, planOverride: true, peoplePolicy: true } } },
+      include: {
+        owner: { select: { plan: true, planOverride: true, graceUntil: true, peoplePolicy: true } },
+      },
     }),
     prisma.teamMember.count({ where: { teamId } }),
   ]);
@@ -98,7 +100,11 @@ teamRoutes.get("/", async (c) => {
     // extra query per row (PRD-11).
     include: {
       team: {
-        include: { owner: { select: { plan: true, planOverride: true, peoplePolicy: true } } },
+        include: {
+          owner: {
+            select: { plan: true, planOverride: true, graceUntil: true, peoplePolicy: true },
+          },
+        },
       },
     },
     orderBy: { team: { createdAt: "desc" } },
@@ -143,7 +149,9 @@ teamRoutes.get("/:id", async (c) => {
 
   const team = await prisma.team.findUnique({
     where: { id: teamId },
-    include: { owner: { select: { plan: true, planOverride: true, peoplePolicy: true } } },
+    include: {
+      owner: { select: { plan: true, planOverride: true, graceUntil: true, peoplePolicy: true } },
+    },
   });
   if (!team) {
     return c.json({ error: "not_found", message: "team not found" }, 404);

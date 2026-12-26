@@ -408,8 +408,9 @@ retries (every handler re-fetches before applying → retry-safe).
 Status mapping (the §6.5 freeze model): active/trialing → plan granted
 (price `lookup_key` via `PLAN_BY_PRICE_LOOKUP_KEY` — an unmapped price grants
 NOTHING, which also keeps the account's other products out of Mokara);
-past_due → plan kept, `grace_until` = +7d; anything else → free, fields
-cleared. `period_end` tracks the item-level billing clock.
+past_due/unpaid → plan kept until `grace_until`, 7 days after the oldest unpaid
+invoice was due, then the Free limits until payment succeeds; anything else →
+free, fields cleared. `period_end` tracks the item-level billing clock.
 
 **2.3 Lifecycle webhooks** — see 2.2 (built together; `lib/billing.ts` is the
 only module that touches Stripe). Event set subscribed at the endpoint:

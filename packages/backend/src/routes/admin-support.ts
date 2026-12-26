@@ -22,6 +22,7 @@ export const adminSupportRoutes = new Hono();
 export function supportCaps(owner: {
   plan: string;
   planOverride: string | null;
+  graceUntil: Date | null;
   peoplePolicy: string;
 }) {
   const limits = isHosted ? limitsForOwner(owner) : UNLIMITED;
@@ -117,6 +118,7 @@ adminSupportRoutes.get(
               username: true,
               plan: true,
               planOverride: true,
+              graceUntil: true,
               peoplePolicy: true,
             },
           },
@@ -192,6 +194,7 @@ adminSupportRoutes.get(
             username: true,
             plan: true,
             planOverride: true,
+            graceUntil: true,
             peoplePolicy: true,
             githubConnection: { select: { status: true, verifiedAt: true } },
           },
@@ -282,10 +285,10 @@ adminSupportRoutes.get(
             username: true,
             plan: true,
             planOverride: true,
+            graceUntil: true,
             peoplePolicy: true,
             stripeCustomerId: true,
             periodEnd: true,
-            graceUntil: true,
             billingStatus: true,
             billingCancelAtPeriodEnd: true,
             billingCancelAt: true,

@@ -430,6 +430,20 @@ configuration): upgrade, downgrade, cancel-at-period-end, change card.
 `POST /me/billing/portal` returns the hosted link for whoever has a customer
 (`no_subscription` 409 otherwise); we build no billing screens.
 
+With `{ plan, interval }` it opens ready to confirm that change
+([#127](https://github.com/rekabytes/mokara/issues/127)). Mokara changes nothing
+until Stripe confirms: the webhook, or the sync on return, applies the result. A
+subscription with a failed payment, a scheduled change or a cancellation opens the
+normal page, because Stripe cannot change it there.
+
+Stripe's billing page settings decide when a change starts. They must allow
+switching between the four prices, and delay a change to the end of the period for
+both `decreasing_item_amount` and `shortening_interval`. Stripe compares the price
+and the interval, not the plan, so Starter yearly to Pro monthly and Pro monthly to
+Starter yearly would start at the wrong time. Those answer `plan_change_two_steps`
+409: the plan changes first, then the interval. Someone who picks one of them on
+Stripe's own page is not stopped.
+
 **2.4b Settings surface (built)** — a "Plan & billing" tile in /settings:
 plan word, renew date, amber grace warning, the four caps (∞ = uncapped),
 Upgrade (first container the caller leads — the personal workspace always

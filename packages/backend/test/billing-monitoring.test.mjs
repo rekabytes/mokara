@@ -91,6 +91,8 @@ function subscription(status = "active", lookupKey = "starter_monthly", interval
     items: {
       data: [
         {
+          id: "si_isolated",
+          quantity: 1,
           current_period_end: 1900000000,
           price: { lookup_key: lookupKey, recurring: { interval } },
         },
@@ -531,6 +533,125 @@ test("a new subscription counts even when the list does not have it yet", async 
   client.subscriptions.list = async () => ({ data: [], has_more: false });
   await applySubscriptionById("sub_isolated");
   assert.equal(state.user.plan, "starter");
+});
+
+/** Ask for the billing page, with an optional change, and return what Stripe was sent. */
+async function portal(body, subscriptions = [subscription()]) {
+  const sent = [];
+  client.subscriptions.list = async () => ({ data: subscriptions, has_more: false });
+  client.billingPortal.sessions.create = async (input) => {
+    sent.push(input);
+    return { url: PORTAL };
+  };
+  const response = await app.request("/me/billing/portal", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://app.invalid" },
+    body: body && JSON.stringify(body),
+  });
+  return { status: response.status, body: await response.json(), sent };
+}
+const PRO = { plan: "pro", interval: "monthly" };
+const STARTER_YEARLY = { plan: "starter", interval: "yearly" };
+test("a chosen change opens the billing page ready to confirm it", async () => {
+  for (const [from, choice, price] of [
+    [["starter_monthly", "month"], PRO, "price_pro_monthly"],
+    [["starter_monthly", "month"], STARTER_YEARLY, "price_starter_yearly"],
+    [["starter_yearly", "year"], STARTER, "price_starter_monthly"],
+    [["pro_monthly", "month"], STARTER, "price_starter_monthly"],
+    [["pro_yearly", "year"], STARTER, "price_starter_monthly"],
+    [["pro_yearly", "year"], STARTER_YEARLY, "price_starter_yearly"],
+  ]) {
+    const result = await portal(choice, [subscription("active", ...from)]);
+    assert.equal(result.status, 200, `${from[0]} to ${price}`);
+    assert.equal(result.body.url, PORTAL);
+    const [{ customer, flow_data: flow }] = result.sent;
+    assert.equal(customer, "cus_isolated");
+    assert.equal(flow.type, "subscription_update_confirm");
+    assert.deepEqual(flow.subscription_update_confirm, {
+      subscription: "sub_isolated",
+      items: [{ id: "si_isolated", price, quantity: 1 }],
+    });
+    assert.equal(flow.after_completion.redirect.return_url, "https://app.invalid/settings");
+    assert.equal(state.user.plan, "free", "opening the page changes nothing");
+  }
+});
+test("a change Stripe would apply at the wrong time asks for two steps", async () => {
+  for (const [from, choice] of [
+    [["starter_yearly", "year"], PRO],
+    [["pro_monthly", "month"], STARTER_YEARLY],
+  ]) {
+    const { status, body, sent } = await portal(choice, [subscription("active", ...from)]);
+    assert.equal(status, 409);
+    assert.equal(body.error, "plan_change_two_steps");
+    assert.equal(sent.length, 0);
+  }
+});
+test("the normal billing page opens when there is no choice or Stripe cannot change it", async () => {
+  const second = { ...subscription(), id: "sub_second" };
+  const cases = [
+    [undefined, [subscription()]],
+    [STARTER, [subscription()]],
+    [PRO, [subscription("past_due")]],
+    [PRO, [{ ...subscription(), schedule: "sub_sched_1" }]],
+    [PRO, [{ ...subscription(), cancel_at_period_end: true }]],
+    [PRO, [{ ...subscription(), cancel_at: 1900000000 }]],
+    [PRO, [subscription(), second]],
+  ];
+  for (const [choice, subscriptions] of cases) {
+    const { status, body, sent } = await portal(choice, subscriptions);
+    assert.equal(status, 200);
+    assert.equal(body.url, PORTAL);
+    assert.equal("flow_data" in sent[0], false);
+  }
+});
+test("Ultra, a missing price, a bad choice or no subscription cannot change a plan", async () => {
+  for (const [choice, subscriptions, status, error] of [
+    [{ plan: "ultra", interval: "monthly" }, undefined, 409, "plan_unavailable"],
+    [{ plan: "pro", interval: "yearly" }, undefined, 409, "plan_unavailable"],
+    [{ ...PRO, price: "price_other" }, undefined, 400, "invalid_input"],
+    [PRO, [], 409, "no_subscription"],
+    [PRO, [subscription("canceled")], 409, "no_subscription"],
+  ]) {
+    const result = await portal(choice, subscriptions);
+    assert.equal(result.status, status);
+    assert.equal(result.body.error, error);
+    assert.equal(result.sent.length, 0);
+  }
+});
+test("a change the billing page refuses gets a clear error", async () => {
+  const asked = portal(PRO);
+  client.billingPortal.sessions.create = async () => {
+    throw new Stripe.errors.StripeInvalidRequestError({ message: "not enabled in the portal" });
+  };
+  const { status, body } = await asked;
+  assert.equal(status, 503);
+  assert.equal(body.error, "plan_change_unavailable");
+  assert.match(body.message, /nothing changed/);
+});
+test("upgrades, downgrades, interval switches and cancellation follow what Stripe has now", async () => {
+  Object.assign(state.user, { plan: "starter", planOverride: null, peoplePolicy: "legacy" });
+  let now;
+  client.subscriptions.list = async () => ({ data: [now], has_more: false });
+  // The sync on returning to Mokara, before any update arrives.
+  const returning = async (sub) => {
+    now = sub;
+    await syncBillingForUser(USER);
+    const { plan, billingInterval, peoplePolicy } = state.user;
+    return [plan, billingInterval, peoplePolicy];
+  };
+  const yearly = subscription("active", "starter_yearly", "year");
+  assert.deepEqual(await returning(yearly), ["starter", "yearly", "legacy"]);
+  assert.deepEqual(await returning(subscription()), ["starter", "monthly", "legacy"]);
+  const pro = subscription("active", "pro_monthly");
+  assert.deepEqual(await returning(pro), ["pro", "monthly", "account"]);
+  // A scheduled downgrade keeps the price until the paid period ends.
+  const later = { ...pro, schedule: "sub_sched_1" };
+  assert.deepEqual(await returning(later), ["pro", "monthly", "account"]);
+  assert.deepEqual(await returning(subscription()), ["starter", "monthly", "account"]);
+  const ending = { ...subscription(), cancel_at: 1900000000 };
+  assert.deepEqual(await returning(ending), ["starter", "monthly", "account"]);
+  assert.equal(state.user.billingCancelAt.getTime(), 1900000000 * 1000);
+  assert.deepEqual(await returning(subscription("canceled")), ["free", null, "account"]);
 });
 
 test("the billing interval is saved with a subscription and cleared when it ends", async () => {

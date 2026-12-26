@@ -5,6 +5,7 @@ import { billingConfigured, checkoutConfigured, env } from "../env.ts";
 import {
   createPortalSession,
   handleStripeEvent,
+  openPlanChange,
   priceIdFor,
   purchaseOptions,
   startCheckout,
@@ -127,18 +128,37 @@ billingRoutes.get("/me/billing", async (c) => {
   });
 });
 
-/** The web app's Upgrade button sends no body, which means Starter monthly. */
-async function checkoutChoice(request: { text: () => Promise<string> }) {
-  const body = await request.text();
-  if (body === "") return checkoutSchema.safeParse({ plan: "starter", interval: "monthly" });
+type Choice = Pick<Parameters<typeof openPlanChange>[0], "plan" | "interval" | "priceId">;
+type Refusal = { status: 400 | 409; error: string; message: string };
+
+/** The plan and interval in a request body, with the server's own price for them. */
+function readChoice(body: string): Choice | Refusal {
   let value: unknown;
   try {
     value = JSON.parse(body);
   } catch {
     // Not JSON: the schema refuses it below.
   }
-  return checkoutSchema.safeParse(value);
+  const parsed = checkoutSchema.safeParse(value);
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message ?? "Choose a plan and how often to pay.";
+    return { status: 400, error: "invalid_input", message };
+  }
+  const { plan, interval } = parsed.data;
+  if (plan === "ultra")
+    return { status: 409, error: "plan_unavailable", message: "Ultra isn’t available yet." };
+  const priceId = priceIdFor(plan, interval);
+  if (priceId) return { plan, interval, priceId };
+  const name = plan === "pro" ? "Pro" : "Starter";
+  return {
+    status: 409,
+    error: "plan_unavailable",
+    message: `${name} isn’t available with ${interval} billing yet.`,
+  };
 }
+
+/** The web app's Upgrade button sends no body, which means this. */
+const STARTER_MONTHLY = JSON.stringify({ plan: "starter", interval: "monthly" });
 
 // POST /teams/:id/billing/checkout — leader-only, per PRD §2.2. Takes a plan and
 // an interval; the price comes from the server's own settings. Returns the
@@ -160,26 +180,10 @@ billingRoutes.post("/teams/:id/billing/checkout", async (c) => {
   if (role !== "owner") {
     return c.json({ error: "owner_only", message: "only the workspace leader can subscribe" }, 403);
   }
-  const choice = await checkoutChoice(c.req);
-  if (!choice.success) {
-    const message = choice.error.issues[0]?.message ?? "Choose a plan and how often to pay.";
-    return c.json({ error: "invalid_input", message }, 400);
-  }
-  const { plan, interval } = choice.data;
-  if (plan === "ultra") {
-    return c.json({ error: "plan_unavailable", message: "Ultra isn’t available yet." }, 409);
-  }
-  const priceId = priceIdFor(plan, interval);
-  if (!priceId) {
-    const name = plan === "pro" ? "Pro" : "Starter";
-    return c.json(
-      {
-        error: "plan_unavailable",
-        message: `${name} isn’t available with ${interval} billing yet.`,
-      },
-      409
-    );
-  }
+  const choice = readChoice((await c.req.text()) || STARTER_MONTHLY);
+  if ("error" in choice)
+    return c.json({ error: choice.error, message: choice.message }, choice.status);
+  const { priceId } = choice;
   const url = await startCheckout({ userId, teamId, priceId, origin: publicOrigin(c) });
   if (!url) {
     return c.json(
@@ -194,6 +198,7 @@ billingRoutes.post("/teams/:id/billing/checkout", async (c) => {
 });
 
 // POST /me/billing/portal — Stripe-hosted manage/cancel/change-card page.
+// With a plan and an interval in the body, it opens ready to confirm that change.
 billingRoutes.post("/me/billing/portal", async (c) => {
   const userId = c.get("userId");
   if (!billingConfigured) {
@@ -202,6 +207,10 @@ billingRoutes.post("/me/billing/portal", async (c) => {
       409
     );
   }
+  const body = await c.req.text();
+  const choice = body ? readChoice(body) : null;
+  if (choice && "error" in choice)
+    return c.json({ error: choice.error, message: choice.message }, choice.status);
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { stripeCustomerId: true },
@@ -212,8 +221,35 @@ billingRoutes.post("/me/billing/portal", async (c) => {
       409
     );
   }
-  const url = await createPortalSession(user.stripeCustomerId, publicOrigin(c));
-  return c.json({ url });
+  const customerId = user.stripeCustomerId;
+  const origin = publicOrigin(c);
+  if (!choice) return c.json({ url: await createPortalSession(customerId, origin) });
+  const change = await openPlanChange({ customerId, origin, ...choice });
+  if ("url" in change) return c.json({ url: change.url });
+  switch (change.refused) {
+    case "no_subscription":
+      return c.json(
+        { error: "no_subscription", message: "Choose a plan to subscribe first." },
+        409
+      );
+    case "two_steps":
+      return c.json(
+        {
+          error: "plan_change_two_steps",
+          message: "Change the plan first, then switch between monthly and yearly.",
+        },
+        409
+      );
+    case "unavailable":
+      return c.json(
+        {
+          error: "plan_change_unavailable",
+          message:
+            "The billing page couldn’t be opened, so nothing changed. Try again in a moment.",
+        },
+        503
+      );
+  }
 });
 
 // POST /me/billing/sync — the webhook's understudy. The settings tile calls

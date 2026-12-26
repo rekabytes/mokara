@@ -539,6 +539,18 @@ export const ERROR_RULES: Record<string, ErrorRule> = {
     serverSays: true,
     message: "Checkout couldn’t be opened. Try again in a moment.",
   },
+  plan_change_two_steps: {
+    kind: "conflict",
+    action: "inline",
+    serverSays: true,
+    message: "Change the plan first, then switch between monthly and yearly.",
+  },
+  plan_change_unavailable: {
+    kind: "server",
+    action: "retry",
+    serverSays: true,
+    message: "The billing page couldn’t be opened. Try again in a moment.",
+  },
   plan_unavailable: {
     kind: "conflict",
     action: "inline",

@@ -187,6 +187,12 @@ The backend additionally reads `DEPLOY_MODE`, the `S3_*` storage block, the
 optional and documented in `packages/backend/.env.example`, which is the env
 contract for a self-hosted deploy.
 
+Paid plans use one Stripe price ID per plan and billing interval:
+`STRIPE_PRICE_STARTER` (Starter monthly), `STRIPE_PRICE_STARTER_YEARLY`,
+`STRIPE_PRICE_PRO_MONTHLY` and `STRIPE_PRICE_PRO_YEARLY`. Checkout needs the
+first one. The others are optional, and an empty one only makes that option
+unavailable.
+
 The backend container applies pending migrations on start (`packages/backend/
 scripts/start.sh`) before the server binds, so it can never come up against a
 schema it does not expect. **Rolling back an image does not roll back the

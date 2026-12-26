@@ -3,12 +3,11 @@ import type Stripe from "stripe";
 import { prisma } from "../db.ts";
 import { billingConfigured, checkoutConfigured, env } from "../env.ts";
 import {
-  createCheckoutSession,
   createPortalSession,
-  ensureStripeCustomer,
   handleStripeEvent,
   priceIdFor,
   purchaseOptions,
+  startCheckout,
   stripeClient,
   syncBillingForUser,
 } from "../lib/billing.ts";
@@ -143,7 +142,8 @@ async function checkoutChoice(request: { text: () => Promise<string> }) {
 
 // POST /teams/:id/billing/checkout — leader-only, per PRD §2.2. Takes a plan and
 // an interval; the price comes from the server's own settings. Returns the
-// Stripe-hosted redirect; grants NOTHING (the webhook / sync do that).
+// Stripe-hosted redirect, which is the billing page for someone who already has a
+// subscription; grants NOTHING (the webhook / sync do that).
 billingRoutes.post("/teams/:id/billing/checkout", async (c) => {
   const userId = c.get("userId");
   const teamId = c.req.param("id")!;
@@ -180,34 +180,16 @@ billingRoutes.post("/teams/:id/billing/checkout", async (c) => {
       409
     );
   }
-  const me = await prisma.user.findUnique({ where: { id: userId }, select: { plan: true } });
-  if (!me) {
-    return c.json({ error: "not_found", message: "user not found" }, 404);
-  }
-  // One subscription per payer: an upgrade or cancellation goes through the
-  // portal, not a second checkout.
-  //
-  // Reads `users.plan` — Stripe's column — and NOT effectivePlan, deliberately:
-  // an operator grant must never lock someone out of paying. A comped account
-  // has plan 'free' plus an override, so it can still start a checkout; if it
-  // completes, the subscription retires the grant (lib/billing.ts).
-  if (me.plan !== "free") {
+  const url = await startCheckout({ userId, teamId, priceId, origin: publicOrigin(c) });
+  if (!url) {
     return c.json(
       {
-        error: "already_subscribed",
-        message: "you already have a paid plan — change or cancel it from the billing portal",
+        error: "checkout_unavailable",
+        message: "Checkout couldn’t be opened, so nothing was charged. Try again in a moment.",
       },
-      409
+      503
     );
   }
-  const customerId = await ensureStripeCustomer(userId);
-  const url = await createCheckoutSession({
-    userId,
-    teamId,
-    customerId,
-    priceId,
-    origin: publicOrigin(c),
-  });
   return c.json({ url });
 });
 

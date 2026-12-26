@@ -42,6 +42,11 @@ const db = {
       return data;
     },
   },
+  $queryRaw: async (parts, key) => {
+    assert.match(parts.join("?"), /pg_try_advisory_xact_lock/);
+    state.calls.push(`lock ${key}`);
+    return [{ locked: !state.busy }];
+  },
   $transaction: async (work) => {
     const snapshot = structuredClone(state);
     try {
@@ -65,6 +70,7 @@ const { checkoutConfigured } = await import("../src/env.ts");
 const { effectivePlan } = await import("../src/lib/plans.ts");
 const { default: Stripe } = await import("stripe");
 const { Hono } = await import("hono");
+const { Prisma } = await import("@mokara/db/prisma/generated/client");
 const { billingRoutes } = await import("../src/routes/billing.ts");
 const app = new Hono();
 app.use("*", async (c, next) => {
@@ -103,10 +109,15 @@ beforeEach(() => {
       billingInvoiceObservedAt: null,
     },
     events: [],
+    calls: [],
     planChanges: 0,
   };
-  client.subscriptions.list = async () => ({ data: [subscription()], has_more: false });
   client.subscriptions.retrieve = async () => subscription();
+  // By default the customer's only subscription is the one a test retrieves.
+  client.subscriptions.list = async () => ({
+    data: [await client.subscriptions.retrieve()],
+    has_more: false,
+  });
   client.invoices.list = async () => ({ data: [], has_more: false });
 });
 test("verified subscription is separate from grants and records successful reconciliation", async () => {
@@ -287,13 +298,34 @@ test("a missing price only makes that option unavailable", () => {
   assert.equal(priceIdFor("pro", "monthly"), "price_pro_monthly");
   assert.equal(checkoutConfigured, true);
 });
-/** POST checkout as the web app does: always marked as JSON, even without a body. */
-async function checkout(body, { role = "owner" } = {}) {
+/**
+ * POST checkout as the web app does: always marked as JSON, even without a body.
+ * `subscriptions` are the customer's in Stripe, `pages` the checkout pages so far.
+ */
+async function checkout(body, { role = "owner", subscriptions = [], pages = [] } = {}) {
   db.teamMember = { findUnique: async () => (role ? { role } : null) };
   const sessions = [];
+  client.subscriptions.list = async () => {
+    state.calls.push("subscriptions");
+    return { data: subscriptions, has_more: false };
+  };
+  client.checkout.sessions.list = async ({ customer, status }) => {
+    assert.equal(customer, "cus_isolated");
+    state.calls.push("pages");
+    return { data: pages.filter((page) => page.status === status), has_more: false };
+  };
+  client.checkout.sessions.expire = async (id) => {
+    pages.find((page) => page.id === id).status = "expired";
+  };
+  client.checkout.sessions.retrieve = async (id) => pages.find((page) => page.id === id);
   client.checkout.sessions.create = async (input) => {
     sessions.push(input);
+    pages.push({ id: `cs_${pages.length}`, status: "open", metadata: input.metadata });
     return { url: "https://checkout.invalid/session" };
+  };
+  client.billingPortal.sessions.create = async ({ customer }) => {
+    assert.equal(customer, "cus_isolated");
+    return { url: "https://portal.invalid/session" };
   };
   const response = await app.request(`/teams/${USER}/billing/checkout`, {
     method: "POST",
@@ -352,7 +384,7 @@ test("checkout refuses incomplete choices, price ids, amounts and broken request
     assert.equal(sessions.length, 0);
   }
 });
-test("only the workspace owner without a paid plan can start checkout", async () => {
+test("only the workspace owner can start checkout", async () => {
   const choice = { plan: "pro", interval: "monthly" };
   for (const [role, error] of [
     ["member", "owner_only"],
@@ -363,11 +395,142 @@ test("only the workspace owner without a paid plan can start checkout", async ()
     assert.equal(body.error, error);
     assert.equal(sessions.length, 0);
   }
-  state.user.plan = "starter";
-  const { status, body, sessions } = await checkout(choice);
-  assert.equal(status, 409);
-  assert.equal(body.error, "already_subscribed");
+});
+const STARTER = { plan: "starter", interval: "monthly" };
+const PORTAL = "https://portal.invalid/session";
+test("a subscription that has not ended opens the billing page, whatever Mokara has saved", async () => {
+  for (const status of ["active", "trialing", "past_due", "unpaid", "incomplete", "paused"]) {
+    state.user.plan = "free";
+    const result = await checkout(STARTER, { subscriptions: [subscription(status)] });
+    assert.equal(result.status, 200, status);
+    assert.equal(result.body.url, PORTAL, status);
+    assert.equal(result.sessions.length, 0, status);
+  }
+});
+test("an ended subscription, an admin grant or another product does not block buying", async () => {
+  const other = { ...subscription("active", "other_product"), metadata: {} };
+  for (const subscriptions of [
+    [],
+    [subscription("canceled")],
+    [subscription("incomplete_expired")],
+    [other],
+  ]) {
+    // An outdated saved plan does not block it either.
+    Object.assign(state.user, { plan: "starter", planOverride: "pro" });
+    const result = await checkout(STARTER, { subscriptions });
+    assert.equal(result.body.url, "https://checkout.invalid/session");
+    assert.equal(result.sessions.length, 1);
+  }
+});
+test("opening checkout twice leaves only the newest page open", async () => {
+  const pages = [{ id: "cs_other", status: "open", metadata: {} }];
+  await checkout(STARTER, { pages });
+  await checkout({ plan: "pro", interval: "monthly" }, { pages });
+  assert.deepEqual(
+    pages.map((page) => page.status),
+    ["open", "expired", "open"],
+    "another product's page is left alone"
+  );
+  // One person at a time, and open pages are closed before subscriptions are read.
+  assert.deepEqual(state.calls.slice(0, 3), [`lock checkout:${USER}`, "pages", "subscriptions"]);
+});
+test("a page paid while it is being closed leads to the billing page", async () => {
+  const page = { id: "cs_first", status: "open", metadata: { user_id: USER } };
+  const subscriptions = [];
+  const pages = [page];
+  const opened = checkout(STARTER, { pages, subscriptions });
+  client.checkout.sessions.expire = async () => {
+    page.status = "complete";
+    subscriptions.push(subscription());
+    throw new Stripe.errors.StripeInvalidRequestError({ message: "already complete" });
+  };
+  const { body, sessions } = await opened;
+  assert.equal(body.url, PORTAL);
   assert.equal(sessions.length, 0);
+});
+test("checkout stops with a clear error when Stripe cannot answer", async () => {
+  const offline = async () => {
+    throw new Stripe.errors.StripeConnectionError({ message: "offline sk_secret" });
+  };
+  const steps = [
+    () => (client.checkout.sessions.list = offline),
+    () => (client.subscriptions.list = offline),
+    // Closing failed and the page can still be paid.
+    () => (client.checkout.sessions.expire = offline),
+  ];
+  for (const breakIt of steps) {
+    const pages = [{ id: "cs_first", status: "open", metadata: { user_id: USER } }];
+    const opened = checkout(STARTER, { pages });
+    breakIt();
+    const { status, body, sessions } = await opened;
+    assert.equal(status, 503);
+    assert.equal(body.error, "checkout_unavailable");
+    assert.match(body.message, /nothing was charged/);
+    assert.equal(sessions.length, 0);
+  }
+});
+test("a second click at the same moment is turned away before Stripe is asked", async () => {
+  state.busy = true;
+  const { status, body, sessions } = await checkout(STARTER);
+  assert.equal(status, 503);
+  assert.equal(body.error, "checkout_unavailable");
+  assert.equal(sessions.length, 0);
+  assert.deepEqual(state.calls, [`lock checkout:${USER}`]);
+});
+test("a checkout that takes too long gets the same clear error", async (t) => {
+  t.mock.method(db, "$transaction", async () => {
+    throw new Prisma.PrismaClientKnownRequestError("Transaction already closed", {
+      code: "P2028",
+      clientVersion: "test",
+    });
+  });
+  const { status, body } = await checkout(STARTER);
+  assert.equal(status, 503);
+  assert.equal(body.error, "checkout_unavailable");
+});
+test("a new customer is saved even when Stripe then stops answering", async () => {
+  state.user.stripeCustomerId = null;
+  client.customers.create = async () => ({ id: "cus_isolated" });
+  const opened = checkout(STARTER);
+  client.subscriptions.list = async () => {
+    throw new Stripe.errors.StripeConnectionError({ message: "offline" });
+  };
+  assert.equal((await opened).status, 503);
+  assert.equal(state.user.stripeCustomerId, "cus_isolated");
+});
+test("two paid subscriptions are recorded for an admin, by updates and by a sync", async () => {
+  const both = [
+    { ...subscription(), id: "sub_new" },
+    { ...subscription("past_due"), id: "sub_old" },
+  ];
+  client.subscriptions.list = async () => ({ data: both, has_more: false });
+  for (const run of [() => syncBillingForUser(USER), () => applySubscriptionById("sub_old")]) {
+    state.user.billingErrorCode = null;
+    state.events = [];
+    await run();
+    assert.equal(state.user.billingErrorCode, "billing_duplicate_subscriptions");
+    assert.equal(state.events[0].errorCode, "billing_duplicate_subscriptions");
+    assert.equal(state.user.plan, "starter");
+  }
+  both[1].status = "canceled";
+  await syncBillingForUser(USER);
+  assert.equal(state.user.billingErrorCode, null);
+});
+test("a late update about an old subscription does not end the current one", async () => {
+  const old = { ...subscription("canceled"), id: "sub_old" };
+  client.subscriptions.retrieve = async () => old;
+  client.subscriptions.list = async () => ({
+    data: [{ ...subscription("active", "pro_monthly"), id: "sub_new" }, old],
+    has_more: false,
+  });
+  await applySubscriptionById("sub_old");
+  assert.equal(state.user.plan, "pro");
+  assert.equal(state.user.billingStatus, "active");
+});
+test("a new subscription counts even when the list does not have it yet", async () => {
+  client.subscriptions.list = async () => ({ data: [], has_more: false });
+  await applySubscriptionById("sub_isolated");
+  assert.equal(state.user.plan, "starter");
 });
 
 test("the billing interval is saved with a subscription and cleared when it ends", async () => {

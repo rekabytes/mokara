@@ -13,6 +13,8 @@ if (!url) {
     DATABASE_URL: url,
     ENV: "development",
     DEPLOY_MODE: "hosted",
+    STRIPE_SECRET_KEY: "sk_test_unused",
+    STRIPE_WEBHOOK_SECRET: "whsec_unused",
     GITHUB_APP_ID: "1",
     GITHUB_APP_SLUG: "test-app",
     GITHUB_APP_CLIENT_ID: "test-client",
@@ -34,6 +36,7 @@ if (!url) {
     },
   });
   const { prisma: db } = await import("../src/db.ts");
+  const { startCheckout, stripeClient } = await import("../src/lib/billing.ts");
   const { githubConfigured } = await import("../src/env.ts");
   const { applyGitHubPlanLimit, applyPlanChange } = await import("../src/lib/plan-enforcement.ts");
   const { checkPlanLimits } = await import("../src/lib/plan-limit-worker.ts");
@@ -361,6 +364,49 @@ if (!url) {
         await Promise.all([1, 2, 3].map(() => applyGitHubPlanLimit(user)));
         same(await active(user), repos.slice(5));
         assert.ok((await links(repos.slice(0, 5))).every((link) => link.syncRevision === 1));
+      });
+
+      await t.test("many clicks on Upgrade at once open one checkout", async () => {
+        const buyer = await person("free");
+        const teamId = await workspace(buyer);
+        const stripe = stripeClient();
+        const customer = `cus_${buyer}`;
+        let customers = 0;
+        let opened = 0;
+        let answer;
+        const waiting = new Promise((resolve) => (answer = resolve));
+        stripe.customers.create = async () => ({ id: `${customer}${customers++ || ""}` });
+        stripe.checkout.sessions.list = async () => ({ data: [], has_more: false });
+        // The first click stays inside Stripe until the others have been answered.
+        stripe.subscriptions.list = async () => {
+          await waiting;
+          return { data: [], has_more: false };
+        };
+        stripe.checkout.sessions.create = async () => {
+          opened++;
+          return { url: "https://checkout.invalid/session" };
+        };
+        const click = () =>
+          startCheckout({
+            userId: buyer,
+            teamId,
+            priceId: "price_test",
+            origin: "https://app.invalid",
+          });
+        // More clicks than there are database connections.
+        const clicks = Array.from({ length: 15 }, click);
+        let answered = 0;
+        await new Promise((resolve) => {
+          for (const one of clicks) void one.finally(() => ++answered === 14 && resolve());
+        });
+        answer();
+        const urls = await Promise.all(clicks);
+        assert.equal(urls.filter(Boolean).length, 1);
+        assert.deepEqual([customers, opened], [1, 1]);
+        const saved = await db.user.findUniqueOrThrow({ where: { id: buyer } });
+        assert.equal(saved.stripeCustomerId, customer);
+        // The lock ends with the click, so the next one works.
+        assert.ok(await click());
       });
     } finally {
       await db.team.deleteMany({ where: { ownerId: { in: users } } });

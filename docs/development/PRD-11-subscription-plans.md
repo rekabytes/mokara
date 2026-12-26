@@ -394,8 +394,12 @@ subscription update and cleared when the subscription ends
 ([#128](https://github.com/rekabytes/mokara/issues/128)).
 
 **2.2 Checkout** — `POST /teams/:id/billing/checkout` (leader-only —
-`owner_only` 403; a payer already on a paid plan gets `already_subscribed`
-409 → portal, not a second subscription) creates a Stripe-hosted **Checkout
+`owner_only` 403) first asks Stripe about the customer
+([#126](https://github.com/rekabytes/mokara/issues/126)): a subscription that has
+not ended opens the billing page instead, checkout pages left open are closed, and
+if Stripe cannot
+answer, or another click is still being handled, it stops with `checkout_unavailable` 503. Otherwise it
+creates a Stripe-hosted **Checkout
 Session in `subscription` mode** (redirect; zero billing UI; no card data
 touches our server) with `user_id`/`team_id` in the session AND
 subscription metadata. The client redirect **never** grants the plan; only

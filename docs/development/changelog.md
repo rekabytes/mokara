@@ -103,3 +103,7 @@ Version 0.2.34 (26 December 2026) adds a plan choice to Settings, so people on
 Free can buy Starter or Pro, monthly or yearly. The pricing page lists Pro and
 yearly billing as available. Set the three new Stripe price settings on the backend
 before deploying. It has no migration.
+
+Version 0.2.35 (27 December 2026) gives each account one free month on its first
+paid plan. The pricing page starts it, and Settings shows when it ends. It has no
+migration and no new settings.

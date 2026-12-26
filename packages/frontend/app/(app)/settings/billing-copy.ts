@@ -30,9 +30,16 @@ export function isUnlimited({ caps, billing_configured }: BillingInfo) {
   return !billing_configured && Object.values(caps).every((cap) => cap === null);
 }
 
+/** The server answers Free once the days after a failed payment are over. */
+export function paymentNote(plan: string, graceUntil: string) {
+  return plan === "free"
+    ? "You’re on the Free limits now, and nothing was deleted. Update your card to get your plan back."
+    : `${capWord(plan)} stays on until ${fullDay(graceUntil)}. Update your card to keep it.`;
+}
+
 export function planNote(billing: BillingInfo) {
   if (billing.period_end) return `Renews on ${fullDay(billing.period_end)}`;
-  return billing.plan === "free" ? "No card needed" : null;
+  return billing.plan === "free" && !billing.grace_until ? "No card needed" : null;
 }
 
 export function starterRows(plans: BillingInfo["plans"]): [string, string, string][] {

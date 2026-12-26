@@ -31,9 +31,9 @@ import {
 //
 // Status mapping (the §6.5/§3 freeze model, decided 2026-09-07):
 //   active | trialing  → plan granted, period_end tracked
-//   past_due           → plan KEPT, grace_until = +7d (Stripe's Smart
-//                        Retries run inside that window; the user keeps
-//                        working while they do)
+//   past_due | unpaid  → plan KEPT, grace_until = 7 days after the payment
+//                        first failed. Retries never move it. After that date
+//                        effectivePlan() answers free until payment succeeds.
 //   anything else      → free, billing fields cleared. Data is never
 //                        deleted — over-cap state just freezes (§3).
 
@@ -105,6 +105,36 @@ function periodEndForSubscription(sub: Stripe.Subscription): Date | null {
   return end === null ? null : new Date(end * 1000);
 }
 
+/**
+ * When the grace period ends: 7 days after the oldest unpaid invoice was due.
+ * Reading it from Stripe gives the same date for every retry and for late or
+ * repeated updates. A later failure has its own invoice, so its own 7 days.
+ */
+async function graceEndFor(userId: string, sub: Stripe.Subscription): Promise<Date> {
+  let starts: number[] = [];
+  try {
+    const open = await stripeClient().invoices.list({
+      subscription: sub.id,
+      status: "open",
+      limit: 100,
+    });
+    starts = open.data
+      .filter((invoice) => invoice.attempted)
+      .map((invoice) => invoice.status_transitions.finalized_at ?? invoice.created);
+  } catch (error) {
+    // Only a key without invoice access. Anything else fails and is retried.
+    if (!(error instanceof Stripe.errors.StripePermissionError)) throw error;
+    log.warn("billing: the Stripe key cannot read invoices — grace starts from this update");
+  }
+  if (starts.length > 0) return new Date((Math.min(...starts) + GRACE_DAYS * 86_400) * 1000);
+  // Keep a date that is already set.
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { graceUntil: true },
+  });
+  return user?.graceUntil ?? new Date(Date.now() + GRACE_DAYS * 86_400_000);
+}
+
 type BillingSource = "webhook" | "user_sync";
 function billingFailureCode(error: unknown): string {
   if (error instanceof Stripe.errors.StripeError) {
@@ -153,7 +183,7 @@ async function writePlan(
   // a different mapped paid tier also transitions permanently to account-wide.
   const current = await prisma.user.findUnique({
     where: { id: userId },
-    select: { plan: true, planOverride: true },
+    select: { plan: true, planOverride: true, graceUntil: true },
   });
   const before = current && effectivePlan(current);
   const adoptAccountPolicy =
@@ -174,7 +204,7 @@ async function writePlan(
       billingCancelAt: sub.cancel_at ? new Date(sub.cancel_at * 1000) : null,
       billingVerifiedAt: new Date(),
     },
-    select: { plan: true, planOverride: true },
+    select: { plan: true, planOverride: true, graceUntil: true },
   });
   if (effectivePlan(updated) !== before) await applyPlanChange(userId);
 }
@@ -210,11 +240,12 @@ export async function applySubscription(userId: string, sub: Stripe.Subscription
       return;
     }
     case "past_due":
-      // Keep whatever plan they had; only the grace clock moves.
+    case "unpaid":
+      // Keep whatever plan they had; the grace date decides how long it applies.
       await writePlan(
         userId,
         {
-          graceUntil: new Date(Date.now() + GRACE_DAYS * 86_400_000),
+          graceUntil: await graceEndFor(userId, sub),
           periodEnd: null,
           interval: intervalForSubscription(sub),
         },
@@ -222,7 +253,7 @@ export async function applySubscription(userId: string, sub: Stripe.Subscription
       );
       return;
     default:
-      // canceled / incomplete_expired / unpaid / paused / unknown → the
+      // canceled / incomplete_expired / paused / unknown → the
       // subscription pays for nothing.
       await writePlan(
         userId,
@@ -344,7 +375,8 @@ async function reconcileBillingForUser(userId: string, customerId: string): Prom
 
   const live =
     subscriptions.find((s) => s.status === "active" || s.status === "trialing") ??
-    subscriptions.find((s) => s.status === "past_due");
+    subscriptions.find((s) => s.status === "past_due") ??
+    subscriptions.find((s) => s.status === "unpaid");
   if (live) {
     await applySubscription(userId, live);
     return subscriptionWarning(live);

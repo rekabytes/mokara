@@ -27,7 +27,12 @@ export function attentionJobFilter(now: Date): Prisma.GitHubSyncJobWhereInput {
 }
 
 export function planDistribution(
-  rows: { plan: string; planOverride: string | null; _count: { _all: number } }[]
+  rows: {
+    plan: string;
+    planOverride: string | null;
+    graceUntil: Date | null;
+    _count: { _all: number };
+  }[]
 ) {
   const counts = { free: 0, starter: 0, pro: 0, ultra: 0 };
   for (const row of rows) counts[effectivePlan(row)] += row._count._all;
@@ -96,7 +101,7 @@ async function databaseSnapshot(now: Date) {
     prisma.team.aggregate({ _sum: { logoBytes: true } }),
     prisma.workspaceFile.aggregate({ _sum: { sizeBytes: true }, _count: { _all: true } }),
     prisma.fileObjectDeletion.aggregate({ _sum: { sizeBytes: true } }),
-    prisma.user.groupBy({ by: ["plan", "planOverride"], _count: { _all: true } }),
+    prisma.user.groupBy({ by: ["plan", "planOverride", "graceUntil"], _count: { _all: true } }),
     prisma.user.count({ where: { planOverride: { not: null } } }),
     prisma.gitHubAccountConnection.count({ where: { status: "active" } }),
     prisma.gitHubAccountRepository.count({

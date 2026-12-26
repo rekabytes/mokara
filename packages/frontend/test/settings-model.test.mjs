@@ -11,6 +11,7 @@ import { ago, landing, operationName, tabFromHash } from "../app/(app)/settings/
 import {
   bytesText,
   isUnlimited,
+  paymentNote,
   planNote,
   starterRows,
 } from "../app/(app)/settings/billing-copy.ts";
@@ -113,4 +114,12 @@ test("the plan tab takes its numbers from the server and sells no logo", () => {
   assert.deepEqual(starterRows({}), []);
   assert.equal(bytesText(0), "0 MB");
   assert.equal(bytesText(18.4 * GB), "18.4 GB");
+});
+
+test("a failed payment shows the date first, then that the Free limits apply", () => {
+  const until = "2026-12-30T12:00:00.000Z";
+  assert.match(paymentNote("starter", until), /^Starter stays on until .*30/);
+  assert.match(paymentNote("free", until), /Free limits now, and nothing was deleted/);
+  assert.doesNotMatch(paymentNote("free", until), /until/);
+  assert.equal(planNote({ ...billing, grace_until: until }), null);
 });

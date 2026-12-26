@@ -4,6 +4,26 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.34",
+    date: "2026-12-26",
+    title: "Pro and yearly billing",
+    summary: "Choose Starter or Pro, and pay monthly or yearly.",
+    changes: [
+      {
+        title: "Pro is open",
+        body: "Pro gives you 25 people, 10 teams, 50 GB of storage and 10 active GitHub repositories. It’s $15 a month for the whole team.",
+      },
+      {
+        title: "Pay yearly, get two months free",
+        body: "A year of Starter or Pro costs the same as ten months. Choose monthly or yearly when you upgrade.",
+      },
+      {
+        title: "Pick your plan in Settings",
+        body: "The Plan tab compares Free with the plan you choose before you pay.",
+      },
+    ],
+  },
+  {
     version: "0.2.33",
     date: "2026-12-26",
     title: "Clearer billing",

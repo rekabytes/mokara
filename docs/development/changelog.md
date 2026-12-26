@@ -98,3 +98,8 @@ and yearly. It keeps a plan for 7 days after a failed payment, keeps each custom
 to one subscription, and lets the billing page open ready for a plan change. The
 app has no plan picker yet. It includes the `20261226120000_billing_interval`
 migration.
+
+Version 0.2.34 (26 December 2026) adds a plan choice to Settings, so people on
+Free can buy Starter or Pro, monthly or yearly. The pricing page lists Pro and
+yearly billing as available. Set the three new Stripe price settings on the backend
+before deploying. It has no migration.

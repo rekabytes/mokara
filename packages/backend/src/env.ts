@@ -178,9 +178,9 @@ export const storageConfigured =
  * Billing is "configured" only on a hosted deploy with both Stripe secrets —
  * half-configured (a key with no webhook secret) reads as unconfigured, the
  * same posture as storageConfigured: a lying mount beats a broken one.
- * `billingRoutesMounted` gates index.ts; checkout sells Starter monthly,
- * so it additionally needs that price id (routes/billing.ts answers 409 without
- * it). The other prices are optional: see priceIdFor in lib/billing.ts.
+ * `billingRoutesMounted` gates index.ts. `checkoutConfigured` turns on the
+ * Upgrade button, which buys Starter monthly. The other prices are optional: see
+ * priceIdFor in lib/billing.ts.
  */
 export const billingConfigured =
   isHosted && env.STRIPE_SECRET_KEY !== "" && env.STRIPE_WEBHOOK_SECRET !== "";

@@ -149,6 +149,7 @@ mock.module("../src/lib/billing.ts", {
         "createPortalSession",
         "ensureStripeCustomer",
         "handleStripeEvent",
+        "priceIdFor",
         "stripeClient",
         "syncBillingForUser",
       ].map((name) => [name, async () => {}])

@@ -409,15 +409,15 @@ export async function createCheckoutSession(input: {
   userId: string;
   teamId: string;
   customerId: string;
+  /** From priceIdFor, never from the browser. */
+  priceId: string;
   origin: string;
 }): Promise<string> {
-  const price = priceIdFor("starter", "monthly");
-  if (!price) throw new Error("checkout started without a Starter monthly price");
   const session = await stripeClient().checkout.sessions.create({
     mode: "subscription",
     customer: input.customerId,
     client_reference_id: input.userId,
-    line_items: [{ price, quantity: 1 }],
+    line_items: [{ price: input.priceId, quantity: 1 }],
     // Both hashes carry the user so either webhook path can resolve them.
     metadata: { user_id: input.userId, team_id: input.teamId },
     subscription_data: {

@@ -533,6 +533,12 @@ export const ERROR_RULES: Record<string, ErrorRule> = {
     serverSays: true,
     message: "You already have a paid plan.",
   },
+  plan_unavailable: {
+    kind: "conflict",
+    action: "inline",
+    serverSays: true,
+    message: "This plan isn’t available yet.",
+  },
   no_subscription: {
     kind: "conflict",
     action: "inline",

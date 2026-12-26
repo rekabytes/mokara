@@ -381,9 +381,11 @@ The backend knows four prices ([#124](https://github.com/rekabytes/mokara/issues
 | Pro yearly        | `STRIPE_PRICE_PRO_YEARLY`     | `pro_yearly`      |
 
 The setting is the price to charge. The lookup key decides the plan it grants. An
-empty setting only makes that option unavailable. Checkout still sells Starter
-monthly only, until it can take a plan and an interval
-([#125](https://github.com/rekabytes/mokara/issues/125)).
+empty setting only makes that option unavailable. Checkout takes
+`{ plan, interval }` ([#125](https://github.com/rekabytes/mokara/issues/125)) and
+the server picks the price; a price id or an amount in the request is refused. An
+empty request means Starter monthly, which is what the Upgrade button sends.
+Ultra, or a price that is not set up, answers `plan_unavailable` 409.
 
 `GET /me/billing` returns `purchase_options`, the plans and intervals with a
 price set up, and `billing_interval`, how the customer pays now. Ultra is always
@@ -399,7 +401,7 @@ touches our server) with `user_id`/`team_id` in the session AND
 subscription metadata. The client redirect **never** grants the plan; only
 the webhook — or `POST /me/billing/sync`, which runs the identical mapping —
 writes entitlements. Routes MOUNT everywhere but answer `billing_not_configured`
-409 unless `DEPLOY_MODE=hosted` + both secrets + the price id are set (the
+409 unless `DEPLOY_MODE=hosted` + both secrets are set (the
 attachments_disabled posture; `GET /me/billing` always answers so the settings
 tile renders truthfully). The webhook (`POST /billing/webhook`) is the one
 public billing surface: signature-verified on the raw body, mounted before

@@ -189,9 +189,9 @@ contract for a self-hosted deploy.
 
 Paid plans use one Stripe price ID per plan and billing interval:
 `STRIPE_PRICE_STARTER` (Starter monthly), `STRIPE_PRICE_STARTER_YEARLY`,
-`STRIPE_PRICE_PRO_MONTHLY` and `STRIPE_PRICE_PRO_YEARLY`. Checkout needs the
-first one. The others are optional, and an empty one only makes that option
-unavailable.
+`STRIPE_PRICE_PRO_MONTHLY` and `STRIPE_PRICE_PRO_YEARLY`. The Upgrade
+button uses the first one. The others are optional, and an empty one only makes
+that option unavailable.
 
 The backend container applies pending migrations on start (`packages/backend/
 scripts/start.sh`) before the server binds, so it can never come up against a

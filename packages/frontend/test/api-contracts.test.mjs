@@ -684,6 +684,31 @@ test("account storage usage validates its scope and byte count while accepting o
   }
 });
 
+test("billing interval and purchase options are validated and optional", async (t) => {
+  const legacy = cases.find(([name]) => name === "getBilling")[2];
+  let response = legacy;
+  t.mock.method(globalThis, "fetch", async () => Response.json(response));
+  assert.equal((await api.getBilling()).purchase_options, undefined);
+  const added = {
+    billing_interval: "yearly",
+    purchase_options: { starter: { monthly: true, yearly: false } },
+  };
+  response = { ...legacy, ...added };
+  const billing = await api.getBilling();
+  assert.equal(billing.billing_interval, "yearly");
+  assert.deepEqual(billing.purchase_options, added.purchase_options);
+  response = { ...legacy, billing_interval: null };
+  assert.equal((await api.getBilling()).billing_interval, null);
+  for (const bad of [
+    { billing_interval: "weekly" },
+    { purchase_options: { starter: { monthly: "yes", yearly: false } } },
+    { purchase_options: { starter: { monthly: true } } },
+  ]) {
+    response = { ...legacy, ...bad };
+    await assert.rejects(api.getBilling(), (error) => error.error === "invalid_response");
+  }
+});
+
 test("private ticket attachments use the unified binary transport and preserve failures", async (t) => {
   const blob = new Blob(["file"], { type: "application/octet-stream" });
   t.mock.method(globalThis, "fetch", async () => new Response(blob));

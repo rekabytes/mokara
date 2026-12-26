@@ -385,6 +385,12 @@ empty setting only makes that option unavailable. Checkout still sells Starter
 monthly only, until it can take a plan and an interval
 ([#125](https://github.com/rekabytes/mokara/issues/125)).
 
+`GET /me/billing` returns `purchase_options`, the plans and intervals with a
+price set up, and `billing_interval`, how the customer pays now. Ultra is always
+unavailable until it opens. The interval is saved from Stripe with each
+subscription update and cleared when the subscription ends
+([#128](https://github.com/rekabytes/mokara/issues/128)).
+
 **2.2 Checkout** — `POST /teams/:id/billing/checkout` (leader-only —
 `owner_only` 403; a payer already on a paid plan gets `already_subscribed`
 409 → portal, not a second subscription) creates a Stripe-hosted **Checkout
@@ -424,7 +430,7 @@ qualifies) and Manage-billing buttons. The tile syncs-then-reads on mount,
 which is also what makes local dev work without a reachable webhook.
 
 **2.5 Annual toggle** (§2, 2 months free) — the backend supports yearly prices
-(2.1). Buying one and switching interval are still to come.
+and saves the interval (2.1). Buying one and switching interval are still to come.
 
 **2.6 Priority support** — a promise, not code: support inbox + response
 expectation published on the landing page and settings the day Starter

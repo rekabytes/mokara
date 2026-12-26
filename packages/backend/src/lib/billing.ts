@@ -62,10 +62,38 @@ export function priceIdFor(plan: PricedPlan, interval: BillingInterval): string 
   return PRICE_IDS[key] || null;
 }
 
+const optionsFor = (plan: PricedPlan) => ({
+  monthly: billingConfigured && priceIdFor(plan, "monthly") !== null,
+  yearly: billingConfigured && priceIdFor(plan, "yearly") !== null,
+});
+
+/** Which paid plans have a price set up, by billing interval. */
+export function purchaseOptions() {
+  return {
+    starter: optionsFor("starter"),
+    pro: optionsFor("pro"),
+    // Not open yet.
+    ultra: { monthly: false, yearly: false },
+  };
+}
+
 /** Resolve the plan a subscription pays for. Unknown price → no plan. */
 function planForSubscription(sub: Stripe.Subscription): Plan | null {
   const lookupKey = sub.items.data[0]?.price.lookup_key;
   return lookupKey ? (PLAN_BY_PRICE_LOOKUP_KEY[lookupKey] ?? null) : null;
+}
+
+/** How often a Mokara subscription is billed. Another product's says nothing here. */
+function intervalForSubscription(sub: Stripe.Subscription): BillingInterval | null {
+  if (planForSubscription(sub) === null) return null;
+  switch (sub.items.data[0]?.price.recurring?.interval) {
+    case "month":
+      return "monthly";
+    case "year":
+      return "yearly";
+    default:
+      return null;
+  }
 }
 
 /** Flexible billing keeps the period clock on the items; take the furthest. */
@@ -114,6 +142,7 @@ async function writePlan(
     plan?: Plan;
     graceUntil: Date | null;
     periodEnd: Date | null;
+    interval: BillingInterval | null;
     /** Retire an operator grant — see the active/trialing branch below. */
     clearGrant?: boolean;
   },
@@ -139,6 +168,7 @@ async function writePlan(
       ...(adoptAccountPolicy ? { peoplePolicy: "account" } : {}),
       graceUntil: data.graceUntil,
       periodEnd: data.periodEnd,
+      billingInterval: data.interval,
       billingStatus: sub.status,
       billingCancelAtPeriodEnd: sub.cancel_at_period_end,
       billingCancelAt: sub.cancel_at ? new Date(sub.cancel_at * 1000) : null,
@@ -173,6 +203,7 @@ export async function applySubscription(userId: string, sub: Stripe.Subscription
           clearGrant: plan !== null,
           graceUntil: null,
           periodEnd: periodEndForSubscription(sub),
+          interval: intervalForSubscription(sub),
         },
         sub
       );
@@ -185,6 +216,7 @@ export async function applySubscription(userId: string, sub: Stripe.Subscription
         {
           graceUntil: new Date(Date.now() + GRACE_DAYS * 86_400_000),
           periodEnd: null,
+          interval: intervalForSubscription(sub),
         },
         sub
       );
@@ -192,7 +224,11 @@ export async function applySubscription(userId: string, sub: Stripe.Subscription
     default:
       // canceled / incomplete_expired / unpaid / paused / unknown → the
       // subscription pays for nothing.
-      await writePlan(userId, { plan: "free", graceUntil: null, periodEnd: null }, sub);
+      await writePlan(
+        userId,
+        { plan: "free", graceUntil: null, periodEnd: null, interval: null },
+        sub
+      );
   }
 }
 
@@ -297,6 +333,7 @@ async function reconcileBillingForUser(userId: string, customerId: string): Prom
       where: { id: userId },
       data: {
         billingStatus: "none",
+        billingInterval: null,
         billingCancelAtPeriodEnd: false,
         billingCancelAt: null,
         billingVerifiedAt: new Date(),

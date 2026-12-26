@@ -258,6 +258,10 @@ export type BillingInfo = {
   has_subscription: boolean;
   period_end: string | null;
   grace_until: string | null;
+  /** Both optional during rolling deployment. */
+  billing_interval?: "monthly" | "yearly" | null;
+  /** Which paid plans can be bought, by billing interval. */
+  purchase_options?: Record<string, { monthly: boolean; yearly: boolean }>;
   caps: PlanCaps;
   /** The full tier ladder (lib/plans.ts) — the settings upgrade pitch renders
    *  "what Starter unlocks" from this instead of hardcoded numbers. */

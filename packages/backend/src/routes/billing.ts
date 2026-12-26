@@ -7,6 +7,7 @@ import {
   createPortalSession,
   ensureStripeCustomer,
   handleStripeEvent,
+  purchaseOptions,
   stripeClient,
   syncBillingForUser,
 } from "../lib/billing.ts";
@@ -75,6 +76,7 @@ billingRoutes.get("/me/billing", async (c) => {
       peoplePolicy: true,
       periodEnd: true,
       graceUntil: true,
+      billingInterval: true,
       stripeCustomerId: true,
     },
   });
@@ -93,6 +95,8 @@ billingRoutes.get("/me/billing", async (c) => {
     has_subscription: user.stripeCustomerId !== null,
     period_end: user.periodEnd ? user.periodEnd.toISOString() : null,
     grace_until: user.graceUntil ? user.graceUntil.toISOString() : null,
+    billing_interval: user.billingInterval,
+    purchase_options: purchaseOptions(),
     storage: { scope: "account", used_bytes: storageUsed },
     people: {
       scope: memberScopeForOwner(user),

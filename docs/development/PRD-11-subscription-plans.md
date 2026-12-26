@@ -36,6 +36,10 @@ with flat tiers; per-seat pricing would have no reason to cap.
 
 The Members column means unique people across all owned workspaces for paid plans, including the owner; Free remains per workspace. Storage (§5) is shared account-wide as well.
 
+Active GitHub repositories per user: 3 on Free and Starter, 10 on Pro and 25 on Ultra. GitHub connections belong to a person, so this limit uses the best plan among the person's own and those of the owners whose workspaces they are in (never the sum), including operator grants. Every other limit follows the workspace owner.
+
+A plan change pauses or restores GitHub repositories and support websites right away. A background check repeats this every hour on Mokara's hosted service, in case a change was missed. See `packages/backend/src/lib/plan-limit-worker.ts`. Self-hosted has no limit.
+
 Public pricing includes small, display-only MYR estimates on all paid tiers. One manually maintained rate/date in `pricing-data.ts` drives the amounts (initially USD 1 = MYR 4.082, BNM display dated 14 October 2026). The page labels the estimate date and explains that checkout charges USD and bank rates/fees vary. This is not live FX or fixed-MYR billing; Free remains Free.
 
 **Currency (§6.2, DECIDED 2026-09-06): USD base prices.** The ladder is

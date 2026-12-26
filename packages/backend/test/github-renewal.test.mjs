@@ -10,7 +10,7 @@ const env = {
   GITHUB_APP_CLIENT_SECRET: "test",
   GITHUB_CALLBACK_URL: "http://localhost/callback",
 };
-mock.module("../src/env.ts", { namedExports: { env, githubConfigured: true } });
+mock.module("../src/env.ts", { namedExports: { env, githubConfigured: true, isHosted: true } });
 let row, calls, visible, enabled, failure, gate, identity, transactionDepth, savedBeforeRead;
 const db = {
   $queryRaw: async () => [],

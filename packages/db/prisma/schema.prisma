@@ -342,6 +342,8 @@ model GitHubAccountRepository {
   repositoryId String   @map("repository_id") @db.Uuid
   verifiedAt   DateTime @map("verified_at") @db.Timestamptz(3)
   enabled      Boolean  @default(false)
+  // The plan limit that paused this one; NULL when the person chose. See lib/plan-enforcement.ts.
+  planPausedLimit Int?  @map("plan_paused_limit")
 
   connection GitHubAccountConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
   repository GitHubRepository        @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
@@ -755,6 +757,8 @@ model SupportSite {
   buttonTextColor String? @map("button_text_color")
   greeting String @default("Report an issue or send a request.")
   enabled Boolean @default(true)
+  // The plan limit that paused this one; NULL when the owner chose. See lib/plan-enforcement.ts.
+  planPausedLimit Int? @map("plan_paused_limit")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)

@@ -13,6 +13,11 @@ const db = {
   user: {
     findUnique: async () => state.user,
     findFirst: async () => state.user,
+    // Who a plan change reaches: see lib/plan-enforcement.ts.
+    findMany: async () => {
+      state.planChanges++;
+      return [];
+    },
     update: async ({ data }) => {
       Object.assign(state.user, data);
       return state.user;
@@ -76,6 +81,7 @@ beforeEach(() => {
       billingInvoiceObservedAt: null,
     },
     events: [],
+    planChanges: 0,
   };
   client.subscriptions.list = async () => ({ data: [subscription()], has_more: false });
   client.subscriptions.retrieve = async () => subscription();
@@ -88,6 +94,15 @@ test("verified subscription is separate from grants and records successful recon
   assert.ok(state.user.billingVerifiedAt instanceof Date);
   assert.equal(state.events[0].source, "user_sync");
   assert.equal(state.events[0].outcome, "verified");
+});
+test("plan limits are applied when the plan changes, not on every sync", async () => {
+  await syncBillingForUser(USER);
+  assert.equal(state.planChanges, 1);
+  await syncBillingForUser(USER);
+  assert.equal(state.planChanges, 1);
+  client.subscriptions.list = async () => ({ data: [subscription("canceled")], has_more: false });
+  await syncBillingForUser(USER);
+  assert.equal(state.planChanges, 2);
 });
 test("subscription verification includes later pages", async () => {
   let calls = 0;

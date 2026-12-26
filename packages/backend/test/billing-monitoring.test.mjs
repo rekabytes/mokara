@@ -59,11 +59,12 @@ const {
   applySubscriptionById,
   handleStripeEvent,
   priceIdFor,
+  purchaseOptions,
   createCheckoutSession,
 } = await import("../src/lib/billing.ts");
 const { checkoutConfigured } = await import("../src/env.ts");
 const client = stripeClient();
-function subscription(status = "active", lookupKey = "starter_monthly") {
+function subscription(status = "active", lookupKey = "starter_monthly", interval = "month") {
   return {
     id: "sub_isolated",
     created: 10,
@@ -76,7 +77,7 @@ function subscription(status = "active", lookupKey = "starter_monthly") {
       data: [
         {
           current_period_end: 1900000000,
-          price: { lookup_key: lookupKey },
+          price: { lookup_key: lookupKey, recurring: { interval } },
         },
       ],
     },
@@ -289,4 +290,33 @@ test("checkout still sells Starter monthly", async () => {
     origin: "https://app.invalid",
   });
   assert.deepEqual(sent.line_items, [{ price: "price_starter_monthly", quantity: 1 }]);
+});
+
+test("the billing interval is saved with a subscription and cleared when it ends", async () => {
+  const apply = async (...args) => {
+    client.subscriptions.retrieve = async () => subscription(...args);
+    await applySubscriptionById("sub_isolated");
+    return state.user.billingInterval;
+  };
+  assert.equal(await apply("active", "starter_monthly", "month"), "monthly");
+  assert.equal(await apply("active", "starter_yearly", "year"), "yearly");
+  assert.equal(await apply("past_due", "starter_yearly", "year"), "yearly");
+  assert.equal(await apply("canceled", "starter_yearly", "year"), null);
+  assert.equal(await apply("active", "other_product", "year"), null);
+});
+test("an existing customer gets the interval on the next sync", async () => {
+  state.user.plan = "starter";
+  state.user.billingInterval = null;
+  await syncBillingForUser(USER);
+  assert.equal(state.user.billingInterval, "monthly");
+  client.subscriptions.list = async () => ({ data: [], has_more: false });
+  await syncBillingForUser(USER);
+  assert.equal(state.user.billingInterval, null);
+});
+test("only plans with a price can be bought, and Ultra never can yet", () => {
+  assert.deepEqual(purchaseOptions(), {
+    starter: { monthly: true, yearly: true },
+    pro: { monthly: true, yearly: false },
+    ultra: { monthly: false, yearly: false },
+  });
 });

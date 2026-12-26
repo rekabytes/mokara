@@ -187,6 +187,10 @@ export const billingSchema = z.object({
   has_subscription: z.boolean(),
   period_end: z.string().nullable(),
   grace_until: z.string().nullable(),
+  billing_interval: z.enum(["monthly", "yearly"]).nullable().optional(),
+  purchase_options: z
+    .record(z.string(), z.object({ monthly: z.boolean(), yearly: z.boolean() }))
+    .optional(),
   caps: capsSchema,
   plans: z.record(z.string(), capsSchema),
 }) satisfies z.ZodType<BillingInfo>;

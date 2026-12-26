@@ -46,6 +46,8 @@ model User {
   // self-hosted accounts have none. grace_until = paid features still on
   // while a failed payment recovers; period_end = current paid period.
   billingStatus String? @map("billing_status")
+  // monthly | yearly; NULL without a current subscription.
+  billingInterval String? @map("billing_interval")
   billingCancelAtPeriodEnd Boolean? @map("billing_cancel_at_period_end")
   billingCancelAt DateTime? @map("billing_cancel_at") @db.Timestamptz(3)
   billingVerifiedAt DateTime? @map("billing_verified_at") @db.Timestamptz(3)

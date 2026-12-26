@@ -533,6 +533,12 @@ export const ERROR_RULES: Record<string, ErrorRule> = {
     serverSays: true,
     message: "You already have a paid plan.",
   },
+  checkout_unavailable: {
+    kind: "server",
+    action: "retry",
+    serverSays: true,
+    message: "Checkout couldn’t be opened. Try again in a moment.",
+  },
   plan_unavailable: {
     kind: "conflict",
     action: "inline",

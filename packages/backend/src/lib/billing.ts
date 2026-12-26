@@ -1,6 +1,8 @@
 import Stripe from "stripe";
+import type { Prisma } from "@mokara/db/prisma/generated/client";
 import { prisma } from "../db.ts";
 import { billingConfigured, env } from "../env.ts";
+import { dbErrorInfo } from "./db-error.ts";
 import { log } from "./logger.ts";
 import { applyPlanChange } from "./plan-enforcement.ts";
 import {
@@ -292,8 +294,20 @@ export async function applySubscriptionById(subscriptionId: string): Promise<str
       log.warn("billing: subscription matches no user — ignored");
       return null;
     }
-    await applySubscription(userId, sub);
-    await recordBillingAttempt(userId, "webhook", subscriptionWarning(sub));
+    const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { stripeCustomerId: true },
+    });
+    let warning: string | null;
+    if (user?.stripeCustomerId === customerId) {
+      // Look at all of them: news about an old subscription must not end a newer one.
+      warning = await reconcileBillingForUser(userId, customerId, sub);
+    } else {
+      await applySubscription(userId, sub);
+      warning = subscriptionWarning(sub);
+    }
+    await recordBillingAttempt(userId, "webhook", warning);
     return userId;
   } catch (error) {
     await recordBillingAttempt(userId, "webhook", billingFailureCode(error)).catch(() =>
@@ -329,26 +343,49 @@ export async function syncBillingForUser(
   }
 }
 
-async function reconcileBillingForUser(userId: string, customerId: string): Promise<string | null> {
-  let page = await stripeClient().subscriptions.list({
-    customer: customerId,
-    status: "all",
-    limit: 100,
-  });
-  const subscriptions = [...page.data];
+/** Paid for, or still waiting for a payment. */
+const PAYING = new Set<Stripe.Subscription.Status>(["active", "trialing", "past_due", "unpaid"]);
+const ENDED = new Set<Stripe.Subscription.Status>(["canceled", "incomplete_expired"]);
+
+/** A customer's Mokara subscriptions, newest first. This account sells other products too. */
+async function mokaraSubscriptions(customerId: string): Promise<Stripe.Subscription[]> {
+  const subscriptions: Stripe.Subscription[] = [];
   const cursors = new Set<string>();
-  while (page.has_more) {
-    const cursor = page.data.at(-1)?.id;
-    if (!cursor || cursors.has(cursor)) throw new Error("Invalid billing pagination");
-    cursors.add(cursor);
-    page = await stripeClient().subscriptions.list({
+  let cursor: string | undefined;
+  while (true) {
+    const page = await stripeClient().subscriptions.list({
       customer: customerId,
       status: "all",
       limit: 100,
-      starting_after: cursor,
+      ...(cursor ? { starting_after: cursor } : {}),
     });
     subscriptions.push(...page.data);
+    if (!page.has_more) break;
+    cursor = page.data.at(-1)?.id;
+    if (!cursor || cursors.has(cursor)) throw new Error("Invalid billing pagination");
+    cursors.add(cursor);
   }
+  return subscriptions.filter(isMokaraSubscription);
+}
+
+/** Checkout puts the user on every subscription it sells. */
+function isMokaraSubscription(sub: Stripe.Subscription): boolean {
+  return Boolean(sub.metadata["user_id"]) || planForSubscription(sub) !== null;
+}
+
+/** `changed` is the subscription an update was about, in case the list is a moment behind. */
+async function reconcileBillingForUser(
+  userId: string,
+  customerId: string,
+  changed?: Stripe.Subscription
+): Promise<string | null> {
+  const subscriptions = await mokaraSubscriptions(customerId);
+  if (
+    changed &&
+    isMokaraSubscription(changed) &&
+    !subscriptions.some((sub) => sub.id === changed.id)
+  )
+    subscriptions.unshift(changed);
   // A customer with NO subscription at all has nothing to reconcile, and that
   // state is routine rather than rare: starting a checkout persists the customer
   // (routes/billing.ts) whether or not anyone ever pays, so an abandoned Stripe
@@ -379,6 +416,9 @@ async function reconcileBillingForUser(userId: string, customerId: string): Prom
     subscriptions.find((s) => s.status === "unpaid");
   if (live) {
     await applySubscription(userId, live);
+    // Checkout prevents this. If it exists anyway, an admin has to refund one.
+    if (subscriptions.filter((sub) => PAYING.has(sub.status)).length > 1)
+      return "billing_duplicate_subscriptions";
     return subscriptionWarning(live);
   }
   // Preserve the existing free-plan fallthrough while recording the newest
@@ -389,8 +429,8 @@ async function reconcileBillingForUser(userId: string, customerId: string): Prom
 }
 
 /** Create-or-reuse the customer; the id is persisted the first time. */
-export async function ensureStripeCustomer(userId: string): Promise<string> {
-  const user = await prisma.user.findUnique({
+async function ensureStripeCustomer(tx: Prisma.TransactionClient, userId: string): Promise<string> {
+  const user = await tx.user.findUnique({
     where: { id: userId },
     select: { stripeCustomerId: true, displayName: true, username: true },
   });
@@ -400,12 +440,78 @@ export async function ensureStripeCustomer(userId: string): Promise<string> {
     name: user.displayName ?? user.username,
     metadata: { user_id: userId },
   });
-  await prisma.user.update({ where: { id: userId }, data: { stripeCustomerId: customer.id } });
+  await tx.user.update({ where: { id: userId }, data: { stripeCustomerId: customer.id } });
   return customer.id;
 }
 
+/** Close checkout pages this person left open, so only the newest can be paid. */
+async function closeOpenCheckouts(userId: string, customerId: string): Promise<void> {
+  const open = await stripeClient().checkout.sessions.list({
+    customer: customerId,
+    status: "open",
+    limit: 100,
+  });
+  for (const session of open.data) {
+    if (session.metadata?.["user_id"] !== userId) continue;
+    try {
+      await stripeClient().checkout.sessions.expire(session.id);
+    } catch (error) {
+      // Paid at this very moment: its subscription is found next. Still open means
+      // it could be paid later, so stop here.
+      const now = await stripeClient().checkout.sessions.retrieve(session.id);
+      if (now.status === "open") throw error;
+    }
+  }
+}
+
+/**
+ * Where the customer goes to pay: checkout, or the billing page when Stripe
+ * already has a subscription that has not ended. Returns null when Stripe cannot
+ * answer or another click is being handled, because guessing could leave someone
+ * paying twice.
+ *
+ * Stripe decides, not `users.plan`: an operator grant never stops someone from
+ * paying, and an update that has not arrived yet never sells a second plan.
+ */
+export async function startCheckout(input: {
+  userId: string;
+  teamId: string;
+  priceId: string;
+  origin: string;
+}): Promise<string | null> {
+  const open = async (tx: Prisma.TransactionClient): Promise<string | null> => {
+    // One at a time per person, so two clicks cannot both see "no subscription".
+    // The second is turned away, not queued: a queue would hold database connections.
+    const [lock] = await tx.$queryRaw<{ locked: boolean }[]>`
+      SELECT pg_try_advisory_xact_lock(hashtext(${"checkout:" + input.userId})) AS locked`;
+    if (!lock?.locked) return null;
+    try {
+      const customerId = await ensureStripeCustomer(tx, input.userId);
+      // Close first, then look: anything paid until now is in the list.
+      await closeOpenCheckouts(input.userId, customerId);
+      const subscriptions = await mokaraSubscriptions(customerId);
+      if (subscriptions.some((sub) => !ENDED.has(sub.status)))
+        return await createPortalSession(customerId, input.origin);
+      return await createCheckoutSession({ ...input, customerId });
+    } catch (error) {
+      // Caught in here so a customer created above is still saved.
+      if (!(error instanceof Stripe.errors.StripeError)) throw error;
+      log.warn(`billing: checkout not opened — ${billingFailureCode(error)}`);
+      return null;
+    }
+  };
+  try {
+    return await prisma.$transaction(open, { isolationLevel: "ReadCommitted", timeout: 30_000 });
+  } catch (error) {
+    // Stripe took too long. A page made after this is never handed out.
+    if (dbErrorInfo(error).code !== "P2028") throw error;
+    log.warn("billing: checkout not opened — timed out");
+    return null;
+  }
+}
+
 /** Hosted Checkout in subscription mode. Returns the redirect URL; grants nothing. */
-export async function createCheckoutSession(input: {
+async function createCheckoutSession(input: {
   userId: string;
   teamId: string;
   customerId: string;

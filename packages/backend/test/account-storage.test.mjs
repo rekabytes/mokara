@@ -145,11 +145,10 @@ mock.module("../src/lib/billing.ts", {
   namedExports: {
     ...Object.fromEntries(
       [
-        "createCheckoutSession",
         "createPortalSession",
-        "ensureStripeCustomer",
         "handleStripeEvent",
         "priceIdFor",
+        "startCheckout",
         "stripeClient",
         "syncBillingForUser",
       ].map((name) => [name, async () => {}])

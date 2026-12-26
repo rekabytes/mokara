@@ -171,6 +171,11 @@ export const PRICING_QUESTIONS: SiteQuestion[] = [
       "No. It’s on every plan, with no limit on websites, tests or runs. Your agent runs the tests in its own browser, and the screenshots count toward your storage. When storage is full, new screenshots can’t be saved until you free some space or upgrade.",
   },
   {
+    question: "How does the free month work?",
+    answer:
+      "Choose Starter or Pro and add a card. You pay nothing for 30 days, then Stripe charges the plan’s price. If you cancel before the 30 days are over, you pay nothing and your account moves to Free. Each account gets one free month.",
+  },
+  {
     question: "Can I cancel whenever I want?",
     answer:
       "Yes. You can cancel, change your card and download invoices in Stripe’s customer portal. You don’t need to email us.",
@@ -178,7 +183,7 @@ export const PRICING_QUESTIONS: SiteQuestion[] = [
   {
     question: "How do I upgrade?",
     answer:
-      "Open Settings, then Plan & billing. The workspace leader checks out there, and the plan starts as soon as the payment clears.",
+      "Open Settings, then Plan. Choose Starter or Pro and add your card on Stripe’s page. The plan starts right away.",
   },
   {
     question: "How can I pay, and why in dollars?",
@@ -197,6 +202,6 @@ export const PRICING_QUESTIONS: SiteQuestion[] = [
   {
     question: "Can I pay yearly?",
     answer:
-      "Yes, for Starter and Pro. A year costs the same as ten months, so two months are free. Choose yearly when you upgrade in Settings.",
+      "Yes, for Starter and Pro. A year costs the same as ten months, so two months are free. You can choose yearly here or in Settings.",
   },
 ];

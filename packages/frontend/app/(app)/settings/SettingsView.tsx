@@ -58,7 +58,7 @@ export function SettingsView({
   const [dialog, setDialog] = useState<AgentDialog | null>(null);
 
   const devices = useSettingsDevices({ run, clearError });
-  const billing = useSettingsBilling({ run, clearError, containers });
+  const billing = useSettingsBilling({ run, clearError, containers, start: arrival?.start });
   const github = useGitHub();
   const agents = useAgents();
   const agent = tab === "agents" ? agents.list?.find((row) => row.id === agentId) : undefined;

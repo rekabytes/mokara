@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useState, useRef, type FormEvent } from "react";
 import { authReturnPath } from "@/lib/auth-return-path";
+import { priceText, startChoice } from "@/lib/plan-choice";
 import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { manualError } from "@/lib/errors";
@@ -25,6 +26,7 @@ export default function SignupPage() {
 
 function SignupForm() {
   const search = useSearchParams();
+  const start = startChoice(search.get("from"));
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
@@ -86,7 +88,14 @@ function SignupForm() {
     <AuthLayout
       mode="signup"
       title={step.open ? "Choose a username" : "Create your account"}
-      description={step.open ? "It’s how teammates find you." : "Choose how you want to sign up."}
+      start={start}
+      description={
+        step.open
+          ? "It’s how teammates find you."
+          : start
+            ? `Next, you’ll add a card on Stripe. $0 today, then ${priceText(start)} after 30 days.`
+            : "Choose how you want to sign up."
+      }
       back={
         step.open
           ? {

@@ -25,6 +25,7 @@ import {
   PLAN_IDS,
   publicCap,
   supportLimits as planSupportLimits,
+  trialState,
   type PlanLimits,
 } from "../lib/plans.ts";
 import { supportLimits } from "../lib/support.ts";
@@ -79,6 +80,9 @@ billingRoutes.get("/me/billing", async (c) => {
       periodEnd: true,
       graceUntil: true,
       billingInterval: true,
+      billingStatus: true,
+      billingCancelAtPeriodEnd: true,
+      billingCancelAt: true,
       stripeCustomerId: true,
     },
   });
@@ -102,6 +106,8 @@ billingRoutes.get("/me/billing", async (c) => {
       user.graceUntil && user.planOverride === null ? user.graceUntil.toISOString() : null,
     billing_interval: user.billingInterval,
     purchase_options: purchaseOptions(),
+    // The one free month: still to use, running, or running and already canceled.
+    trial: billingConfigured ? trialState(user) : null,
     storage: { scope: "account", used_bytes: storageUsed },
     people: {
       scope: memberScopeForOwner(user),

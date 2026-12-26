@@ -691,16 +691,19 @@ test("billing interval and purchase options are validated and optional", async (
   assert.equal((await api.getBilling()).purchase_options, undefined);
   const added = {
     billing_interval: "yearly",
+    trial: "available",
     purchase_options: { starter: { monthly: true, yearly: false } },
   };
   response = { ...legacy, ...added };
   const billing = await api.getBilling();
   assert.equal(billing.billing_interval, "yearly");
+  assert.equal(billing.trial, "available");
   assert.deepEqual(billing.purchase_options, added.purchase_options);
   response = { ...legacy, billing_interval: null };
   assert.equal((await api.getBilling()).billing_interval, null);
   for (const bad of [
     { billing_interval: "weekly" },
+    { trial: "used" },
     { purchase_options: { starter: { monthly: "yes", yearly: false } } },
     { purchase_options: { starter: { monthly: true } } },
   ]) {

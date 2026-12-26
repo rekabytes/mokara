@@ -82,20 +82,20 @@ Annual toggle (2 months free) agreed as a later addition, not launch-blocking.
   read/write; only _new_ member joins are blocked until back under the cap.
   Data is never removed by a downgrade.
 
-What happens to each limit after a downgrade. The two pauses depend on
-[#120](https://github.com/rekabytes/mokara/issues/120) and
-[#121](https://github.com/rekabytes/mokara/issues/121), and must ship with them:
+What happens to each limit after a downgrade
+([#120](https://github.com/rekabytes/mokara/issues/120) and
+[#121](https://github.com/rekabytes/mokara/issues/121) added the two pauses):
 
-| Limit                      | After a downgrade                                                                                                           |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| People                     | Everyone already in stays. Nobody new can join until the account is back under the limit.                                   |
-| Team workspaces            | Existing workspaces keep working. New ones are blocked.                                                                     |
-| Storage                    | Existing files can still be downloaded. New uploads are blocked while over the limit.                                       |
-| Largest file               | Existing files stay. The smaller limit applies to new uploads.                                                              |
-| Active GitHub repositories | Extras are paused. The most recently synced stay active, and people can choose others. An upgrade restores the paused ones. |
-| Support websites           | Extras are paused. The oldest stay on, and the owner can choose others. An upgrade restores the paused ones.                |
-| Support tickets each month | The smaller limit applies straight away. Existing tickets stay and can still be answered.                                   |
-| Website testing            | No change. New screenshots need free storage.                                                                               |
+| Limit                      | After a downgrade                                                                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| People                     | Everyone already in stays. Nobody new can join until the account is back under the limit.                                                           |
+| Team workspaces            | Existing workspaces keep working. New ones are blocked.                                                                                             |
+| Storage                    | Existing files can still be downloaded. New uploads are blocked while over the limit.                                                               |
+| Largest file               | Existing files stay. The smaller limit applies to new uploads.                                                                                      |
+| Active GitHub repositories | Extras are paused. The most recently synced stay active, and people can choose others. An upgrade restores the paused ones.                         |
+| Support websites           | Extras are paused. The oldest stay on, and the owner can choose others. Free includes none, so all are paused. An upgrade restores the paused ones. |
+| Support tickets each month | The smaller limit applies straight away. Existing tickets stay and can still be answered.                                                           |
+| Website testing            | No change. New screenshots need free storage.                                                                                                       |
 
 A cancelled subscription keeps its plan until the paid period ends.
 Self-hosted Mokara has no plans, so nothing is paused.

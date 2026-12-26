@@ -1,20 +1,9 @@
 // The numbers on the Plan tab come from the API, which enforces the same ones.
-// Prices and the "Priority support" row don't, because no endpoint carries them.
-// Keep them equal to the pricing page and to Stripe.
+// Prices (lib/plan-choice.ts) and the "Priority support" row don't, because no
+// endpoint carries them. Keep them equal to the pricing page and to Stripe.
 import type { BillingInfo, PlanCaps } from "@/lib/api";
+import { priceText, type BillingInterval, type PaidPlan, type PlanChoice } from "@/lib/plan-choice";
 import { fullDay } from "./settings-model";
-
-export type PaidPlan = "starter" | "pro";
-export type BillingInterval = "monthly" | "yearly";
-export type PlanChoice = { plan: PaidPlan; interval: BillingInterval };
-
-const MONTHLY_USD: Record<PaidPlan, number> = { starter: 4, pro: 15 };
-
-/** A year costs ten months. */
-export function priceText({ plan, interval }: PlanChoice): string {
-  const usd = MONTHLY_USD[plan];
-  return interval === "yearly" ? `$${usd * 10} a year` : `$${usd} a month`;
-}
 
 /** What can be bought here. A server too old to say sells Starter monthly. */
 export function planChoices(options: BillingInfo["purchase_options"]): PlanChoice[] {
@@ -74,7 +63,15 @@ export function paymentNote(plan: string, graceUntil: string) {
 }
 
 export function planNote(billing: BillingInfo) {
-  if (billing.period_end) return `Renews on ${fullDay(billing.period_end)}`;
+  if (billing.period_end) {
+    const day = fullDay(billing.period_end);
+    if (billing.trial === "canceled") return `Free until ${day}. You won’t be charged.`;
+    if (billing.trial !== "active") return `Renews on ${day}`;
+    const { plan, billing_interval: interval } = billing;
+    return (plan === "starter" || plan === "pro") && interval
+      ? `Free until ${day}, then ${priceText({ plan, interval })}`
+      : `Free until ${day}`;
+  }
   return billing.plan === "free" && !billing.grace_until ? "No card needed" : null;
 }
 

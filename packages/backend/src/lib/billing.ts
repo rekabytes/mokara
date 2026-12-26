@@ -39,6 +39,9 @@ import {
 //   anything else      → free, billing fields cleared. Data is never
 //                        deleted — over-cap state just freezes (§3).
 
+/** The first paid plan an account ever starts is free for this long. */
+export const TRIAL_DAYS = 30;
+
 /** Paid features survive this long into a failed-payment recovery. */
 const GRACE_DAYS = 7;
 
@@ -492,7 +495,9 @@ export async function startCheckout(input: {
       const subscriptions = await mokaraSubscriptions(customerId);
       if (subscriptions.some((sub) => !ENDED.has(sub.status)))
         return await createPortalSession(customerId, input.origin);
-      return await createCheckoutSession({ ...input, customerId });
+      // Any earlier subscription, ended or not, has used up the free month.
+      const trial = subscriptions.length === 0;
+      return await createCheckoutSession({ ...input, customerId, trial });
     } catch (error) {
       // Caught in here so a customer created above is still saved.
       if (!(error instanceof Stripe.errors.StripeError)) throw error;
@@ -518,6 +523,7 @@ async function createCheckoutSession(input: {
   /** From priceIdFor, never from the browser. */
   priceId: string;
   origin: string;
+  trial: boolean;
 }): Promise<string> {
   const session = await stripeClient().checkout.sessions.create({
     mode: "subscription",
@@ -526,8 +532,11 @@ async function createCheckoutSession(input: {
     line_items: [{ price: input.priceId, quantity: 1 }],
     // Both hashes carry the user so either webhook path can resolve them.
     metadata: { user_id: input.userId, team_id: input.teamId },
+    // A card is still required, so the plan carries on after the free month.
+    payment_method_collection: "always",
     subscription_data: {
       metadata: { user_id: input.userId, team_id: input.teamId, people_policy: "account" },
+      ...(input.trial ? { trial_period_days: TRIAL_DAYS } : {}),
     },
     success_url: `${input.origin}/settings?checkout=success`,
     cancel_url: `${input.origin}/settings`,

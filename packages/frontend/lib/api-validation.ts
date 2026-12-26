@@ -188,6 +188,7 @@ export const billingSchema = z.object({
   period_end: z.string().nullable(),
   grace_until: z.string().nullable(),
   billing_interval: z.enum(["monthly", "yearly"]).nullable().optional(),
+  trial: z.enum(["available", "active", "canceled"]).nullable().optional(),
   purchase_options: z
     .record(z.string(), z.object({ monthly: z.boolean(), yearly: z.boolean() }))
     .optional(),

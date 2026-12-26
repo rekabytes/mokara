@@ -5,6 +5,7 @@ import { Status, type SiteStatus } from "@/components/site/SiteMarks";
 import { SiteIcon } from "@/components/site/SiteIcons";
 import { SiteMark } from "@/components/site/SiteMark";
 import { FREE_CAPACITY } from "@/lib/free-plan";
+import type { PlanChoice } from "@/lib/plan-choice";
 
 const TASKS: { title: string; status: SiteStatus; due: string }[] = [
   { title: "Audit design tokens", status: "going", due: "Today" },
@@ -38,6 +39,7 @@ export function AuthLayout({
   back,
   children,
   alternateHref,
+  start,
 }: {
   title: string;
   description?: string;
@@ -46,6 +48,8 @@ export function AuthLayout({
   back?: { label: string; onClick: () => void; disabled?: boolean };
   children: ReactNode;
   alternateHref?: string;
+  /** Signing up to start this paid plan's free month. */
+  start?: PlanChoice | null;
 }) {
   const copy = MODES[mode];
   return (
@@ -66,7 +70,13 @@ export function AuthLayout({
         </div>
       </header>
       <main className="auth-main site-wrap">
-        {mode === "login" ? <LoginAside /> : <SignupAside />}
+        {mode === "login" ? (
+          <LoginAside />
+        ) : start ? (
+          <FreeMonthAside plan={start.plan} />
+        ) : (
+          <SignupAside />
+        )}
         <section className="auth-card" aria-labelledby="auth-heading">
           {back && (
             <button
@@ -112,6 +122,18 @@ function LoginAside() {
           ))}
         </ul>
       </div>
+    </aside>
+  );
+}
+
+function FreeMonthAside({ plan }: { plan: PlanChoice["plan"] }) {
+  return (
+    <aside className="auth-aside">
+      <h2>
+        {plan === "pro" ? "Pro" : "Starter"},
+        <br />1 month free.
+      </h2>
+      <p>Cancel in the first 30 days and you pay nothing. Your account stays, on the Free plan.</p>
     </aside>
   );
 }

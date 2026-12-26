@@ -183,7 +183,7 @@ const { teamRoutes } = await import("../src/routes/teams.ts");
 const { billingRoutes } = await import("../src/routes/billing.ts");
 const { usedBytesOfOwner, storageAccountForTeam, storageUploadDenial } =
   await import("../src/lib/quota.ts");
-const { UNLIMITED } = await import("../src/lib/plans.ts");
+const { UNLIMITED, trialState } = await import("../src/lib/plans.ts");
 const { MULTIPART_OVERHEAD_BYTES } = await import("../src/lib/upload-body.ts");
 const app = new Hono();
 app.use("*", async (c, next) => {
@@ -417,6 +417,23 @@ test("billing reports the signed-in account own usage without including other ow
     ["pro", 10, 3, 500],
     ["ultra", 25, 10, 2000],
   ]);
+});
+test("the free month is offered once, and says when it is running or canceled", () => {
+  const user = {
+    stripeCustomerId: "cus_1",
+    billingStatus: null,
+    billingCancelAtPeriodEnd: false,
+    billingCancelAt: null,
+  };
+  assert.equal(trialState({ ...user, stripeCustomerId: null }), "available");
+  assert.equal(trialState({ ...user, billingStatus: "none" }), "available"); // opened checkout only
+  assert.equal(trialState(user), null); // not checked with Stripe yet
+  assert.equal(trialState({ ...user, billingStatus: "canceled" }), null);
+  assert.equal(trialState({ ...user, billingStatus: "active" }), null);
+  const running = { ...user, billingStatus: "trialing" };
+  assert.equal(trialState(running), "active");
+  assert.equal(trialState({ ...running, billingCancelAtPeriodEnd: true }), "canceled");
+  assert.equal(trialState({ ...running, billingCancelAt: new Date() }), "canceled");
 });
 test("workspace membership, uploader deletion and owner logo permissions remain enforced", async () => {
   state.member = false;

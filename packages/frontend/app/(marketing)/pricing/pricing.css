@@ -65,6 +65,14 @@
     color: var(--site-faint);
     font-size: 0.97rem;
   }
+  .site-plan .site-yearly {
+    margin-top: 14px;
+    padding-block: 4px;
+    font-size: 0.94rem;
+    text-align: center;
+    text-underline-offset: 3px;
+    text-decoration: underline;
+  }
   .site-plan dl {
     margin: 30px 0 0;
   }

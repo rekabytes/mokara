@@ -37,7 +37,7 @@ function advice(index: number): [string, string] {
   if (plan.monthlyUsd === 0) return ["Free fits.", "You can stay on it as long as you like."];
   return [
     `${plan.name} fits.`,
-    `It’s $${plan.monthlyUsd} a month in total, whether you’re four or eight.`,
+    `It’s $${plan.monthlyUsd} a month in total, for up to ${plan.people} people.`,
   ];
 }
 

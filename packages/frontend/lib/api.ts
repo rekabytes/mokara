@@ -722,8 +722,14 @@ export const api = {
   getBilling: (signal?: AbortSignal) => req(billingSchema, "/me/billing", { signal }),
   // Checkout/portal return a Stripe-hosted URL to navigate to; the redirect
   // grants nothing (the webhook + sync do), so a failed click is harmless.
-  startCheckout: (teamId: string) =>
-    req(navigationSchema, `/teams/${teamId}/billing/checkout`, { method: "POST" }),
+  startCheckout: (
+    teamId: string,
+    choice: { plan: "starter" | "pro"; interval: "monthly" | "yearly" }
+  ) =>
+    req(navigationSchema, `/teams/${teamId}/billing/checkout`, {
+      method: "POST",
+      body: JSON.stringify(choice),
+    }),
   billingPortal: () => req(navigationSchema, "/me/billing/portal", { method: "POST" }),
   // Re-reads this user's subscriptions server-side — the settings tile calls
   // it on mount so a checkout return lands the plan even where the webhook

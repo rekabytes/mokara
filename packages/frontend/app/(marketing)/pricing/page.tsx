@@ -64,8 +64,7 @@ export default async function PricingPage() {
           </SiteIntro>
           <PlanFinder />
           <p className="site-fine">
-            Pro and Ultra aren’t open for signup yet. Their prices are here so you know what to
-            expect.
+            Ultra isn’t open for signup yet. Its price is here so you know what to expect.
           </p>
         </div>
       </section>

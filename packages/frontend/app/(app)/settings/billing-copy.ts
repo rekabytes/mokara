@@ -1,10 +1,46 @@
 // The numbers on the Plan tab come from the API, which enforces the same ones.
-// Two things don't: STARTER_PRICE and the two "Starter adds" rows, because no
-// endpoint carries prices or perks. Keep them equal to the pricing page.
+// Prices and the "Priority support" row don't, because no endpoint carries them.
+// Keep them equal to the pricing page and to Stripe.
 import type { BillingInfo, PlanCaps } from "@/lib/api";
 import { fullDay } from "./settings-model";
 
-export const STARTER_PRICE = "$4";
+export type PaidPlan = "starter" | "pro";
+export type BillingInterval = "monthly" | "yearly";
+export type PlanChoice = { plan: PaidPlan; interval: BillingInterval };
+
+const MONTHLY_USD: Record<PaidPlan, number> = { starter: 4, pro: 15 };
+
+/** A year costs ten months. */
+export function priceText({ plan, interval }: PlanChoice): string {
+  const usd = MONTHLY_USD[plan];
+  return interval === "yearly" ? `$${usd * 10} a year` : `$${usd} a month`;
+}
+
+/** What can be bought here. A server too old to say sells Starter monthly. */
+export function planChoices(options: BillingInfo["purchase_options"]): PlanChoice[] {
+  if (!options) return [{ plan: "starter", interval: "monthly" }];
+  const plans: PaidPlan[] = ["starter", "pro"];
+  const intervals: BillingInterval[] = ["monthly", "yearly"];
+  return plans.flatMap((plan) =>
+    intervals
+      .filter((interval) => options[plan]?.[interval])
+      .map((interval) => ({ plan, interval }))
+  );
+}
+
+/** The choice to show after picking a plan or an interval, if it can be bought. */
+export function pickChoice(
+  choices: PlanChoice[],
+  current: PlanChoice,
+  change: Partial<PlanChoice>
+): PlanChoice {
+  const wanted = { ...current, ...change };
+  return (
+    choices.find((c) => c.plan === wanted.plan && c.interval === wanted.interval) ??
+    choices.find((c) => (change.plan ? c.plan === change.plan : c.interval === change.interval)) ??
+    current
+  );
+}
 
 export function capWord(plan: string): string {
   return plan.charAt(0).toUpperCase() + plan.slice(1);
@@ -42,15 +78,21 @@ export function planNote(billing: BillingInfo) {
   return billing.plan === "free" && !billing.grace_until ? "No card needed" : null;
 }
 
-export function starterRows(plans: BillingInfo["plans"]): [string, string, string][] {
-  const { free, starter } = plans as Partial<Record<string, PlanCaps>>;
-  if (!free || !starter) return [];
-  return [
-    ["People", `${capNum(free.members)} per workspace`, `${capNum(starter.members)} in total`],
-    ["Teams you own", capNum(free.teams), capNum(starter.teams)],
-    ["Storage", bytesText(free.storage_bytes), bytesText(starter.storage_bytes)],
-    ["Largest file", bytesText(free.file_bytes), bytesText(starter.file_bytes)],
-    ["Support form for customers", "No", "1 website"],
-    ["Priority support", "No", "Yes"],
+export function planRows(plans: BillingInfo["plans"], plan: PaidPlan): [string, string, string][] {
+  const { free, [plan]: paid } = plans as Partial<Record<string, PlanCaps>>;
+  if (!free || !paid) return [];
+  const rows: [string, string, string][] = [
+    ["People", `${capNum(free.members)} per workspace`, `${capNum(paid.members)} in total`],
+    ["Teams you own", capNum(free.teams), capNum(paid.teams)],
+    ["Storage", bytesText(free.storage_bytes), bytesText(paid.storage_bytes)],
+    ["Largest file", bytesText(free.file_bytes), bytesText(paid.file_bytes)],
   ];
+  const { github_repositories: freeRepos = null } = free;
+  const { github_repositories: repos = null, support_sites: sites = null } = paid;
+  if (freeRepos !== null && repos !== null && repos !== freeRepos)
+    rows.push(["Active GitHub repositories", capNum(freeRepos), capNum(repos)]);
+  if (sites)
+    rows.push(["Support form for customers", "No", `${sites} website${sites === 1 ? "" : "s"}`]);
+  rows.push(["Priority support", "No", "Yes"]);
+  return rows;
 }

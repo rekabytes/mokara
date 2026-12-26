@@ -3,10 +3,12 @@ import type Stripe from "stripe";
 import { prisma } from "../db.ts";
 import { billingConfigured, checkoutConfigured, env } from "../env.ts";
 import {
-  createCheckoutSession,
   createPortalSession,
-  ensureStripeCustomer,
   handleStripeEvent,
+  openPlanChange,
+  priceIdFor,
+  purchaseOptions,
+  startCheckout,
   stripeClient,
   syncBillingForUser,
 } from "../lib/billing.ts";
@@ -27,6 +29,7 @@ import {
 } from "../lib/plans.ts";
 import { supportLimits } from "../lib/support.ts";
 import { getTeamRole } from "../lib/team-membership.ts";
+import { checkoutSchema } from "../lib/validation.ts";
 import type { Vars } from "../middleware/auth.ts";
 
 // PRD-11 Phase 2 routes. Two apps because the webhook is the one billing
@@ -75,6 +78,7 @@ billingRoutes.get("/me/billing", async (c) => {
       peoplePolicy: true,
       periodEnd: true,
       graceUntil: true,
+      billingInterval: true,
       stripeCustomerId: true,
     },
   });
@@ -92,7 +96,12 @@ billingRoutes.get("/me/billing", async (c) => {
     checkout_configured: checkoutConfigured,
     has_subscription: user.stripeCustomerId !== null,
     period_end: user.periodEnd ? user.periodEnd.toISOString() : null,
-    grace_until: user.graceUntil ? user.graceUntil.toISOString() : null,
+    // An operator grant stays on whatever happens to the payment, so there is
+    // no date to warn about.
+    grace_until:
+      user.graceUntil && user.planOverride === null ? user.graceUntil.toISOString() : null,
+    billing_interval: user.billingInterval,
+    purchase_options: purchaseOptions(),
     storage: { scope: "account", used_bytes: storageUsed },
     people: {
       scope: memberScopeForOwner(user),
@@ -110,18 +119,55 @@ billingRoutes.get("/me/billing", async (c) => {
     plans: Object.fromEntries(
       PLAN_IDS.map((id) => [
         id,
-        planCaps(limitsFor(id), planSupportLimits({ plan: id, planOverride: null })),
+        planCaps(
+          limitsFor(id),
+          planSupportLimits({ plan: id, planOverride: null, graceUntil: null })
+        ),
       ])
     ),
   });
 });
 
-// POST /teams/:id/billing/checkout — leader-only, per PRD §2.2. Returns the
-// Stripe-hosted redirect; grants NOTHING (the webhook / sync do that).
+type Choice = Pick<Parameters<typeof openPlanChange>[0], "plan" | "interval" | "priceId">;
+type Refusal = { status: 400 | 409; error: string; message: string };
+
+/** The plan and interval in a request body, with the server's own price for them. */
+function readChoice(body: string): Choice | Refusal {
+  let value: unknown;
+  try {
+    value = JSON.parse(body);
+  } catch {
+    // Not JSON: the schema refuses it below.
+  }
+  const parsed = checkoutSchema.safeParse(value);
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message ?? "Choose a plan and how often to pay.";
+    return { status: 400, error: "invalid_input", message };
+  }
+  const { plan, interval } = parsed.data;
+  if (plan === "ultra")
+    return { status: 409, error: "plan_unavailable", message: "Ultra isn’t available yet." };
+  const priceId = priceIdFor(plan, interval);
+  if (priceId) return { plan, interval, priceId };
+  const name = plan === "pro" ? "Pro" : "Starter";
+  return {
+    status: 409,
+    error: "plan_unavailable",
+    message: `${name} isn’t available with ${interval} billing yet.`,
+  };
+}
+
+/** The web app's Upgrade button sends no body, which means this. */
+const STARTER_MONTHLY = JSON.stringify({ plan: "starter", interval: "monthly" });
+
+// POST /teams/:id/billing/checkout — leader-only, per PRD §2.2. Takes a plan and
+// an interval; the price comes from the server's own settings. Returns the
+// Stripe-hosted redirect, which is the billing page for someone who already has a
+// subscription; grants NOTHING (the webhook / sync do that).
 billingRoutes.post("/teams/:id/billing/checkout", async (c) => {
   const userId = c.get("userId");
   const teamId = c.req.param("id")!;
-  if (!checkoutConfigured) {
+  if (!billingConfigured) {
     return c.json(
       { error: "billing_not_configured", message: "billing is not enabled on this instance" },
       409
@@ -134,37 +180,25 @@ billingRoutes.post("/teams/:id/billing/checkout", async (c) => {
   if (role !== "owner") {
     return c.json({ error: "owner_only", message: "only the workspace leader can subscribe" }, 403);
   }
-  const me = await prisma.user.findUnique({ where: { id: userId }, select: { plan: true } });
-  if (!me) {
-    return c.json({ error: "not_found", message: "user not found" }, 404);
-  }
-  // One subscription per payer: an upgrade or cancellation goes through the
-  // portal, not a second checkout.
-  //
-  // Reads `users.plan` — Stripe's column — and NOT effectivePlan, deliberately:
-  // an operator grant must never lock someone out of paying. A comped account
-  // has plan 'free' plus an override, so it can still start a checkout; if it
-  // completes, the subscription retires the grant (lib/billing.ts).
-  if (me.plan !== "free") {
+  const choice = readChoice((await c.req.text()) || STARTER_MONTHLY);
+  if ("error" in choice)
+    return c.json({ error: choice.error, message: choice.message }, choice.status);
+  const { priceId } = choice;
+  const url = await startCheckout({ userId, teamId, priceId, origin: publicOrigin(c) });
+  if (!url) {
     return c.json(
       {
-        error: "already_subscribed",
-        message: "you already have a paid plan — change or cancel it from the billing portal",
+        error: "checkout_unavailable",
+        message: "Checkout couldn’t be opened, so nothing was charged. Try again in a moment.",
       },
-      409
+      503
     );
   }
-  const customerId = await ensureStripeCustomer(userId);
-  const url = await createCheckoutSession({
-    userId,
-    teamId,
-    customerId,
-    origin: publicOrigin(c),
-  });
   return c.json({ url });
 });
 
 // POST /me/billing/portal — Stripe-hosted manage/cancel/change-card page.
+// With a plan and an interval in the body, it opens ready to confirm that change.
 billingRoutes.post("/me/billing/portal", async (c) => {
   const userId = c.get("userId");
   if (!billingConfigured) {
@@ -173,6 +207,10 @@ billingRoutes.post("/me/billing/portal", async (c) => {
       409
     );
   }
+  const body = await c.req.text();
+  const choice = body ? readChoice(body) : null;
+  if (choice && "error" in choice)
+    return c.json({ error: choice.error, message: choice.message }, choice.status);
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { stripeCustomerId: true },
@@ -183,8 +221,35 @@ billingRoutes.post("/me/billing/portal", async (c) => {
       409
     );
   }
-  const url = await createPortalSession(user.stripeCustomerId, publicOrigin(c));
-  return c.json({ url });
+  const customerId = user.stripeCustomerId;
+  const origin = publicOrigin(c);
+  if (!choice) return c.json({ url: await createPortalSession(customerId, origin) });
+  const change = await openPlanChange({ customerId, origin, ...choice });
+  if ("url" in change) return c.json({ url: change.url });
+  switch (change.refused) {
+    case "no_subscription":
+      return c.json(
+        { error: "no_subscription", message: "Choose a plan to subscribe first." },
+        409
+      );
+    case "two_steps":
+      return c.json(
+        {
+          error: "plan_change_two_steps",
+          message: "Change the plan first, then switch between monthly and yearly.",
+        },
+        409
+      );
+    case "unavailable":
+      return c.json(
+        {
+          error: "plan_change_unavailable",
+          message:
+            "The billing page couldn’t be opened, so nothing changed. Try again in a moment.",
+        },
+        503
+      );
+  }
 });
 
 // POST /me/billing/sync — the webhook's understudy. The settings tile calls

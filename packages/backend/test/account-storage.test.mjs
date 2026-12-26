@@ -142,16 +142,20 @@ mock.module("../src/lib/plan-enforcement.ts", {
 });
 mock.module("../src/lib/notifications.ts", { namedExports: { notify: async () => {} } });
 mock.module("../src/lib/billing.ts", {
-  namedExports: Object.fromEntries(
-    [
-      "createCheckoutSession",
-      "createPortalSession",
-      "ensureStripeCustomer",
-      "handleStripeEvent",
-      "stripeClient",
-      "syncBillingForUser",
-    ].map((name) => [name, async () => {}])
-  ),
+  namedExports: {
+    ...Object.fromEntries(
+      [
+        "createPortalSession",
+        "handleStripeEvent",
+        "openPlanChange",
+        "priceIdFor",
+        "startCheckout",
+        "stripeClient",
+        "syncBillingForUser",
+      ].map((name) => [name, async () => {}])
+    ),
+    purchaseOptions: () => ({ starter: { monthly: true, yearly: false } }),
+  },
 });
 const actualStorage = await import("../src/lib/storage.ts");
 mock.module("../src/lib/storage.ts", {
@@ -211,6 +215,7 @@ beforeEach(() => {
           memberships: [],
           periodEnd: null,
           graceUntil: null,
+          billingInterval: "yearly",
           stripeCustomerId: null,
         },
       ],
@@ -398,6 +403,8 @@ test("billing reports the signed-in account own usage without including other ow
   assert.equal(body.caps.storage_bytes, GiB);
   assert.equal(body.caps.github_repositories, 3);
   assert.equal(body.caps.support_sites, 0);
+  assert.equal(body.billing_interval, "yearly");
+  assert.deepEqual(body.purchase_options, { starter: { monthly: true, yearly: false } });
   const ladder = Object.entries(body.plans).map(([plan, caps]) => [
     plan,
     caps.github_repositories,

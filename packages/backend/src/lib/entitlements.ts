@@ -30,7 +30,9 @@ export async function limitsOfTeam(teamId: string): Promise<PlanLimits | null> {
   if (!isHosted) return UNLIMITED;
   const team = await prisma.team.findUnique({
     where: { id: teamId },
-    select: { owner: { select: { plan: true, planOverride: true, peoplePolicy: true } } },
+    select: {
+      owner: { select: { plan: true, planOverride: true, graceUntil: true, peoplePolicy: true } },
+    },
   });
   if (!team) return null;
   return limitsForOwner(team.owner);
@@ -44,9 +46,11 @@ export async function limitsOfUser(
   if (!isHosted) return UNLIMITED;
   const user = await client.user.findUnique({
     where: { id: userId },
-    select: { plan: true, planOverride: true, peoplePolicy: true },
+    select: { plan: true, planOverride: true, graceUntil: true, peoplePolicy: true },
   });
-  return limitsForOwner(user ?? { plan: "free", planOverride: null, peoplePolicy: "account" });
+  return limitsForOwner(
+    user ?? { plan: "free", planOverride: null, graceUntil: null, peoplePolicy: "account" }
+  );
 }
 
 /**
@@ -61,7 +65,7 @@ export async function githubRepositoryLimit(
   client: Prisma.TransactionClient = prisma
 ): Promise<number> {
   if (!isHosted) return UNLIMITED.githubRepositories;
-  const plan = { plan: true, planOverride: true } as const;
+  const plan = { plan: true, planOverride: true, graceUntil: true } as const;
   const user = await client.user.findUnique({
     where: { id: userId },
     select: {
@@ -103,7 +107,7 @@ export async function joinDenial(
     select: {
       kind: true,
       ownerId: true,
-      owner: { select: { plan: true, planOverride: true, peoplePolicy: true } },
+      owner: { select: { plan: true, planOverride: true, graceUntil: true, peoplePolicy: true } },
     },
   });
   if (!team) return { status: 404, error: "not_found", message: "team not found" };

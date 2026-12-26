@@ -82,6 +82,24 @@ Annual toggle (2 months free) agreed as a later addition, not launch-blocking.
   read/write; only _new_ member joins are blocked until back under the cap.
   Data is never removed by a downgrade.
 
+What happens to each limit after a downgrade
+([#120](https://github.com/rekabytes/mokara/issues/120) and
+[#121](https://github.com/rekabytes/mokara/issues/121) added the two pauses):
+
+| Limit                      | After a downgrade                                                                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| People                     | Everyone already in stays. Nobody new can join until the account is back under the limit.                                                           |
+| Team workspaces            | Existing workspaces keep working. New ones are blocked.                                                                                             |
+| Storage                    | Existing files can still be downloaded. New uploads are blocked while over the limit.                                                               |
+| Largest file               | Existing files stay. The smaller limit applies to new uploads.                                                                                      |
+| Active GitHub repositories | Extras are paused. The most recently synced stay active, and people can choose others. An upgrade restores the paused ones.                         |
+| Support websites           | Extras are paused. The oldest stay on, and the owner can choose others. Free includes none, so all are paused. An upgrade restores the paused ones. |
+| Support tickets each month | The smaller limit applies straight away. Existing tickets stay and can still be answered.                                                           |
+| Website testing            | No change. New screenshots need free storage.                                                                                                       |
+
+A cancelled subscription keeps its plan until the paid period ends.
+Self-hosted Mokara has no plans, so nothing is paused.
+
 ## 4. Feature adds → Free & Starter (settled 2026-09-05)
 
 Pro and Ultra feature sets are deferred — decided once Starter is live.
@@ -351,18 +369,43 @@ Stripe track.
 **2.1 Plans config** — `lib/plans.ts` stays the single source: tier → caps +
 price references. Prices are USD (§6.2). One Product per paid tier; every
 Price carries a `lookup_key` (e.g. `starter_monthly`) so tier→price maps
-through env without hardcoding generated IDs. Annual = a second price per
-Product later (2.5). Payment methods: cards + Link only (§6.7).
+through env without hardcoding generated IDs. Payment methods: cards + Link only (§6.7).
+
+The backend knows four prices ([#124](https://github.com/rekabytes/mokara/issues/124)):
+
+| Plan and interval | Server setting                | Stripe lookup key |
+| ----------------- | ----------------------------- | ----------------- |
+| Starter monthly   | `STRIPE_PRICE_STARTER`        | `starter_monthly` |
+| Starter yearly    | `STRIPE_PRICE_STARTER_YEARLY` | `starter_yearly`  |
+| Pro monthly       | `STRIPE_PRICE_PRO_MONTHLY`    | `pro_monthly`     |
+| Pro yearly        | `STRIPE_PRICE_PRO_YEARLY`     | `pro_yearly`      |
+
+The setting is the price to charge. The lookup key decides the plan it grants. An
+empty setting only makes that option unavailable. Checkout takes
+`{ plan, interval }` ([#125](https://github.com/rekabytes/mokara/issues/125)) and
+the server picks the price; a price id or an amount in the request is refused. An
+empty request means Starter monthly, which is what the Upgrade button sends.
+Ultra, or a price that is not set up, answers `plan_unavailable` 409.
+
+`GET /me/billing` returns `purchase_options`, the plans and intervals with a
+price set up, and `billing_interval`, how the customer pays now. Ultra is always
+unavailable until it opens. The interval is saved from Stripe with each
+subscription update and cleared when the subscription ends
+([#128](https://github.com/rekabytes/mokara/issues/128)).
 
 **2.2 Checkout** — `POST /teams/:id/billing/checkout` (leader-only —
-`owner_only` 403; a payer already on a paid plan gets `already_subscribed`
-409 → portal, not a second subscription) creates a Stripe-hosted **Checkout
+`owner_only` 403) first asks Stripe about the customer
+([#126](https://github.com/rekabytes/mokara/issues/126)): a subscription that has
+not ended opens the billing page instead, checkout pages left open are closed, and
+if Stripe cannot
+answer, or another click is still being handled, it stops with `checkout_unavailable` 503. Otherwise it
+creates a Stripe-hosted **Checkout
 Session in `subscription` mode** (redirect; zero billing UI; no card data
 touches our server) with `user_id`/`team_id` in the session AND
 subscription metadata. The client redirect **never** grants the plan; only
 the webhook — or `POST /me/billing/sync`, which runs the identical mapping —
 writes entitlements. Routes MOUNT everywhere but answer `billing_not_configured`
-409 unless `DEPLOY_MODE=hosted` + both secrets + the price id are set (the
+409 unless `DEPLOY_MODE=hosted` + both secrets are set (the
 attachments_disabled posture; `GET /me/billing` always answers so the settings
 tile renders truthfully). The webhook (`POST /billing/webhook`) is the one
 public billing surface: signature-verified on the raw body, mounted before
@@ -371,8 +414,9 @@ retries (every handler re-fetches before applying → retry-safe).
 Status mapping (the §6.5 freeze model): active/trialing → plan granted
 (price `lookup_key` via `PLAN_BY_PRICE_LOOKUP_KEY` — an unmapped price grants
 NOTHING, which also keeps the account's other products out of Mokara);
-past_due → plan kept, `grace_until` = +7d; anything else → free, fields
-cleared. `period_end` tracks the item-level billing clock.
+past_due/unpaid → plan kept until `grace_until`, 7 days after the oldest unpaid
+invoice was due, then the Free limits until payment succeeds; anything else →
+free, fields cleared. `period_end` tracks the item-level billing clock.
 
 **2.3 Lifecycle webhooks** — see 2.2 (built together; `lib/billing.ts` is the
 only module that touches Stripe). Event set subscribed at the endpoint:
@@ -386,14 +430,28 @@ configuration): upgrade, downgrade, cancel-at-period-end, change card.
 `POST /me/billing/portal` returns the hosted link for whoever has a customer
 (`no_subscription` 409 otherwise); we build no billing screens.
 
+With `{ plan, interval }` it opens ready to confirm that change
+([#127](https://github.com/rekabytes/mokara/issues/127)). Mokara changes nothing
+until Stripe confirms: the webhook, or the sync on return, applies the result. A
+subscription with a failed payment, a scheduled change or a cancellation opens the
+normal page, because Stripe cannot change it there.
+
+Stripe's billing page settings decide when a change starts. They must allow
+switching between the four prices, and delay a change to the end of the period for
+both `decreasing_item_amount` and `shortening_interval`. Stripe compares the price
+and the interval, not the plan, so Starter yearly to Pro monthly and Pro monthly to
+Starter yearly would start at the wrong time. Those answer `plan_change_two_steps`
+409: the plan changes first, then the interval. Someone who picks one of them on
+Stripe's own page is not stopped.
+
 **2.4b Settings surface (built)** — a "Plan & billing" tile in /settings:
 plan word, renew date, amber grace warning, the four caps (∞ = uncapped),
 Upgrade (first container the caller leads — the personal workspace always
 qualifies) and Manage-billing buttons. The tile syncs-then-reads on mount,
 which is also what makes local dev work without a reachable webhook.
 
-**2.5 Annual toggle** (§2, 2 months free) — second price per tier, switch at
-renewal. Only after launch is stable.
+**2.5 Annual toggle** (§2, 2 months free) — the backend supports yearly prices
+and saves the interval (2.1). Buying one and switching interval are still to come.
 
 **2.6 Priority support** — a promise, not code: support inbox + response
 expectation published on the landing page and settings the day Starter

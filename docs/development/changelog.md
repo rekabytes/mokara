@@ -92,3 +92,9 @@ the limit are paused after a downgrade and restored after an upgrade, with an
 hourly check on the hosted service. It includes the
 `20261226100000_pause_github_repositories` and
 `20261226110000_pause_support_websites` migrations.
+
+Version 0.2.33 (26 December 2026) prepares billing for Starter and Pro, monthly
+and yearly. It keeps a plan for 7 days after a failed payment, keeps each customer
+to one subscription, and lets the billing page open ready for a plan change. The
+app has no plan picker yet. It includes the `20261226120000_billing_interval`
+migration.

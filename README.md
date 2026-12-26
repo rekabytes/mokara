@@ -154,8 +154,8 @@ then commit and tag that version:
 
 ```bash
 pnpm release:bump patch
-git commit -am "chore(release): 0.2.32"
-git tag v0.2.32 && git push origin v0.2.32
+git commit -am "chore(release): 0.2.33"
+git tag v0.2.33 && git push origin v0.2.33
 ```
 
 The tag must equal `version` in the root `package.json` and every workspace
@@ -168,9 +168,9 @@ frontend build · every migration applied to an empty Postgres · synchronized
 release version matches the tag), then publishes:
 
 ```
-ghcr.io/<owner>/mokara-frontend:0.2.32   (+ :0.2, :latest)
-ghcr.io/<owner>/mokara-backend:0.2.32    (+ :0.2, :latest)
-ghcr.io/<owner>/mokara-admin:0.2.32      (+ :0.2, :latest)
+ghcr.io/<owner>/mokara-frontend:0.2.33   (+ :0.2, :latest)
+ghcr.io/<owner>/mokara-backend:0.2.33    (+ :0.2, :latest)
+ghcr.io/<owner>/mokara-admin:0.2.33      (+ :0.2, :latest)
 ```
 
 Coolify runs all three as **Docker Image** services and pulls them. Full design and
@@ -186,6 +186,12 @@ The backend additionally reads `DEPLOY_MODE`, the `S3_*` storage block, the
 `STRIPE_*` billing block and the four `ADMIN_*` console values — each is
 optional and documented in `packages/backend/.env.example`, which is the env
 contract for a self-hosted deploy.
+
+Paid plans use one Stripe price ID per plan and billing interval:
+`STRIPE_PRICE_STARTER` (Starter monthly), `STRIPE_PRICE_STARTER_YEARLY`,
+`STRIPE_PRICE_PRO_MONTHLY` and `STRIPE_PRICE_PRO_YEARLY`. The Upgrade
+button uses the first one. The others are optional, and an empty one only makes
+that option unavailable.
 
 The backend container applies pending migrations on start (`packages/backend/
 scripts/start.sh`) before the server binds, so it can never come up against a

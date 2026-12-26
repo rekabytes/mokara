@@ -138,6 +138,11 @@ export const PRICING_QUESTIONS: SiteQuestion[] = [
       "Nothing is deleted. Uploads stop and nobody new can join until you’re back under the limit. Files you already stored can still be downloaded, and everyone who’s already in stays in.",
   },
   {
+    question: "What happens if I move to a smaller plan?",
+    answer:
+      "Nothing is deleted. Your files can still be downloaded, and everyone who’s already in stays in. If you have more active GitHub repositories or support websites than the new plan includes, the extra ones are paused. You can choose which ones to keep, up to the new plan’s limit. Free doesn’t include support websites, so they’re all paused there. Paused ones come back when you upgrade to a plan with room for them.",
+  },
+  {
     question: "Is storage shared across my workspaces?",
     answer:
       "Yes. You get one pool for your personal workspace and every team workspace you own. Files your team uploads count toward the owner’s storage.",

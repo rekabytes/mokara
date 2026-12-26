@@ -88,14 +88,19 @@ const EnvSchema = z
       .transform((v) => v !== "0"),
     // PRD-11 Phase 2: Stripe billing. Every field optional on purpose — the
     // published image boots with no billing at all and answers
-    // `billing_not_configured`; only a `hosted` deploy with all three set
-    // mounts the routes. The secret key is a RESTRICTED key (checkout +
-    // customers + subscriptions + portal, nothing else). The price id is the
-    // Starter monthly USD price; tier→price mapping lives in lib/plans.ts by
-    // the price's lookup_key, so rotating the id is an env change only.
+    // `billing_not_configured`; only a `hosted` deploy with both
+    // secrets has billing. The secret key is a RESTRICTED key (checkout +
+    // customers + subscriptions + portal, nothing else). Each price has its own
+    // id, and an empty one only takes that option off sale. The plan a price
+    // pays for comes from its lookup_key in lib/plans.ts, so rotating an id is
+    // an env change only.
     STRIPE_SECRET_KEY: z.string().default(""),
     STRIPE_WEBHOOK_SECRET: z.string().default(""),
+    // Starter monthly. It keeps its original name so existing deployments work.
     STRIPE_PRICE_STARTER: z.string().default(""),
+    STRIPE_PRICE_STARTER_YEARLY: z.string().default(""),
+    STRIPE_PRICE_PRO_MONTHLY: z.string().default(""),
+    STRIPE_PRICE_PRO_YEARLY: z.string().default(""),
     // Optional GitHub App integration. All required values act as one switch;
     // a partial set disables only GitHub and produces an actionable warning.
     // The private key is base64 so deployment env parsers never have to retain
@@ -173,8 +178,9 @@ export const storageConfigured =
  * Billing is "configured" only on a hosted deploy with both Stripe secrets —
  * half-configured (a key with no webhook secret) reads as unconfigured, the
  * same posture as storageConfigured: a lying mount beats a broken one.
- * `billingRoutesMounted` gates index.ts; checkout additionally needs the
- * Starter price id (routes/billing.ts answers 409 without it).
+ * `billingRoutesMounted` gates index.ts. `checkoutConfigured` turns on the
+ * Upgrade button, which buys Starter monthly. The other prices are optional: see
+ * priceIdFor in lib/billing.ts.
  */
 export const billingConfigured =
   isHosted && env.STRIPE_SECRET_KEY !== "" && env.STRIPE_WEBHOOK_SECRET !== "";

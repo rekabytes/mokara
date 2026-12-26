@@ -4,6 +4,26 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.33",
+    date: "2026-12-26",
+    title: "Clearer billing",
+    summary: "More time to fix a failed payment, and a safer way to subscribe.",
+    changes: [
+      {
+        title: "7 days to fix a payment",
+        body: "If a payment fails, your plan stays on for 7 days. Settings shows the date and what happens after it. Nothing is deleted.",
+      },
+      {
+        title: "One subscription per account",
+        body: "If you already subscribe, Upgrade opens your billing page, so you can’t pay twice by accident.",
+      },
+      {
+        title: "Know before you switch",
+        body: "The pricing page now explains what happens to your files, people and repositories when you move to a smaller plan.",
+      },
+    ],
+  },
+  {
     version: "0.2.32",
     date: "2026-12-26",
     title: "Limits that follow your plan",

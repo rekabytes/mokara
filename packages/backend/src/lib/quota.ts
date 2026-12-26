@@ -53,7 +53,10 @@ export async function storageAccountForTeam(
 ): Promise<StorageAccount | null> {
   const team = await client.team.findUnique({
     where: { id: teamId },
-    select: { ownerId: true, owner: { select: { plan: true, planOverride: true } } },
+    select: {
+      ownerId: true,
+      owner: { select: { plan: true, planOverride: true, graceUntil: true } },
+    },
   });
   if (!team) return null;
   return {

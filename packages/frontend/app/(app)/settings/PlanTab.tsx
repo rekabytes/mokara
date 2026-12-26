@@ -7,12 +7,12 @@ import {
   capNum,
   capWord,
   isUnlimited,
+  paymentNote,
   planNote,
   STARTER_PRICE,
   starterRows,
 } from "./billing-copy";
 import { Attention } from "./Section";
-import { fullDay } from "./settings-model";
 import type { useSettingsBilling } from "./use-settings-billing";
 
 export function PlanTab({
@@ -64,8 +64,8 @@ export function PlanTab({
             )
           }
         >
-          <b>Your last payment didn’t go through.</b> {capWord(billing.plan)} stays on until{" "}
-          {fullDay(billing.grace_until)}. Update your card to keep it.
+          <b>Your last payment didn’t go through.</b>{" "}
+          {paymentNote(billing.plan, billing.grace_until)}
         </Attention>
       )}
       <div className="plan-head">

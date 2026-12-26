@@ -90,16 +90,21 @@ export function limitsFor(plan: string): PlanLimits {
 }
 
 /**
- * The two columns that decide a tier: what Stripe says (`users.plan`, written
+ * The columns that decide a tier: what Stripe says (`users.plan`, written
  * only by lib/billing.ts) and any operator grant (`users.plan_override`, written
- * only by routes/admin.ts).
+ * only by routes/admin.ts), and when a failed payment's grace period ends
+ * (`users.grace_until`, also written only by lib/billing.ts).
  *
  * Every tier read takes this shape on purpose, so TypeScript forces each call
- * site to select BOTH columns: a site holding only the raw plan cannot compile.
+ * site to select ALL of them: a site holding only the raw plan cannot compile.
  * That is the guard against the trap this repo has already paid for once —
  * enforcement and display resolving a different switch than each other.
  */
-export type PlanHolder = { plan: string; planOverride: string | null };
+export type PlanHolder = {
+  plan: string;
+  planOverride: string | null;
+  graceUntil: Date | null;
+};
 export type PeoplePlanHolder = PlanHolder & { peoplePolicy: string };
 
 /** Preserve the complete legacy membership/workspace allowance, including Ultra. */
@@ -118,9 +123,14 @@ export function limitsForOwner(holder: PeoplePlanHolder): PlanLimits {
  * subscription that resolves to a known tier clears the grant (lib/billing.ts),
  * so this precedence can only ever favour an operator over a *non*-paying
  * account. Unknown values fall back to the tightest tier, exactly like limitsFor.
+ *
+ * Once a failed payment's grace period is over, the Free limits apply until
+ * payment succeeds. The paid plan stays in `users.plan`, so nothing has to run at
+ * that moment and paying brings it back. A grant is not affected.
  */
 export function effectivePlan(holder: PlanHolder): Plan {
-  const value = holder.planOverride ?? holder.plan;
+  const graceOver = holder.graceUntil ? holder.graceUntil.getTime() <= Date.now() : false;
+  const value = holder.planOverride ?? (graceOver ? "free" : holder.plan);
   switch (value) {
     case "starter":
       return "starter";
@@ -146,11 +156,18 @@ export function publicCap(cap: number): number | null {
  * sync endpoint) resolve a subscription's plan from its price's lookup_key;
  * a price not listed here — the account's OTHER products, anything hand-
  * minted in the Dashboard — resolves to no plan and grants nothing. Adding a
- * tier later = one entry here + one env price id, nowhere else.
+ * price later = one entry here + one env price id in lib/billing.ts.
  */
 export const PLAN_BY_PRICE_LOOKUP_KEY: Record<string, Plan> = {
   starter_monthly: "starter",
+  starter_yearly: "starter",
+  pro_monthly: "pro",
+  pro_yearly: "pro",
 };
+
+/** The plans that have prices. Ultra has none yet. */
+export type PricedPlan = "starter" | "pro";
+export type BillingInterval = "monthly" | "yearly";
 
 export function supportLimits(owner: PlanHolder) {
   switch (effectivePlan(owner)) {

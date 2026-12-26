@@ -84,7 +84,12 @@ export function useSettingsBilling({ run, clearError, containers }: Options) {
     }
   };
 
-  const showPitch = billing !== null && billing.plan === "free" && billing.checkout_configured;
+  // Someone with a failed payment still has a subscription to pay, not one to buy.
+  const showPitch =
+    billing !== null &&
+    billing.plan === "free" &&
+    !billing.grace_until &&
+    billing.checkout_configured;
 
   return { billing, billingError, billingBusy, loadBilling, onUpgrade, onManage, showPitch };
 }

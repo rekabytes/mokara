@@ -1,9 +1,17 @@
 import Stripe from "stripe";
+import type { Prisma } from "@mokara/db/prisma/generated/client";
 import { prisma } from "../db.ts";
 import { billingConfigured, env } from "../env.ts";
+import { dbErrorInfo } from "./db-error.ts";
 import { log } from "./logger.ts";
 import { applyPlanChange } from "./plan-enforcement.ts";
-import { effectivePlan, PLAN_BY_PRICE_LOOKUP_KEY, type Plan } from "./plans.ts";
+import {
+  effectivePlan,
+  PLAN_BY_PRICE_LOOKUP_KEY,
+  type BillingInterval,
+  type Plan,
+  type PricedPlan,
+} from "./plans.ts";
 
 // PRD-11 Phase 2 — the ONLY module that talks to Stripe. Everything the
 // processor knows about "who pays for what" funnels through here into the
@@ -25,9 +33,9 @@ import { effectivePlan, PLAN_BY_PRICE_LOOKUP_KEY, type Plan } from "./plans.ts";
 //
 // Status mapping (the §6.5/§3 freeze model, decided 2026-09-07):
 //   active | trialing  → plan granted, period_end tracked
-//   past_due           → plan KEPT, grace_until = +7d (Stripe's Smart
-//                        Retries run inside that window; the user keeps
-//                        working while they do)
+//   past_due | unpaid  → plan KEPT, grace_until = 7 days after the payment
+//                        first failed. Retries never move it. After that date
+//                        effectivePlan() answers free until payment succeeds.
 //   anything else      → free, billing fields cleared. Data is never
 //                        deleted — over-cap state just freezes (§3).
 
@@ -42,10 +50,52 @@ export function stripeClient(): Stripe {
   return client;
 }
 
+// Named like the lookup keys in lib/plans.ts.
+const PRICE_IDS = {
+  starter_monthly: env.STRIPE_PRICE_STARTER,
+  starter_yearly: env.STRIPE_PRICE_STARTER_YEARLY,
+  pro_monthly: env.STRIPE_PRICE_PRO_MONTHLY,
+  pro_yearly: env.STRIPE_PRICE_PRO_YEARLY,
+};
+
+/** The Stripe price to charge, or null when this one is not set up. */
+export function priceIdFor(plan: PricedPlan, interval: BillingInterval): string | null {
+  const key = `${plan}_${interval}` as const;
+  return PRICE_IDS[key] || null;
+}
+
+const optionsFor = (plan: PricedPlan) => ({
+  monthly: billingConfigured && priceIdFor(plan, "monthly") !== null,
+  yearly: billingConfigured && priceIdFor(plan, "yearly") !== null,
+});
+
+/** Which paid plans have a price set up, by billing interval. */
+export function purchaseOptions() {
+  return {
+    starter: optionsFor("starter"),
+    pro: optionsFor("pro"),
+    // Not open yet.
+    ultra: { monthly: false, yearly: false },
+  };
+}
+
 /** Resolve the plan a subscription pays for. Unknown price → no plan. */
 function planForSubscription(sub: Stripe.Subscription): Plan | null {
   const lookupKey = sub.items.data[0]?.price.lookup_key;
   return lookupKey ? (PLAN_BY_PRICE_LOOKUP_KEY[lookupKey] ?? null) : null;
+}
+
+/** How often a Mokara subscription is billed. Another product's says nothing here. */
+function intervalForSubscription(sub: Stripe.Subscription): BillingInterval | null {
+  if (planForSubscription(sub) === null) return null;
+  switch (sub.items.data[0]?.price.recurring?.interval) {
+    case "month":
+      return "monthly";
+    case "year":
+      return "yearly";
+    default:
+      return null;
+  }
 }
 
 /** Flexible billing keeps the period clock on the items; take the furthest. */
@@ -55,6 +105,36 @@ function periodEndForSubscription(sub: Stripe.Subscription): Date | null {
     if (item.current_period_end > (end ?? 0)) end = item.current_period_end;
   }
   return end === null ? null : new Date(end * 1000);
+}
+
+/**
+ * When the grace period ends: 7 days after the oldest unpaid invoice was due.
+ * Reading it from Stripe gives the same date for every retry and for late or
+ * repeated updates. A later failure has its own invoice, so its own 7 days.
+ */
+async function graceEndFor(userId: string, sub: Stripe.Subscription): Promise<Date> {
+  let starts: number[] = [];
+  try {
+    const open = await stripeClient().invoices.list({
+      subscription: sub.id,
+      status: "open",
+      limit: 100,
+    });
+    starts = open.data
+      .filter((invoice) => invoice.attempted)
+      .map((invoice) => invoice.status_transitions.finalized_at ?? invoice.created);
+  } catch (error) {
+    // Only a key without invoice access. Anything else fails and is retried.
+    if (!(error instanceof Stripe.errors.StripePermissionError)) throw error;
+    log.warn("billing: the Stripe key cannot read invoices — grace starts from this update");
+  }
+  if (starts.length > 0) return new Date((Math.min(...starts) + GRACE_DAYS * 86_400) * 1000);
+  // Keep a date that is already set.
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { graceUntil: true },
+  });
+  return user?.graceUntil ?? new Date(Date.now() + GRACE_DAYS * 86_400_000);
 }
 
 type BillingSource = "webhook" | "user_sync";
@@ -94,6 +174,7 @@ async function writePlan(
     plan?: Plan;
     graceUntil: Date | null;
     periodEnd: Date | null;
+    interval: BillingInterval | null;
     /** Retire an operator grant — see the active/trialing branch below. */
     clearGrant?: boolean;
   },
@@ -104,7 +185,7 @@ async function writePlan(
   // a different mapped paid tier also transitions permanently to account-wide.
   const current = await prisma.user.findUnique({
     where: { id: userId },
-    select: { plan: true, planOverride: true },
+    select: { plan: true, planOverride: true, graceUntil: true },
   });
   const before = current && effectivePlan(current);
   const adoptAccountPolicy =
@@ -119,12 +200,13 @@ async function writePlan(
       ...(adoptAccountPolicy ? { peoplePolicy: "account" } : {}),
       graceUntil: data.graceUntil,
       periodEnd: data.periodEnd,
+      billingInterval: data.interval,
       billingStatus: sub.status,
       billingCancelAtPeriodEnd: sub.cancel_at_period_end,
       billingCancelAt: sub.cancel_at ? new Date(sub.cancel_at * 1000) : null,
       billingVerifiedAt: new Date(),
     },
-    select: { plan: true, planOverride: true },
+    select: { plan: true, planOverride: true, graceUntil: true },
   });
   if (effectivePlan(updated) !== before) await applyPlanChange(userId);
 }
@@ -153,26 +235,33 @@ export async function applySubscription(userId: string, sub: Stripe.Subscription
           clearGrant: plan !== null,
           graceUntil: null,
           periodEnd: periodEndForSubscription(sub),
+          interval: intervalForSubscription(sub),
         },
         sub
       );
       return;
     }
     case "past_due":
-      // Keep whatever plan they had; only the grace clock moves.
+    case "unpaid":
+      // Keep whatever plan they had; the grace date decides how long it applies.
       await writePlan(
         userId,
         {
-          graceUntil: new Date(Date.now() + GRACE_DAYS * 86_400_000),
+          graceUntil: await graceEndFor(userId, sub),
           periodEnd: null,
+          interval: intervalForSubscription(sub),
         },
         sub
       );
       return;
     default:
-      // canceled / incomplete_expired / unpaid / paused / unknown → the
+      // canceled / incomplete_expired / paused / unknown → the
       // subscription pays for nothing.
-      await writePlan(userId, { plan: "free", graceUntil: null, periodEnd: null }, sub);
+      await writePlan(
+        userId,
+        { plan: "free", graceUntil: null, periodEnd: null, interval: null },
+        sub
+      );
   }
 }
 
@@ -205,8 +294,20 @@ export async function applySubscriptionById(subscriptionId: string): Promise<str
       log.warn("billing: subscription matches no user — ignored");
       return null;
     }
-    await applySubscription(userId, sub);
-    await recordBillingAttempt(userId, "webhook", subscriptionWarning(sub));
+    const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { stripeCustomerId: true },
+    });
+    let warning: string | null;
+    if (user?.stripeCustomerId === customerId) {
+      // Look at all of them: news about an old subscription must not end a newer one.
+      warning = await reconcileBillingForUser(userId, customerId, sub);
+    } else {
+      await applySubscription(userId, sub);
+      warning = subscriptionWarning(sub);
+    }
+    await recordBillingAttempt(userId, "webhook", warning);
     return userId;
   } catch (error) {
     await recordBillingAttempt(userId, "webhook", billingFailureCode(error)).catch(() =>
@@ -242,26 +343,49 @@ export async function syncBillingForUser(
   }
 }
 
-async function reconcileBillingForUser(userId: string, customerId: string): Promise<string | null> {
-  let page = await stripeClient().subscriptions.list({
-    customer: customerId,
-    status: "all",
-    limit: 100,
-  });
-  const subscriptions = [...page.data];
+/** Paid for, or still waiting for a payment. */
+const PAYING = new Set<Stripe.Subscription.Status>(["active", "trialing", "past_due", "unpaid"]);
+const ENDED = new Set<Stripe.Subscription.Status>(["canceled", "incomplete_expired"]);
+
+/** A customer's Mokara subscriptions, newest first. This account sells other products too. */
+async function mokaraSubscriptions(customerId: string): Promise<Stripe.Subscription[]> {
+  const subscriptions: Stripe.Subscription[] = [];
   const cursors = new Set<string>();
-  while (page.has_more) {
-    const cursor = page.data.at(-1)?.id;
-    if (!cursor || cursors.has(cursor)) throw new Error("Invalid billing pagination");
-    cursors.add(cursor);
-    page = await stripeClient().subscriptions.list({
+  let cursor: string | undefined;
+  while (true) {
+    const page = await stripeClient().subscriptions.list({
       customer: customerId,
       status: "all",
       limit: 100,
-      starting_after: cursor,
+      ...(cursor ? { starting_after: cursor } : {}),
     });
     subscriptions.push(...page.data);
+    if (!page.has_more) break;
+    cursor = page.data.at(-1)?.id;
+    if (!cursor || cursors.has(cursor)) throw new Error("Invalid billing pagination");
+    cursors.add(cursor);
   }
+  return subscriptions.filter(isMokaraSubscription);
+}
+
+/** Checkout puts the user on every subscription it sells. */
+function isMokaraSubscription(sub: Stripe.Subscription): boolean {
+  return Boolean(sub.metadata["user_id"]) || planForSubscription(sub) !== null;
+}
+
+/** `changed` is the subscription an update was about, in case the list is a moment behind. */
+async function reconcileBillingForUser(
+  userId: string,
+  customerId: string,
+  changed?: Stripe.Subscription
+): Promise<string | null> {
+  const subscriptions = await mokaraSubscriptions(customerId);
+  if (
+    changed &&
+    isMokaraSubscription(changed) &&
+    !subscriptions.some((sub) => sub.id === changed.id)
+  )
+    subscriptions.unshift(changed);
   // A customer with NO subscription at all has nothing to reconcile, and that
   // state is routine rather than rare: starting a checkout persists the customer
   // (routes/billing.ts) whether or not anyone ever pays, so an abandoned Stripe
@@ -277,6 +401,7 @@ async function reconcileBillingForUser(userId: string, customerId: string): Prom
       where: { id: userId },
       data: {
         billingStatus: "none",
+        billingInterval: null,
         billingCancelAtPeriodEnd: false,
         billingCancelAt: null,
         billingVerifiedAt: new Date(),
@@ -287,9 +412,13 @@ async function reconcileBillingForUser(userId: string, customerId: string): Prom
 
   const live =
     subscriptions.find((s) => s.status === "active" || s.status === "trialing") ??
-    subscriptions.find((s) => s.status === "past_due");
+    subscriptions.find((s) => s.status === "past_due") ??
+    subscriptions.find((s) => s.status === "unpaid");
   if (live) {
     await applySubscription(userId, live);
+    // Checkout prevents this. If it exists anyway, an admin has to refund one.
+    if (subscriptions.filter((sub) => PAYING.has(sub.status)).length > 1)
+      return "billing_duplicate_subscriptions";
     return subscriptionWarning(live);
   }
   // Preserve the existing free-plan fallthrough while recording the newest
@@ -300,8 +429,8 @@ async function reconcileBillingForUser(userId: string, customerId: string): Prom
 }
 
 /** Create-or-reuse the customer; the id is persisted the first time. */
-export async function ensureStripeCustomer(userId: string): Promise<string> {
-  const user = await prisma.user.findUnique({
+async function ensureStripeCustomer(tx: Prisma.TransactionClient, userId: string): Promise<string> {
+  const user = await tx.user.findUnique({
     where: { id: userId },
     select: { stripeCustomerId: true, displayName: true, username: true },
   });
@@ -311,22 +440,90 @@ export async function ensureStripeCustomer(userId: string): Promise<string> {
     name: user.displayName ?? user.username,
     metadata: { user_id: userId },
   });
-  await prisma.user.update({ where: { id: userId }, data: { stripeCustomerId: customer.id } });
+  await tx.user.update({ where: { id: userId }, data: { stripeCustomerId: customer.id } });
   return customer.id;
 }
 
+/** Close checkout pages this person left open, so only the newest can be paid. */
+async function closeOpenCheckouts(userId: string, customerId: string): Promise<void> {
+  const open = await stripeClient().checkout.sessions.list({
+    customer: customerId,
+    status: "open",
+    limit: 100,
+  });
+  for (const session of open.data) {
+    if (session.metadata?.["user_id"] !== userId) continue;
+    try {
+      await stripeClient().checkout.sessions.expire(session.id);
+    } catch (error) {
+      // Paid at this very moment: its subscription is found next. Still open means
+      // it could be paid later, so stop here.
+      const now = await stripeClient().checkout.sessions.retrieve(session.id);
+      if (now.status === "open") throw error;
+    }
+  }
+}
+
+/**
+ * Where the customer goes to pay: checkout, or the billing page when Stripe
+ * already has a subscription that has not ended. Returns null when Stripe cannot
+ * answer or another click is being handled, because guessing could leave someone
+ * paying twice.
+ *
+ * Stripe decides, not `users.plan`: an operator grant never stops someone from
+ * paying, and an update that has not arrived yet never sells a second plan.
+ */
+export async function startCheckout(input: {
+  userId: string;
+  teamId: string;
+  priceId: string;
+  origin: string;
+}): Promise<string | null> {
+  const open = async (tx: Prisma.TransactionClient): Promise<string | null> => {
+    // One at a time per person, so two clicks cannot both see "no subscription".
+    // The second is turned away, not queued: a queue would hold database connections.
+    const [lock] = await tx.$queryRaw<{ locked: boolean }[]>`
+      SELECT pg_try_advisory_xact_lock(hashtext(${"checkout:" + input.userId})) AS locked`;
+    if (!lock?.locked) return null;
+    try {
+      const customerId = await ensureStripeCustomer(tx, input.userId);
+      // Close first, then look: anything paid until now is in the list.
+      await closeOpenCheckouts(input.userId, customerId);
+      const subscriptions = await mokaraSubscriptions(customerId);
+      if (subscriptions.some((sub) => !ENDED.has(sub.status)))
+        return await createPortalSession(customerId, input.origin);
+      return await createCheckoutSession({ ...input, customerId });
+    } catch (error) {
+      // Caught in here so a customer created above is still saved.
+      if (!(error instanceof Stripe.errors.StripeError)) throw error;
+      log.warn(`billing: checkout not opened — ${billingFailureCode(error)}`);
+      return null;
+    }
+  };
+  try {
+    return await prisma.$transaction(open, { isolationLevel: "ReadCommitted", timeout: 30_000 });
+  } catch (error) {
+    // Stripe took too long. A page made after this is never handed out.
+    if (dbErrorInfo(error).code !== "P2028") throw error;
+    log.warn("billing: checkout not opened — timed out");
+    return null;
+  }
+}
+
 /** Hosted Checkout in subscription mode. Returns the redirect URL; grants nothing. */
-export async function createCheckoutSession(input: {
+async function createCheckoutSession(input: {
   userId: string;
   teamId: string;
   customerId: string;
+  /** From priceIdFor, never from the browser. */
+  priceId: string;
   origin: string;
 }): Promise<string> {
   const session = await stripeClient().checkout.sessions.create({
     mode: "subscription",
     customer: input.customerId,
     client_reference_id: input.userId,
-    line_items: [{ price: env.STRIPE_PRICE_STARTER, quantity: 1 }],
+    line_items: [{ price: input.priceId, quantity: 1 }],
     // Both hashes carry the user so either webhook path can resolve them.
     metadata: { user_id: input.userId, team_id: input.teamId },
     subscription_data: {
@@ -340,12 +537,74 @@ export async function createCheckoutSession(input: {
 }
 
 /** Stripe-hosted manage/cancel/change-card page (default portal configuration). */
-export async function createPortalSession(customerId: string, origin: string): Promise<string> {
+export async function createPortalSession(
+  customerId: string,
+  origin: string,
+  flow?: Stripe.BillingPortal.SessionCreateParams.FlowData
+): Promise<string> {
   const session = await stripeClient().billingPortal.sessions.create({
     customer: customerId,
     return_url: `${origin}/settings`,
+    ...(flow ? { flow_data: flow } : {}),
   });
   return session.url;
+}
+
+type PlanChange = { url: string } | { refused: "no_subscription" | "two_steps" | "unavailable" };
+
+/**
+ * The billing page, ready to confirm one change of plan or interval. It changes
+ * nothing here: Stripe's update, or the sync on return, applies the result.
+ */
+export async function openPlanChange(input: {
+  customerId: string;
+  plan: PricedPlan;
+  interval: BillingInterval;
+  priceId: string;
+  origin: string;
+}): Promise<PlanChange> {
+  const { customerId, plan, interval, priceId, origin } = input;
+  try {
+    const open = (await mokaraSubscriptions(customerId)).filter((sub) => !ENDED.has(sub.status));
+    const [sub] = open;
+    if (!sub) return { refused: "no_subscription" };
+    const [item] = sub.items.data;
+    const from = { plan: planForSubscription(sub), interval: intervalForSubscription(sub) };
+    // Stripe cannot change these here, or there is nothing to change. The normal
+    // page lets them pay, keep the subscription or drop a scheduled change first.
+    if (
+      open.length > 1 ||
+      !item ||
+      sub.items.data.length > 1 ||
+      (sub.status !== "active" && sub.status !== "trialing") ||
+      sub.schedule ||
+      sub.cancel_at_period_end ||
+      sub.cancel_at ||
+      !from.plan ||
+      !from.interval ||
+      (from.plan === plan && from.interval === interval)
+    )
+      return { url: await createPortalSession(customerId, origin) };
+    // Stripe delays a change when the price drops or the interval gets shorter. Pro
+    // yearly to Starter monthly is both, but Starter yearly to Pro monthly would
+    // delay an upgrade, and Pro monthly to Starter yearly would rush a downgrade.
+    const both = from.plan !== plan && from.interval !== interval;
+    if (both && (plan === "pro") === (interval === "monthly")) return { refused: "two_steps" };
+    const url = await createPortalSession(customerId, origin, {
+      type: "subscription_update_confirm",
+      subscription_update_confirm: {
+        subscription: sub.id,
+        items: [{ id: item.id, price: priceId, quantity: item.quantity ?? 1 }],
+      },
+      after_completion: { type: "redirect", redirect: { return_url: `${origin}/settings` } },
+    });
+    return { url };
+  } catch (error) {
+    // Includes a billing page that is not set up to allow this change.
+    if (!(error instanceof Stripe.errors.StripeError)) throw error;
+    log.warn(`billing: plan change not opened — ${error.type}`);
+    return { refused: "unavailable" };
+  }
 }
 
 function invoiceSubscriptionId(invoice: Stripe.Invoice): string | null {

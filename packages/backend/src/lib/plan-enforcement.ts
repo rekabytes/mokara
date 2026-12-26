@@ -135,7 +135,7 @@ export async function applySupportPlanLimit(ownerId: string): Promise<void> {
       await tx.$queryRaw`SELECT id FROM users WHERE id = ${ownerId}::uuid FOR UPDATE`;
       const owner = await tx.user.findUnique({
         where: { id: ownerId },
-        select: { plan: true, planOverride: true },
+        select: { plan: true, planOverride: true, graceUntil: true },
       });
       if (!owner) return;
       const limit = supportLimits(owner).sites;

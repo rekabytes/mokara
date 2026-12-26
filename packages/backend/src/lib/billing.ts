@@ -3,7 +3,13 @@ import { prisma } from "../db.ts";
 import { billingConfigured, env } from "../env.ts";
 import { log } from "./logger.ts";
 import { applyPlanChange } from "./plan-enforcement.ts";
-import { effectivePlan, PLAN_BY_PRICE_LOOKUP_KEY, type Plan } from "./plans.ts";
+import {
+  effectivePlan,
+  PLAN_BY_PRICE_LOOKUP_KEY,
+  type BillingInterval,
+  type Plan,
+  type PricedPlan,
+} from "./plans.ts";
 
 // PRD-11 Phase 2 — the ONLY module that talks to Stripe. Everything the
 // processor knows about "who pays for what" funnels through here into the
@@ -40,6 +46,20 @@ let client: Stripe | null = null;
 export function stripeClient(): Stripe {
   client ??= new Stripe(env.STRIPE_SECRET_KEY);
   return client;
+}
+
+// Named like the lookup keys in lib/plans.ts.
+const PRICE_IDS = {
+  starter_monthly: env.STRIPE_PRICE_STARTER,
+  starter_yearly: env.STRIPE_PRICE_STARTER_YEARLY,
+  pro_monthly: env.STRIPE_PRICE_PRO_MONTHLY,
+  pro_yearly: env.STRIPE_PRICE_PRO_YEARLY,
+};
+
+/** The Stripe price to charge, or null when this one is not set up. */
+export function priceIdFor(plan: PricedPlan, interval: BillingInterval): string | null {
+  const key = `${plan}_${interval}` as const;
+  return PRICE_IDS[key] || null;
 }
 
 /** Resolve the plan a subscription pays for. Unknown price → no plan. */
@@ -322,11 +342,13 @@ export async function createCheckoutSession(input: {
   customerId: string;
   origin: string;
 }): Promise<string> {
+  const price = priceIdFor("starter", "monthly");
+  if (!price) throw new Error("checkout started without a Starter monthly price");
   const session = await stripeClient().checkout.sessions.create({
     mode: "subscription",
     customer: input.customerId,
     client_reference_id: input.userId,
-    line_items: [{ price: env.STRIPE_PRICE_STARTER, quantity: 1 }],
+    line_items: [{ price, quantity: 1 }],
     // Both hashes carry the user so either webhook path can resolve them.
     metadata: { user_id: input.userId, team_id: input.teamId },
     subscription_data: {

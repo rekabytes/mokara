@@ -369,8 +369,21 @@ Stripe track.
 **2.1 Plans config** — `lib/plans.ts` stays the single source: tier → caps +
 price references. Prices are USD (§6.2). One Product per paid tier; every
 Price carries a `lookup_key` (e.g. `starter_monthly`) so tier→price maps
-through env without hardcoding generated IDs. Annual = a second price per
-Product later (2.5). Payment methods: cards + Link only (§6.7).
+through env without hardcoding generated IDs. Payment methods: cards + Link only (§6.7).
+
+The backend knows four prices ([#124](https://github.com/rekabytes/mokara/issues/124)):
+
+| Plan and interval | Server setting                | Stripe lookup key |
+| ----------------- | ----------------------------- | ----------------- |
+| Starter monthly   | `STRIPE_PRICE_STARTER`        | `starter_monthly` |
+| Starter yearly    | `STRIPE_PRICE_STARTER_YEARLY` | `starter_yearly`  |
+| Pro monthly       | `STRIPE_PRICE_PRO_MONTHLY`    | `pro_monthly`     |
+| Pro yearly        | `STRIPE_PRICE_PRO_YEARLY`     | `pro_yearly`      |
+
+The setting is the price to charge. The lookup key decides the plan it grants. An
+empty setting only makes that option unavailable. Checkout still sells Starter
+monthly only, until it can take a plan and an interval
+([#125](https://github.com/rekabytes/mokara/issues/125)).
 
 **2.2 Checkout** — `POST /teams/:id/billing/checkout` (leader-only —
 `owner_only` 403; a payer already on a paid plan gets `already_subscribed`
@@ -410,8 +423,8 @@ Upgrade (first container the caller leads — the personal workspace always
 qualifies) and Manage-billing buttons. The tile syncs-then-reads on mount,
 which is also what makes local dev work without a reachable webhook.
 
-**2.5 Annual toggle** (§2, 2 months free) — second price per tier, switch at
-renewal. Only after launch is stable.
+**2.5 Annual toggle** (§2, 2 months free) — the backend supports yearly prices
+(2.1). Buying one and switching interval are still to come.
 
 **2.6 Priority support** — a promise, not code: support inbox + response
 expectation published on the landing page and settings the day Starter

@@ -6,6 +6,11 @@ Object.assign(process.env, {
   DATABASE_URL: "postgresql://test:test@invalid/billing_test",
   STRIPE_SECRET_KEY: "sk_test_isolated_fake_key",
   STRIPE_WEBHOOK_SECRET: "whsec_isolated_fake_secret",
+  STRIPE_PRICE_STARTER: "price_starter_monthly",
+  STRIPE_PRICE_STARTER_YEARLY: "price_starter_yearly",
+  STRIPE_PRICE_PRO_MONTHLY: "price_pro_monthly",
+  // Left empty on purpose: one missing price must not affect the others.
+  STRIPE_PRICE_PRO_YEARLY: "",
 });
 let state;
 const USER = "00000000-0000-4000-8000-000000000001";
@@ -48,10 +53,17 @@ const db = {
   },
 };
 globalThis.__prisma = db;
-const { stripeClient, syncBillingForUser, applySubscriptionById, handleStripeEvent } =
-  await import("../src/lib/billing.ts");
+const {
+  stripeClient,
+  syncBillingForUser,
+  applySubscriptionById,
+  handleStripeEvent,
+  priceIdFor,
+  createCheckoutSession,
+} = await import("../src/lib/billing.ts");
+const { checkoutConfigured } = await import("../src/env.ts");
 const client = stripeClient();
-function subscription(status = "active", mapped = true) {
+function subscription(status = "active", lookupKey = "starter_monthly") {
   return {
     id: "sub_isolated",
     created: 10,
@@ -64,7 +76,7 @@ function subscription(status = "active", mapped = true) {
       data: [
         {
           current_period_end: 1900000000,
-          price: { lookup_key: mapped ? "starter_monthly" : "other_product" },
+          price: { lookup_key: lookupKey },
         },
       ],
     },
@@ -162,7 +174,7 @@ test("scheduled and completed cancellation report provider state, not a guessed 
 });
 test("unmapped active price leaves comp intact and exposes a configuration warning", async () => {
   client.subscriptions.list = async () => ({
-    data: [subscription("active", false)],
+    data: [subscription("active", "other_product")],
     has_more: false,
   });
   await syncBillingForUser(USER);
@@ -232,4 +244,49 @@ test("changing a legacy paid tier adopts the shared policy", async () => {
   state.user.peoplePolicy = "legacy";
   await applySubscriptionById("sub_isolated");
   assert.equal(state.user.peoplePolicy, "account");
+});
+
+test("each price grants its own plan", async () => {
+  for (const [lookupKey, plan] of [
+    ["starter_monthly", "starter"],
+    ["starter_yearly", "starter"],
+    ["pro_monthly", "pro"],
+    ["pro_yearly", "pro"],
+  ]) {
+    state.user.plan = "free";
+    client.subscriptions.retrieve = async () => subscription("active", lookupKey);
+    await applySubscriptionById("sub_isolated");
+    assert.equal(state.user.plan, plan, lookupKey);
+    assert.equal(state.user.billingErrorCode, null, lookupKey);
+  }
+});
+test("unknown prices and prices without a lookup key grant nothing", async () => {
+  for (const lookupKey of ["other_product", "ultra_monthly", "pro", null]) {
+    state.user.plan = "free";
+    client.subscriptions.retrieve = async () => subscription("active", lookupKey);
+    await applySubscriptionById("sub_isolated");
+    assert.equal(state.user.plan, "free", String(lookupKey));
+    assert.equal(state.user.billingErrorCode, "billing_unmapped_price", String(lookupKey));
+  }
+});
+test("a missing price only makes that option unavailable", () => {
+  assert.equal(priceIdFor("pro", "yearly"), null);
+  assert.equal(priceIdFor("starter", "monthly"), "price_starter_monthly");
+  assert.equal(priceIdFor("starter", "yearly"), "price_starter_yearly");
+  assert.equal(priceIdFor("pro", "monthly"), "price_pro_monthly");
+  assert.equal(checkoutConfigured, true);
+});
+test("checkout still sells Starter monthly", async () => {
+  let sent;
+  client.checkout.sessions.create = async (input) => {
+    sent = input;
+    return { url: "https://checkout.invalid/session" };
+  };
+  await createCheckoutSession({
+    userId: USER,
+    teamId: USER,
+    customerId: "cus_isolated",
+    origin: "https://app.invalid",
+  });
+  assert.deepEqual(sent.line_items, [{ price: "price_starter_monthly", quantity: 1 }]);
 });

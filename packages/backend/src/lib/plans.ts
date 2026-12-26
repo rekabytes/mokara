@@ -146,11 +146,18 @@ export function publicCap(cap: number): number | null {
  * sync endpoint) resolve a subscription's plan from its price's lookup_key;
  * a price not listed here — the account's OTHER products, anything hand-
  * minted in the Dashboard — resolves to no plan and grants nothing. Adding a
- * tier later = one entry here + one env price id, nowhere else.
+ * price later = one entry here + one env price id in lib/billing.ts.
  */
 export const PLAN_BY_PRICE_LOOKUP_KEY: Record<string, Plan> = {
   starter_monthly: "starter",
+  starter_yearly: "starter",
+  pro_monthly: "pro",
+  pro_yearly: "pro",
 };
+
+/** The plans that have prices. Ultra has none yet. */
+export type PricedPlan = "starter" | "pro";
+export type BillingInterval = "monthly" | "yearly";
 
 export function supportLimits(owner: PlanHolder) {
   switch (effectivePlan(owner)) {

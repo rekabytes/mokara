@@ -5,16 +5,16 @@
 //     each tier adds) and §5 (storage quotas) — the owner-approved source for
 //     every value below;
 //   · packages/backend/src/lib/plans.ts — the ONE table that enforces caps;
-//   · the live Stripe price (Starter: USD 4/mo, lookup_key `starter_monthly`).
-//     Prices exist nowhere in the repo, so `$4` here is a label, not a read.
+//   · the live Stripe prices (lookup keys in plans.ts). The amounts here and in
+//     Settings (billing-copy.ts) are labels, not reads.
 //
 // Deliberately NOT fetched from the API: /settings shows a signed-in user's
 // LIVE caps from GET /me/billing, while this page advertises the ladder to
 // anonymous visitors and must render from the HTML — no fetch, no spinner,
 // shareable. That trade is why this file names its sources instead of deriving.
 //
-// Pro and Ultra are specced in the PRD but not minted on Stripe, so they are
-// compared in the table with no purchase path — never a CTA.
+// Ultra has no Stripe price yet, so it is compared in the table with no
+// purchase path — never a CTA.
 
 import type { SiteQuestion } from "@/components/site/SiteSections";
 import { FREE_CAPACITY } from "@/lib/free-plan";
@@ -44,7 +44,7 @@ export type Plan = {
 export const PLANS: Plan[] = [
   { id: "free", name: "Free", monthlyUsd: 0, people: 3, open: true },
   { id: "starter", name: "Starter", monthlyUsd: 4, people: 8, open: true },
-  { id: "pro", name: "Pro", monthlyUsd: 15, people: 25, open: false },
+  { id: "pro", name: "Pro", monthlyUsd: 15, people: 25, open: true },
   { id: "ultra", name: "Ultra", monthlyUsd: 29, people: 50, open: false },
 ];
 
@@ -90,6 +90,24 @@ export const PLAN_CARDS: PlanCard[] = [
       "A support form for 1 website",
       "100 new support tickets a month",
       "Priority support",
+    ],
+  },
+  {
+    id: "pro",
+    tagline: "For bigger teams with more projects running.",
+    capacity: [
+      { label: "People", value: "25, including you" },
+      { label: "Workspaces", value: "Personal + 10 teams" },
+      { label: "Storage", value: "50 GB" },
+      { label: "Largest file", value: "250 MB" },
+      { label: "Website testing (UAT)", value: "No run limit" },
+    ],
+    addsLabel: "Everything in Starter, plus",
+    adds: [
+      "5 times the room for files and test screenshots",
+      "Up to 10 active GitHub repositories",
+      "Support forms for 3 websites",
+      "500 new support tickets a month",
     ],
   },
 ];
@@ -177,7 +195,8 @@ export const PRICING_QUESTIONS: SiteQuestion[] = [
       "Not by themselves. Existing accounts keep their per-workspace limits, including through renewals. You move to the shared limit when you buy a new subscription or switch to another paid plan, and nobody is removed if you’re over it.",
   },
   {
-    question: "Is there an annual plan?",
-    answer: "Not yet. A yearly price with two months free is planned.",
+    question: "Can I pay yearly?",
+    answer:
+      "Yes, for Starter and Pro. A year costs the same as ten months, so two months are free. Choose yearly when you upgrade in Settings.",
   },
 ];

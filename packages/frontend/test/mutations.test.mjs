@@ -328,10 +328,12 @@ test("checkout and portal actions share a synchronous guard and create only one 
   const portal = t.mock.method(api, "billingPortal", async () => {
     throw new Error("must not overlap checkout");
   });
-  const first = billing.onUpgrade();
+  const choice = { plan: "pro", interval: "yearly" };
+  const first = billing.onUpgrade(choice);
   await billing.onManage();
-  await billing.onUpgrade();
+  await billing.onUpgrade(choice);
   assert.equal(checkout.mock.callCount(), 1);
+  assert.deepEqual(checkout.mock.calls[0].arguments, ["team", choice]);
   assert.equal(portal.mock.callCount(), 0);
   resolve({ url: "https://checkout.example.test/session" });
   await first;

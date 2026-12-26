@@ -384,7 +384,7 @@ The setting is the price to charge. The lookup key decides the plan it grants. A
 empty setting only makes that option unavailable. Checkout takes
 `{ plan, interval }` ([#125](https://github.com/rekabytes/mokara/issues/125)) and
 the server picks the price; a price id or an amount in the request is refused. An
-empty request means Starter monthly, which is what the Upgrade button sends.
+empty request means Starter monthly.
 Ultra, or a price that is not set up, answers `plan_unavailable` 409.
 
 `GET /me/billing` returns `purchase_options`, the plans and intervals with a
@@ -451,7 +451,9 @@ qualifies) and Manage-billing buttons. The tile syncs-then-reads on mount,
 which is also what makes local dev work without a reachable webhook.
 
 **2.5 Annual toggle** (§2, 2 months free) — the backend supports yearly prices
-and saves the interval (2.1). Buying one and switching interval are still to come.
+and saves the interval (2.1). On Free, Settings offers every plan and interval in
+`purchase_options`, so a plan without a price set up is not shown. People who already
+pay switch from Manage billing.
 
 **2.6 Priority support** — a promise, not code: support inbox + response
 expectation published on the landing page and settings the day Starter

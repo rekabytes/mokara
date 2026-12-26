@@ -12,8 +12,11 @@ import {
   bytesText,
   isUnlimited,
   paymentNote,
+  pickChoice,
+  planChoices,
   planNote,
-  starterRows,
+  planRows,
+  priceText,
 } from "../app/(app)/settings/billing-copy.ts";
 
 const repository = (id, enabled, available = true) => ({
@@ -107,13 +110,47 @@ test("the plan tab takes its numbers from the server and sells no logo", () => {
     isUnlimited({ ...billing, billing_configured: false, caps: caps(null, null, null, null) }),
     true
   );
-  const rows = starterRows(billing.plans);
+  const rows = planRows(billing.plans, "starter");
   assert.deepEqual(rows[0], ["People", "3 per workspace", "8 in total"]);
   assert.deepEqual(rows[2], ["Storage", "1 GB", "10 GB"]);
   assert.doesNotMatch(JSON.stringify(rows), /logo/i);
-  assert.deepEqual(starterRows({}), []);
+  assert.deepEqual(planRows({}, "starter"), []);
   assert.equal(bytesText(0), "0 MB");
   assert.equal(bytesText(18.4 * GB), "18.4 GB");
+});
+
+test("only plans with a price can be picked, and the pick stays buyable", () => {
+  const starter = { plan: "starter", interval: "monthly" };
+  assert.deepEqual(planChoices(undefined), [starter]);
+  assert.deepEqual(planChoices({}), []);
+  const off = { monthly: false, yearly: false };
+  const all = planChoices({
+    starter: { monthly: true, yearly: true },
+    pro: { monthly: true, yearly: false },
+    ultra: { monthly: true, yearly: true },
+  });
+  assert.equal(all.length, 3);
+  const yearly = pickChoice(all, starter, { interval: "yearly" });
+  assert.equal(priceText(yearly), "$40 a year");
+  const pro = pickChoice(all, yearly, { plan: "pro" });
+  assert.equal(priceText(pro), "$15 a month"); // Pro has no yearly price here
+  assert.deepEqual(pickChoice(all, pro, { interval: "yearly" }), yearly);
+  assert.deepEqual(planChoices({ starter: off, pro: off }), []);
+});
+
+test("Pro shows what the server gives it, including repositories and websites", () => {
+  const plans = {
+    free: { ...free, github_repositories: 3, support_sites: 0 },
+    starter: { ...billing.plans.starter, github_repositories: 3, support_sites: 1 },
+    pro: { ...caps(25, 10, 50 * GB, 250 * 1024 ** 2), github_repositories: 10, support_sites: 3 },
+  };
+  const pro = planRows(plans, "pro");
+  assert.deepEqual(pro[0], ["People", "3 per workspace", "25 in total"]);
+  assert(pro.some((row) => row.join() === "Active GitHub repositories,3,10"));
+  assert(pro.some((row) => row.join() === "Support form for customers,No,3 websites"));
+  const starter = planRows(plans, "starter");
+  assert(!starter.some(([label]) => label === "Active GitHub repositories"));
+  assert(starter.some((row) => row.join() === "Support form for customers,No,1 website"));
 });
 
 test("a failed payment shows the date first, then that the Free limits apply", () => {

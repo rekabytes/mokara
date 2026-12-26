@@ -1,16 +1,20 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
 import { ReadFailed } from "@/components/ReadFailed";
-import type { TeamWithRole } from "@/lib/api";
+import type { BillingInfo, TeamWithRole } from "@/lib/api";
 import {
   bytesText,
   capNum,
   capWord,
   isUnlimited,
   paymentNote,
+  pickChoice,
+  planChoices,
   planNote,
-  STARTER_PRICE,
-  starterRows,
+  planRows,
+  priceText,
+  type PlanChoice,
 } from "./billing-copy";
 import { Attention } from "./Section";
 import type { useSettingsBilling } from "./use-settings-billing";
@@ -46,7 +50,6 @@ export function PlanTab({
   const { caps, people, storage } = billing;
   const note = planNote(billing);
   const owned = containers.filter((team) => team.kind === "team" && team.role === "owner").length;
-  const rows = starterRows(billing.plans);
   return (
     <>
       {billing.grace_until && (
@@ -125,46 +128,101 @@ export function PlanTab({
           <dd>For each file added to a task or mDrive.</dd>
         </div>
       </dl>
-      {showPitch && (
-        <section className="plan-up">
-          <div>
-            <h2>Starter, {STARTER_PRICE} a month</h2>
-            <p>Cancel whenever you like.</p>
-          </div>
-          <button
-            type="button"
-            className="app-button"
-            disabled={billingBusy}
-            onClick={() => void onUpgrade()}
-          >
-            {billingBusy ? "Opening…" : "Upgrade"}
-          </button>
-          {rows.length > 0 && (
-            <table>
-              <thead>
-                <tr>
-                  <td />
-                  <th scope="col">Free</th>
-                  <th scope="col">Starter</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(([label, free, starter]) => (
-                  <tr key={label}>
-                    <th scope="row">{label}</th>
-                    <td>{free}</td>
-                    <td>{starter}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </section>
-      )}
+      {showPitch && <PlanPicker billing={billing} busy={billingBusy} onUpgrade={onUpgrade} />}
       <Link className="settings-link" href="/pricing">
         Compare all plans
       </Link>
     </>
+  );
+}
+
+const INTERVALS = { monthly: "Monthly", yearly: "Yearly, 2 months free" };
+
+function PlanPicker({
+  billing,
+  busy,
+  onUpgrade,
+}: {
+  billing: BillingInfo;
+  busy: boolean;
+  onUpgrade: (choice: PlanChoice) => Promise<void>;
+}) {
+  const choices = planChoices(billing.purchase_options);
+  const [choice, setChoice] = useState(choices[0]);
+  if (!choice) return null;
+  const plans = [...new Set(choices.map((c) => c.plan))];
+  const intervals = [...new Set(choices.map((c) => c.interval))];
+  const name = capWord(choice.plan);
+  const rows = planRows(billing.plans, choice.plan);
+  return (
+    <section className="plan-up" aria-label="Upgrade">
+      {(plans.length > 1 || intervals.length > 1) && (
+        <div className="plan-pick">
+          {plans.length > 1 && (
+            <div role="group" aria-label="Plan">
+              {plans.map((plan) => (
+                <button
+                  key={plan}
+                  type="button"
+                  aria-pressed={choice.plan === plan}
+                  onClick={() => setChoice(pickChoice(choices, choice, { plan }))}
+                >
+                  {capWord(plan)}
+                </button>
+              ))}
+            </div>
+          )}
+          {intervals.length > 1 && (
+            <div role="group" aria-label="How often to pay">
+              {intervals.map((interval) => (
+                <button
+                  key={interval}
+                  type="button"
+                  aria-pressed={choice.interval === interval}
+                  onClick={() => setChoice(pickChoice(choices, choice, { interval }))}
+                >
+                  {INTERVALS[interval]}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      <div aria-live="polite">
+        <h2>
+          {name}, {priceText(choice)}
+        </h2>
+        <p>Cancel whenever you like.</p>
+      </div>
+      <button
+        type="button"
+        className="app-button"
+        disabled={busy}
+        onClick={() => void onUpgrade(choice)}
+      >
+        {busy ? "Opening…" : `Upgrade to ${name}`}
+      </button>
+      {rows.length > 0 && (
+        <table>
+          <thead>
+            <tr>
+              <td />
+              <th scope="col">Free</th>
+              <th scope="col">{name}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, free, paid]) => (
+              <tr key={label}>
+                <th scope="row">{label}</th>
+                <td>{free}</td>
+                <td>{paid}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
   );
 }
 

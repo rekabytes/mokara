@@ -508,7 +508,7 @@ const cases = [
       plans: { free: caps },
     },
   ],
-  ["startCheckout", ["w"], url],
+  ["startCheckout", ["w", { plan: "starter", interval: "monthly" }], url],
   ["billingPortal", [], url],
   ["syncBilling", [], undefined],
   ["getGitHubIntegration", [], integration],

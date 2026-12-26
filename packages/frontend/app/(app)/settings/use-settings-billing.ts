@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type BillingInfo } from "@/lib/api";
 import { useAsyncError } from "@/hooks/useAsyncError";
 import { useContainers } from "@/lib/containers";
+import { planChoices, type PlanChoice } from "./billing-copy";
 
 type Options = Pick<ReturnType<typeof useAsyncError>, "run" | "clearError"> & {
   containers: ReturnType<typeof useContainers>["containers"];
@@ -48,7 +49,7 @@ export function useSettingsBilling({ run, clearError, containers }: Options) {
   // any container the caller leads works — the personal workspace always
   // qualifies. Stripe's page is outside the app, so the redirect is a hard
   // navigation, not a router push.
-  const onUpgrade = async () => {
+  const onUpgrade = async (choice: PlanChoice) => {
     if (billingPending.current) return;
     const team = containers.find((c) => c.role === "owner") ?? containers[0];
     if (!team) return;
@@ -56,7 +57,7 @@ export function useSettingsBilling({ run, clearError, containers }: Options) {
     setBillingBusy(true);
     clearError();
     try {
-      const res = await run(() => api.startCheckout(team.id), {
+      const res = await run(() => api.startCheckout(team.id, choice), {
         fallback: "Couldn't start checkout. Try again.",
       });
       if (!res) return;
@@ -89,7 +90,8 @@ export function useSettingsBilling({ run, clearError, containers }: Options) {
     billing !== null &&
     billing.plan === "free" &&
     !billing.grace_until &&
-    billing.checkout_configured;
+    billing.checkout_configured &&
+    planChoices(billing.purchase_options).length > 0;
 
   return { billing, billingError, billingBusy, loadBilling, onUpgrade, onManage, showPitch };
 }

@@ -279,6 +279,34 @@
 .plan-up .app-button:hover:not(:disabled) {
   background: var(--color-accent-soft);
 }
+.plan-pick {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.plan-pick > div {
+  display: flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.plan-pick button {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 9px;
+  color: #fff;
+}
+.plan-pick button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+.plan-pick button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
 .plan-up table {
   grid-column: 1 / -1;
   width: 100%;

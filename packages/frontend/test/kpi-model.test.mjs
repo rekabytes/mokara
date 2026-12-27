@@ -4,6 +4,7 @@ import {
   amount,
   cadence,
   kpiGroups,
+  kpiToday,
   periodName,
   timeLeft,
 } from "../app/(app)/analytics/kpi-model.ts";
@@ -55,4 +56,18 @@ test("typed amounts accept separators and refuse anything else", () => {
   assert.equal(amount("31,000.50"), "31000.50");
   for (const text of ["", "abc", "1.23456", "1e3", "."]) assert.equal(amount(text), null);
   assert.equal(goalValue({ measurement: "money", unit: "MYR" }, "31000.5000"), "MYR 31,000.50");
+});
+
+test("today is the reader's own day, not the UTC one", (t) => {
+  const zone = process.env.TZ;
+  t.after(() => {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  });
+  // 27 Dec, 3:30am in Malaysia.
+  t.mock.timers.enable({ apis: ["Date"], now: Date.UTC(2026, 11, 26, 19, 30) });
+  process.env.TZ = "Asia/Kuala_Lumpur";
+  assert.equal(kpiToday(), "2026-12-27");
+  process.env.TZ = "America/New_York";
+  assert.equal(kpiToday(), "2026-12-26");
 });

@@ -970,7 +970,14 @@ export const api = {
 
   // ---- Analytics ----
   getAnalytics: (teamId: string, range: number, signal?: AbortSignal) =>
-    req(analyticsSchema, `/teams/${teamId}/analytics?range=${range}`, { signal }),
+    req(
+      analyticsSchema,
+      `/teams/${teamId}/analytics?${new URLSearchParams({
+        range: String(range),
+        time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      })}`,
+      { signal }
+    ),
   getProgress: (teamId: string, signal?: AbortSignal) =>
     req(progressSchema, `/teams/${teamId}/progress`, { signal }),
 };

@@ -186,8 +186,6 @@ authRoutes.post("/logout", async (c) => {
   return c.body(null, 204);
 });
 
-authRoutes.get("/me", meHandler);
-
 // PRD-08: both routes guard themselves because /api/auth stays public (login
 // and signup live there); only these two need the session.
 authRoutes.post("/password", authRequired, validate("json", changePasswordSchema), async (c) => {

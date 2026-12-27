@@ -42,6 +42,7 @@ import { validate } from "./lib/validate.ts";
 import { updateMeSchema, lastContainerSchema, tourStateSchema } from "./lib/validation.ts";
 import { env, adminConfigIssues, githubConfigIssues } from "./env.ts";
 import { connectDB, disconnectDB } from "./db.ts";
+import { isMalformedId } from "./lib/db-error.ts";
 import { connectRedis, disconnectRedis } from "./redis.ts";
 import { log } from "./lib/logger.ts";
 
@@ -85,6 +86,7 @@ async function main() {
   const app = new Hono<{ Variables: Vars }>();
 
   app.onError((err, c) => {
+    if (isMalformedId(err)) return c.json({ error: "not_found", message: "not found" }, 404);
     log.error(`unhandled ${c.req.method} ${c.req.path}`, err);
     return c.json({ error: "internal_error", message: "internal server error" }, 500);
   });

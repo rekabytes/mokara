@@ -1,3 +1,14 @@
+import type {
+  InvitationStatus,
+  Priority,
+  Scope,
+  TaskStatus,
+  TeamRole,
+  TourState,
+  WorkspaceKind,
+} from "@mokara/shared/options";
+import type { BillingInterval, TrialState } from "@mokara/shared/plans";
+
 // The domain types for every API response and request body.
 //
 // These live apart from `lib/api.ts` so the wire CONTRACT is readable in one
@@ -10,9 +21,8 @@
 // answers snake_case and nothing renames it on the way in. Type-only module —
 // it emits no JavaScript at all, which smoke.mts asserts.
 
-export type TaskStatus = "todo" | "in_progress" | "done" | "canceled";
-
-export type TaskPriority = "low" | "medium" | "high";
+export type { InvitationStatus, TaskStatus, TourState };
+export type TaskPriority = Priority;
 
 // Exactly the body PATCH /tasks/:id accepts (backend `updateTaskSchema`,
 // which is `.strict()`). `description` and `due_date` are nullable here — a
@@ -136,7 +146,7 @@ export type Task = {
 };
 
 // PRD-06: projects group tasks; KPIs measure them via weighted bindings.
-export type ContainerScope = "team" | "personal";
+export type ContainerScope = Scope;
 
 export type Project = {
   id: string;
@@ -186,7 +196,6 @@ export type User = {
 
 // PRD-13: the first-run tour's dismissal. Mirrors the backend enum + the DB
 // CHECK on users.tour_state.
-export type TourState = "completed" | "skipped";
 
 // The SESSION user — what /me, signup, login and PATCH /me return. Deliberately
 // not `User` widened: `User` is also the shape of a comment's `author`, which
@@ -258,15 +267,17 @@ export type BillingInfo = {
   has_subscription: boolean;
   period_end: string | null;
   grace_until: string | null;
+  /** When a canceled subscription stops. Optional during rolling deployment. */
+  ends_at?: string | null;
   /** These three are optional during rolling deployment. */
-  billing_interval?: "monthly" | "yearly" | null;
+  billing_interval?: BillingInterval | null;
   /** The account's one free month. "canceled" still runs to its end. */
-  trial?: "available" | "active" | "canceled" | null;
+  trial?: TrialState | null;
   /** Which paid plans can be bought, by billing interval. */
-  purchase_options?: Record<string, { monthly: boolean; yearly: boolean }>;
+  purchase_options?: Record<string, Record<BillingInterval, boolean>>;
   caps: PlanCaps;
   /** The full tier ladder (lib/plans.ts) — the settings upgrade pitch renders
-   *  "what Starter unlocks" from this instead of hardcoded numbers. */
+   *  "what a paid plan unlocks" from this instead of hardcoded numbers. */
   plans: Record<string, PlanCaps>;
 };
 
@@ -276,7 +287,7 @@ export type Team = {
   slug: string;
   owner_id: string;
   // PRD-06: one container model, two states.
-  kind: "workspace" | "team";
+  kind: WorkspaceKind;
   // PRD-11 Phase 1.4: whether the container has a logo. A boolean, not a URL —
   // the client builds the same-origin path with teamLogoUrl().
   has_logo: boolean;
@@ -288,13 +299,13 @@ export type Team = {
   created_at: string;
 };
 
-export type TeamWithRole = Team & { role: "owner" | "member" };
+export type TeamWithRole = Team & { role: TeamRole };
 
 /** GET /teams/:id — the container page's whole payload in one named type. */
 export type TeamDetail = {
   people?: { scope: "account" | "workspace"; used: number; limit: number | null };
   team: Team;
-  role: "owner" | "member";
+  role: TeamRole;
   members: TeamMember[];
   invitations: TeamInvitation[];
 };
@@ -303,11 +314,9 @@ export type TeamMember = {
   user_id: string;
   username: string;
   display_name: string | null;
-  role: "owner" | "member";
+  role: TeamRole;
   joined_at: string;
 };
-
-export type InvitationStatus = "pending" | "accepted" | "declined" | "expired";
 
 export type TeamInvitation = {
   id: string;

@@ -1,5 +1,7 @@
 "use client";
 
+import { bytesText } from "@mokara/shared/format";
+import { FILES } from "@mokara/shared/limits";
 import { LineIcon } from "@/components/LineIcon";
 import { useRef, useState } from "react";
 import type { Comment } from "@/lib/api";
@@ -113,7 +115,7 @@ export function CommentComposer({
           type="button"
           onClick={() => fileRef.current?.click()}
           aria-label="Attach an image or PDF"
-          title="Images: up to 3 MB each. PDFs: your workspace owner’s plan limit."
+          title={`Images: up to ${bytesText(FILES.taskImageBytes)} each. PDFs: your workspace owner’s plan limit.`}
           disabled={busy}
           className="app-icon-button"
         >

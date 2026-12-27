@@ -25,7 +25,7 @@
 const env = (key: string): string | null => process.env[key]?.trim() || null;
 
 /** Date the documents were last revised, and when that revision takes effect. */
-export const LEGAL_UPDATED = "4 September 2026";
+export const LEGAL_UPDATED = "27 December 2026";
 export const LEGAL_EFFECTIVE = "4 September 2026";
 
 /** The law these documents are drafted under — a property of the text. */

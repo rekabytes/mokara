@@ -1,8 +1,8 @@
 import type { KpiGoal } from "@/lib/kpi-goals";
-import { calendarDay, count, dateOf, dayName } from "./days";
+import { calendarDay, count, dateOf, dayName, isoDay, localDay } from "./days";
 
-/** KPI periods run on UTC days, like the server that checks them. */
-export const kpiToday = () => new Date().toISOString().slice(0, 10);
+/** The reader's own day, like the rest of Analytics. */
+export const kpiToday = () => isoDay(localDay(Date.now()));
 
 export function timeLeft(goal: KpiGoal, today: string) {
   const now = calendarDay(today);

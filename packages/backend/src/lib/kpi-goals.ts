@@ -1,3 +1,4 @@
+import type { ErrorCode } from "@mokara/shared/errors";
 import { numericGoalProgress } from "./kpi-goal-progress.ts";
 import { createHash } from "node:crypto";
 import { Prisma } from "@mokara/db/prisma/generated/client";
@@ -23,14 +24,14 @@ type CheckIn = z.infer<typeof checkInKpiGoalSchema>;
 type Update = z.infer<typeof updateKpiGoalSchema>;
 export class KpiGoalError extends Error {
   constructor(
-    public code: string,
+    public code: ErrorCode,
     message: string,
     public status: 400 | 403 | 404 | 409 = 400
   ) {
     super(message);
   }
 }
-const fail = (code: string, message: string, status: 400 | 403 | 404 | 409 = 400): never => {
+const fail = (code: ErrorCode, message: string, status: 400 | 403 | 404 | 409 = 400): never => {
   throw new KpiGoalError(code, message, status);
 };
 const date = (value: Date) => value.toISOString().slice(0, 10);
@@ -398,10 +399,12 @@ export async function mutateKpiGoal(
     if (command.kind === "check_in") {
       const value = new Prisma.Decimal(command.data.value),
         observed = new Date(command.data.observed_on);
-      const [{ today }] = await tx.$queryRaw<
-        { today: Date }[]
-      >`SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date AS today`;
-      if (!today || observed > today || observed < goal.startDate || observed > goal.endDate)
+      // People check in on their own day. UTC+14 is the first place to reach a date,
+      // so a later one is still in the future everywhere.
+      const [{ latest }] = await tx.$queryRaw<
+        { latest: Date }[]
+      >`SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '14 hours')::date AS latest`;
+      if (!latest || observed > latest || observed < goal.startDate || observed > goal.endDate)
         fail(
           "kpi_goal_invalid_input",
           "The observation date must be within this KPI's period and cannot be in the future."

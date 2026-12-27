@@ -1,5 +1,6 @@
 "use client";
 
+import { TEXT } from "@mokara/shared/limits";
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -25,8 +26,8 @@ export default function NewTeamPage() {
       setError(manualError("Team name is required"));
       return;
     }
-    if (trimmed.length > 50) {
-      setError(manualError("Team name must be 50 chars or fewer"));
+    if (trimmed.length > TEXT.teamName) {
+      setError(manualError(`Team name must be ${TEXT.teamName} characters or fewer`));
       return;
     }
     pending.current = true;
@@ -47,7 +48,7 @@ export default function NewTeamPage() {
           Create a team
         </h1>
         <p className="m-0 text-[0.98rem] text-[var(--color-ink-muted)]">
-          Invite up to 2 teammates by username.
+          Invite teammates by username next. Your plan sets how many can join.
         </p>
       </header>
 
@@ -64,7 +65,7 @@ export default function NewTeamPage() {
             type="text"
             autoFocus
             required
-            maxLength={50}
+            maxLength={TEXT.teamName}
             disabled={loading}
             value={name}
             onChange={(e) => setName(e.target.value)}

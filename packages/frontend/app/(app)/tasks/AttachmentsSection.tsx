@@ -1,10 +1,11 @@
 "use client";
 
+import { bytesText } from "@mokara/shared/format";
 import { LineIcon } from "@/components/LineIcon";
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { restoreRemovedItems } from "./optimistic-list";
 
-import { formatBytes, isImage } from "./task-format";
+import { isImage } from "./task-format";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { useAsyncError } from "@/hooks/useAsyncError";
 import { api, type Attachment, type User } from "@/lib/api";
@@ -121,7 +122,7 @@ export function AttachmentsSection({
               <a
                 href={api.attachmentDownloadUrl(f.id)}
                 download={f.filename}
-                title={`${f.filename} · ${formatBytes(f.size_bytes)}`}
+                title={`${f.filename} · ${bytesText(f.size_bytes)}`}
                 className="flex items-center gap-1 rounded-full border border-[var(--color-border-soft)] bg-[var(--color-surface)] px-2 py-[0.2rem] text-[0.86rem] text-[var(--color-ink)] underline-offset-2 hover:bg-[var(--color-surface-2)] hover:underline"
               >
                 <LineIcon name="paperclip" size={14} />
@@ -216,7 +217,7 @@ export function AttachmentLightbox({
                 {attachment.filename}
               </span>
               <span className="shrink-0 font-mono text-[0.7rem] text-[var(--color-ink-faint)]">
-                {formatBytes(attachment.size_bytes)} ·{" "}
+                {bytesText(attachment.size_bytes)} ·{" "}
                 {attachment.uploader.display_name || attachment.uploader.username}
               </span>
               <a

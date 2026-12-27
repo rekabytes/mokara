@@ -18,7 +18,7 @@ import type {
   UserRef,
 } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { SIZES, sizeOf } from "@/lib/task-plan";
+import { SIZES, sizeOf } from "@mokara/shared/task-sizes";
 // The task's property menus. The new-task form and the task panel both use
 // them, with a different `look`, so the two can never offer different choices.
 //

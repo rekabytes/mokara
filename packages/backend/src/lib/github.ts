@@ -1,3 +1,4 @@
+import type { ErrorCode } from "@mokara/shared/errors";
 import { createPrivateKey } from "node:crypto";
 import { SignJWT } from "jose";
 import { env, githubConfigured } from "../env.ts";
@@ -11,7 +12,7 @@ const TIMEOUT_MS = 12_000;
 export class GitHubError extends Error {
   constructor(
     public readonly status: number,
-    public readonly code: string,
+    public readonly code: ErrorCode,
     message: string
   ) {
     super(message);
@@ -65,7 +66,7 @@ function integer(value: unknown): number | null {
   return typeof value === "number" && Number.isSafeInteger(value) ? value : null;
 }
 
-function classify(status: number): string {
+function classify(status: number): ErrorCode {
   if (status === 401 || status === 403) return "github_access_denied";
   if (status === 404) return "github_repository_unavailable";
   if (status === 429) return "github_rate_limited";

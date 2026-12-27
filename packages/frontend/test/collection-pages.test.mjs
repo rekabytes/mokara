@@ -3,10 +3,7 @@ import { test } from "node:test";
 import { api } from "../lib/api.ts";
 import { toTask, toComment } from "../../backend/src/lib/types.ts";
 import { createTaskSchema } from "../../backend/src/lib/validation.ts";
-import {
-  TASK_TITLE_MAX_CHARACTERS,
-  TASK_DESCRIPTION_MAX_CHARACTERS,
-} from "../app/(app)/tasks/task-content.ts";
+import { TEXT } from "@mokara/shared/limits";
 const date = new Date("2026-10-16T00:00:00Z");
 const task = (id) =>
   toTask({
@@ -130,8 +127,8 @@ test("legacy servers without continuation headers remain compatible", async (t) 
 });
 test("frontend task-content guidance matches server write boundaries", () => {
   const input = {
-    title: "t".repeat(TASK_TITLE_MAX_CHARACTERS),
-    description: "d".repeat(TASK_DESCRIPTION_MAX_CHARACTERS),
+    title: "t".repeat(TEXT.taskTitle),
+    description: "d".repeat(TEXT.taskDescription),
   };
   assert.equal(createTaskSchema.safeParse(input).success, true);
   assert.equal(createTaskSchema.safeParse({ ...input, title: input.title + "t" }).success, false);

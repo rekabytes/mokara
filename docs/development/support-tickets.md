@@ -7,6 +7,8 @@ as a standalone page.
 
 ## Availability and allowances
 
+The numbers come from `packages/shared/src/plans.ts` ([how](single-source.md)).
+
 | Plan    | Websites per owner | New tickets per UTC calendar month |
 | ------- | -----------------: | ---------------------------------: |
 | Free    |                  0 |                                  0 |

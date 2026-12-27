@@ -1,3 +1,4 @@
+import type { ErrorCode } from "@mokara/shared/errors";
 import { prisma } from "../db.ts";
 import { getTeamRole } from "./team-membership.ts";
 
@@ -6,7 +7,7 @@ import { getTeamRole } from "./team-membership.ts";
 // items are open to any member. This is the shared create-time gate; edit
 // rights are checked per-route (creator or leader).
 
-export type ScopeDenial = { status: 403 | 404; error: string; message: string };
+export type ScopeDenial = { status: 403 | 404; error: ErrorCode; message: string };
 
 export async function guardContainerScope(
   teamId: string,

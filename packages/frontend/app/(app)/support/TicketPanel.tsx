@@ -11,16 +11,11 @@ import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { api, type TeamMember } from "@/lib/api";
 import { supportConversation, supportInitial } from "@/lib/support-model";
 import type { SupportDetail, SupportTicket } from "@/lib/support-types";
+import { PRIORITIES, TICKET_STATUSES } from "@mokara/shared/options";
 import { TicketComposer } from "./TicketComposer";
 import { TicketMessage } from "./TicketMessage";
 import { TicketTask } from "./TicketTask";
-import {
-  PRIORITIES,
-  PRIORITY_LABEL,
-  STATUS_LABEL,
-  STATUS_MARK,
-  TICKET_STATUSES,
-} from "./ticket-model";
+import { PRIORITY_LABEL, STATUS_LABEL, STATUS_MARK } from "./ticket-model";
 import { usePanelEscape } from "@/hooks/use-panel-escape";
 
 type Change = Partial<Pick<SupportTicket, "status" | "priority" | "assignee_id">>;
@@ -223,7 +218,7 @@ export function TicketPanel({
                 </>
               }
             >
-              {PRIORITIES.map((priority) => (
+              {PRIORITIES.toReversed().map((priority) => (
                 <MenuItem
                   key={priority}
                   selected={priority === ticket.priority}

@@ -1,8 +1,9 @@
+import type { ErrorCode } from "@mokara/shared/errors";
 // Transport allowance for multipart boundaries/headers in addition to ONE file.
 // Product file limits remain in plans.ts and are supplied by the workspace owner.
 export const MULTIPART_OVERHEAD_BYTES = 64 * 1024;
 
-export type UploadDenial = { status: 400 | 413; error: string; message: string };
+export type UploadDenial = { status: 400 | 413; error: ErrorCode; message: string };
 const tooLarge: UploadDenial = {
   status: 413,
   error: "payload_too_large",

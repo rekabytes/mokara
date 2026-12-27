@@ -1,11 +1,11 @@
+import { SOCIAL_PROVIDERS, type SocialProvider } from "@mokara/shared/options";
 import { createHash, randomBytes } from "node:crypto";
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
 import { z } from "zod";
 import { env } from "../env.ts";
 import { getRedis } from "../redis.ts";
 
-export const SocialProviderSchema = z.enum(["google", "github"]);
-export type SocialProvider = z.infer<typeof SocialProviderSchema>;
+export const SocialProviderSchema = z.enum(SOCIAL_PROVIDERS);
 export const SOCIAL_TTL = 600;
 export const randomToken = () => randomBytes(32).toString("base64url");
 export const tokenDigest = (value: string) => createHash("sha256").update(value).digest("hex");

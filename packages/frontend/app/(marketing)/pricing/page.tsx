@@ -9,11 +9,21 @@ import { SiteMark } from "@/components/site/SiteMark";
 import { SiteClose, SiteFaq, SiteHero, SiteIntro } from "@/components/site/SiteSections";
 import { SITE_TEST_RUN } from "@/components/site/site-test-run";
 import { AUTH_COOKIE } from "@/lib/cookies";
-import { priceText, signupToStart, type PaidPlan } from "@/lib/plan-choice";
+import { signupToStart } from "@/lib/plan-choice";
+import { inWords } from "@mokara/shared/format";
+import {
+  FREE_PLAN,
+  isPaidPlan,
+  paidPlanNames,
+  planInfo,
+  PLANS,
+  priceText,
+  TRIAL_DAYS,
+  TRIAL_TEXT,
+} from "@mokara/shared/plans";
 import { PlanFinder } from "./PlanFinder";
 import {
   MYR_ESTIMATE,
-  PLANS,
   PLAN_CARDS,
   PRICING_QUESTIONS,
   estimatedMyr,
@@ -31,6 +41,9 @@ const EXAMPLE_TASKS: [string, SitePriority, SiteStatus][] = [
   ["Q3 brand deck for review", "low", "going"],
   ["Review the welcome screen", "medium", "done"],
 ];
+
+const PLANNED = PLANS.filter((plan) => !plan.open);
+const FREE_PEOPLE = inWords(FREE_PLAN.limits.members);
 
 export default async function PricingPage() {
   const hasSession = (await cookies()).has(AUTH_COOKIE);
@@ -53,9 +66,9 @@ export default async function PricingPage() {
           ))}
         </div>
         <p className="site-fine">
-          The free month is 30 days, once per account, and needs a card. Cancel before it ends and
-          you pay nothing. Charged in US dollars by card or Link. The ringgit amount is an estimate
-          from {MYR_ESTIMATE.asOf}, and your bank’s rate may differ.
+          The free month is {TRIAL_DAYS} days, once per account, and needs a card. Cancel before it
+          ends and you pay nothing. Charged in US dollars by card or Link. The ringgit amount is an
+          estimate from {MYR_ESTIMATE.asOf}, and your bank’s rate may differ.
         </p>
       </SiteHero>
 
@@ -65,9 +78,11 @@ export default async function PricingPage() {
             Slide to your team’s size and we’ll point at the plan that fits.
           </SiteIntro>
           <PlanFinder />
-          <p className="site-fine">
-            Ultra isn’t open for signup yet. Its price is here so you know what to expect.
-          </p>
+          {PLANNED.map((plan) => (
+            <p key={plan.id} className="site-fine">
+              {plan.name} isn’t open for signup yet. Its price is here so you know what to expect.
+            </p>
+          ))}
         </div>
       </section>
 
@@ -158,7 +173,7 @@ export default async function PricingPage() {
       <SiteClose
         title={
           <>
-            Three is enough.
+            {FREE_PEOPLE.charAt(0).toUpperCase() + FREE_PEOPLE.slice(1)} is enough.
             <br />
             Until it isn’t.
           </>
@@ -171,21 +186,21 @@ export default async function PricingPage() {
             {hasSession ? "Open Plan & billing" : "Create free account"}
           </Link>
         }
-        note="Try Starter or Pro free for a month when your team grows."
+        note={`Try ${paidPlanNames("or")} free for a month when your team grows.`}
       />
     </main>
   );
 }
 
 function Card({ card, hasSession }: { card: PlanCard; hasSession: boolean }) {
-  const plan = PLANS.find((item) => item.id === card.id)!;
-  const paid: PaidPlan | null = card.id === "starter" || card.id === "pro" ? card.id : null;
+  const plan = planInfo(card.id);
+  const paid = isPaidPlan(card.id) ? card.id : null;
   const action = hasSession
     ? paid
       ? { href: "/settings#plan", label: "Upgrade in Settings" }
       : { href: "/tasks", label: "Open app" }
     : paid
-      ? { href: signupToStart({ plan: paid, interval: "monthly" }), label: "Start 1 month free" }
+      ? { href: signupToStart({ plan: paid, interval: "monthly" }), label: `Start ${TRIAL_TEXT}` }
       : { href: "/signup", label: "Create free account" };
 
   return (
@@ -194,14 +209,14 @@ function Card({ card, hasSession }: { card: PlanCard; hasSession: boolean }) {
       aria-labelledby={`plan-${card.id}`}
     >
       <h2 id={`plan-${card.id}`}>{plan.name}</h2>
-      <p className="site-tag">{card.tagline}</p>
+      <p className="site-tag">{plan.tagline}</p>
       <p className="site-price">
         ${plan.monthlyUsd}
         {paid && <small>/ month for the whole team</small>}
       </p>
       <p className="site-rm">
         {paid
-          ? `1 month free, then about ${estimatedMyr(plan.monthlyUsd)} a month`
+          ? `${TRIAL_TEXT}, then about ${estimatedMyr(plan.monthlyUsd)} a month`
           : "No card, no trial clock"}
       </p>
       <Link
@@ -217,10 +232,10 @@ function Card({ card, hasSession }: { card: PlanCard; hasSession: boolean }) {
         </Link>
       )}
       <dl>
-        {card.capacity.map((row) => (
-          <div key={row.label}>
-            <dt>{row.label}</dt>
-            <dd>{row.value}</dd>
+        {card.capacity.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
           </div>
         ))}
       </dl>

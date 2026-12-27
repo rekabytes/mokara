@@ -10,16 +10,23 @@ import type { Vars } from "../middleware/auth.ts";
 
 export const analyticsRoutes = new Hono<{ Variables: Vars }>();
 
-function ymd(d: Date): string {
-  const x = new Date(d);
-  x.setUTCHours(0, 0, 0, 0);
-  return x.toISOString().slice(0, 10);
+/** Writes the calendar day a moment falls on in the reader's time zone. */
+function dayIn(timeZone: string | undefined): (at: Date) => string {
+  const options = { year: "numeric", month: "2-digit", day: "2-digit" } as const;
+  let format: Intl.DateTimeFormat;
+  try {
+    format = new Intl.DateTimeFormat("en-CA", { ...options, timeZone: timeZone || "UTC" });
+  } catch {
+    // Not a time zone this server knows.
+    format = new Intl.DateTimeFormat("en-CA", { ...options, timeZone: "UTC" });
+  }
+  return (at) => format.format(at);
 }
 
-function nextDay(d: Date): Date {
-  const x = new Date(d);
-  x.setUTCDate(x.getUTCDate() + 1);
-  return x;
+function nextDay(day: string): string {
+  const date = new Date(`${day}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
 }
 
 analyticsRoutes.get("/teams/:id/analytics", async (c) => {
@@ -39,6 +46,9 @@ analyticsRoutes.get("/teams/:id/analytics", async (c) => {
   const rangeRaw = Number.parseInt(c.req.query("range") ?? "30", 10);
   const range = Number.isInteger(rangeRaw) && rangeRaw >= 1 ? Math.min(rangeRaw, 92) : 30;
 
+  // Days are the reader's own. Agents and older pages send no zone and get UTC.
+  const ymd = dayIn(c.req.query("time_zone"));
+
   // Pull full history. Even at the largest plan cap event volume is small;
   // slicing in SQL wouldn't earn anything meaningful.
   const events = await prisma.taskEvent.findMany({
@@ -50,15 +60,13 @@ analyticsRoutes.get("/teams/:id/analytics", async (c) => {
   // Build zero-filled daily buckets across the historical span
   // (single pass: oldest event day → today). Empty teams get a single
   // zero row for today.
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
-  const oldest = events[0] ? new Date(events[0].createdAt) : today;
-  oldest.setUTCHours(0, 0, 0, 0);
+  const today = ymd(new Date());
+  const oldest = events[0] ? ymd(events[0].createdAt) : today;
 
   type Bucket = { created: number; in_progress: number; completed: number; canceled: number };
   const buckets = new Map<string, Bucket>();
   for (let d = oldest; d <= today; d = nextDay(d)) {
-    buckets.set(ymd(d), { created: 0, in_progress: 0, completed: 0, canceled: 0 });
+    buckets.set(d, { created: 0, in_progress: 0, completed: 0, canceled: 0 });
   }
   for (const e of events) {
     const k = ymd(e.createdAt);

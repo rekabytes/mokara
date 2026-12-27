@@ -61,6 +61,11 @@ export function isUniqueViolation(e: unknown, constraint: string): boolean {
   );
 }
 
+/** An id in the address that isn't one, like /teams/123. Nothing can have it. */
+export function isMalformedId(e: unknown): boolean {
+  return dbErrorInfo(e).text.includes("invalid input syntax for type uuid");
+}
+
 // PRD-11 Phase 1.1 removed this file's `isTeamFull` matcher along with the
 // enforce_max_team_members trigger it matched: the member cap is a plan
 // question now, answered by lib/entitlements.ts before the insert rather than

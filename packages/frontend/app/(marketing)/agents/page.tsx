@@ -1,3 +1,4 @@
+import { DAYS } from "@mokara/shared/limits";
 import { getPublicMetadata } from "@/lib/seo.server";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -31,8 +32,7 @@ const QUESTIONS: SiteQuestion[] = [
   },
   {
     question: "How long does a connection last?",
-    answer:
-      "Connections made with the setup prompt last 90 days. Run the setup again to renew them.",
+    answer: `Connections made with the setup prompt last ${DAYS.agentConnection} days. Run the setup again to renew them.`,
   },
   {
     question: "Will my agent use Mokara without being told?",

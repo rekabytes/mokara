@@ -62,9 +62,6 @@ export async function proxy(req: NextRequest) {
 
   const response = NextResponse.next();
   response.headers.set("X-Frame-Options", "DENY");
-  if (/^\/api\/teams\/[^/]+\/files\/[^/]+\/preview$/.test(path)) {
-    response.headers.set("X-Frame-Options", "SAMEORIGIN");
-  }
   if (path.startsWith("/ticket-form/") && /^\/ticket-form\/[0-9a-f-]{36}$/.test(path)) {
     const id = path.split("/")[2];
     const configuration = id ? await getSupportConfiguration(id) : null;
@@ -89,6 +86,9 @@ export async function proxy(req: NextRequest) {
   return response;
 }
 
+// API calls stay out of here. Next copies every request body that passes through
+// this file into memory and cuts it at 10 MB, which breaks larger uploads. Their
+// frame headers are in next.config.mjs.
 export const config = {
-  matcher: ["/((?!_next|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: ["/((?!_next|api/|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };

@@ -1,3 +1,4 @@
+import { DAYS } from "@mokara/shared/limits";
 import { Hono, type MiddlewareHandler } from "hono";
 import { createHash } from "node:crypto";
 import { prisma } from "../db.ts";
@@ -39,7 +40,6 @@ import {
   FILE_PAGE_SIZE,
   MAX_FOLDER_DEPTH,
   MAX_FOLDERS,
-  TRASH_DAYS,
   UPLOAD_LEASE_MS,
   type FileDenial,
 } from "../lib/workspace-files.ts";
@@ -152,7 +152,7 @@ fileRoutes.get(
       page_size: FILE_PAGE_SIZE,
       role,
       storage_configured: storageReady(),
-      trash_days: TRASH_DAYS,
+      trash_days: DAYS.trash,
       usage: {
         account_used_bytes: ownerUsed,
         account_limit_bytes: publicCap(account.limits.storageBytes),
@@ -363,7 +363,7 @@ for (const action of ["trash", "restore"] as const)
         if (
           action === "restore" &&
           file.trashedAt &&
-          file.trashedAt.getTime() < Date.now() - TRASH_DAYS * 86400_000
+          file.trashedAt.getTime() < Date.now() - DAYS.trash * 86400_000
         )
           return fileDenial("file_restore_expired", "This file's recovery period has ended.");
         const folders = await client.workspaceFolder.findMany({ where: { teamId } });
@@ -603,7 +603,7 @@ for (const action of ["trash", "restore"] as const)
             data: { trashedAt: now, trashBatchId: batch },
           });
         } else {
-          if (folder.trashedAt && folder.trashedAt.getTime() < Date.now() - TRASH_DAYS * 86400_000)
+          if (folder.trashedAt && folder.trashedAt.getTime() < Date.now() - DAYS.trash * 86400_000)
             return fileDenial("file_restore_expired", "This folder's recovery period has ended.");
           if (
             role !== "owner" &&

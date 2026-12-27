@@ -1,6 +1,6 @@
 "use client";
 
-import { SIZES, sizeOf } from "@/lib/task-plan";
+import { SIZES, sizeOf } from "@mokara/shared/task-sizes";
 import { cn } from "@/lib/cn";
 import type { CSSProperties } from "react";
 

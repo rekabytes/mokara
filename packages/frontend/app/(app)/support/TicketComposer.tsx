@@ -1,4 +1,5 @@
 "use client";
+import { TEXT } from "@mokara/shared/limits";
 import { useRef, useState } from "react";
 import { ErrorBanner } from "@/components/ErrorBanner";
 
@@ -57,7 +58,7 @@ export function TicketComposer({
             note ? "Only your workspace sees this" : `Write to ${customer.split(" ")[0]}`
           }
           value={body}
-          maxLength={10000}
+          maxLength={TEXT.ticketDetails}
           readOnly={busy}
           onChange={(event) => {
             requestId.current = null;

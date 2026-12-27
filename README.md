@@ -22,7 +22,8 @@ mokara/
 │   ├── backend/           # Hono + TypeScript REST API (Prisma client)
 │   ├── cli/               # `mokara` npm CLI: connects local coding agents over MCP
 │   ├── db/                # Prisma: schema.prisma, migrations, seed, generated client
-│   └── frontend/          # Next.js (TypeScript) UI
+│   ├── frontend/          # Next.js (TypeScript) UI
+│   └── shared/            # Plans, limits, choices and error words, once for every package
 ├── .github/workflows/     # CI (runs on dev branch: typecheck, lint, format)
 ├── .pi/                   # project memory (AGENTS.md) + transient state
 └── docs/

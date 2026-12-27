@@ -1,3 +1,4 @@
+import { COUNTS } from "@mokara/shared/limits";
 import type { SupportSite, SupportSiteDraft } from "@/lib/support-types";
 
 export const DEFAULT_ACCENT = "#6366f1";
@@ -71,7 +72,7 @@ export function websitePayload(draft: WebsiteDraft): SupportSiteDraft | null {
   const { origins, wrong } = websiteAddresses(draft.addresses);
   const accent = hexColor(draft.accent);
   if (!draft.name.trim() || !draft.greeting.trim() || !accent) return null;
-  if (wrong !== null || !origins.length || origins.length > 10) return null;
+  if (wrong !== null || !origins.length || origins.length > COUNTS.siteOrigins) return null;
   return {
     name: draft.name.trim(),
     origins,

@@ -1,5 +1,6 @@
 "use client";
 
+import { TEXT } from "@mokara/shared/limits";
 import { LineIcon } from "@/components/LineIcon";
 import { MoveArrowIcon } from "./icons";
 import { useAsyncError } from "@/hooks/useAsyncError";
@@ -281,7 +282,7 @@ export function SubtaskTitle({
           setEditing(false);
         }
       }}
-      maxLength={200}
+      maxLength={TEXT.step}
       aria-label="Step name"
       className="field min-w-0 flex-1 rounded px-1.5 py-0.5"
     />

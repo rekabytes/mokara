@@ -108,14 +108,17 @@ export const SECTIONS: LegalSection[] = [
         <P>
           {OPERATOR.productName} is a shared task board for small teams: tasks with statuses,
           priorities and due dates; projects; personal KPIs with per-task weights; threaded
-          comments; analytics; and invitation-based teams capped at three members per team. It runs
-          as a web application with a REST API behind it.
+          comments; analytics; shared files; website tests; customer support tickets; connections
+          for AI agents; and invitation-based teams. How many people, teams and files you can have
+          depends on your plan, and the current limits are on the{" "}
+          <Internal href="/pricing">pricing page</Internal>. It runs as a web application with a
+          REST API behind it.
         </P>
         <P>It is not, and will not become, any of the following:</P>
         <L
           items={[
-            "file storage or a document-management system — there is no upload capability at all",
-            "email, chat or a notification service — no email is sent, ever",
+            "a backup service: keep your own copy of any file you upload",
+            "an email or chat service: the only email we send is about support tickets, to the customer who opened one",
             "a records system for sensitive personal data about other people",
             "an infrastructure host for your own applications",
             "a guaranteed-availability service — see section 11",
@@ -160,10 +163,11 @@ export const SECTIONS: LegalSection[] = [
         />
         <Sub n="3.2">Account requests and verification</Sub>
         <P>
-          Because there is no email address on file, we identify you by the account itself. Requests
-          about an account should come from a signed-in session on that account, or be confirmed by
-          the owner of a workspace the account belongs to. That is a limitation and a protection at
-          the same time.
+          Password accounts have no email address on file, and we don’t use the one from Google or
+          GitHub to recover an account, so we identify you by the account itself. Requests about an
+          account should come from a signed-in session on that account, or be confirmed by the owner
+          of a workspace the account belongs to. That is a limitation and a protection at the same
+          time.
         </P>
       </>
     ),
@@ -188,8 +192,8 @@ export const SECTIONS: LegalSection[] = [
             ],
             [
               "Member",
-              "Create and update work, bind projects and KPIs, comment, see everything in the container",
-              "Respect other members’ content and privacy",
+              "Invite people, create and update work, bind projects and KPIs, comment, see everything in the container",
+              "Respect other members’ content and privacy, and only invite people the team wants there",
             ],
           ]}
         />
@@ -203,7 +207,7 @@ export const SECTIONS: LegalSection[] = [
         <Sub n="4.2">Invitations</Sub>
         <L
           items={[
-            "Only a leader may invite, and each team is capped at three members.",
+            "Any member may invite. How many people can join depends on the workspace owner’s plan.",
             "An invitation names an existing username; it expires seven days after it is sent.",
             "Do not invite accounts you do not know. An invitation is a statement that you want that person inside the container.",
             "Accepting an invitation puts you in that container’s visibility model: everything in it becomes readable by its members, including your attributed activity there.",
@@ -256,7 +260,7 @@ export const SECTIONS: LegalSection[] = [
             </>,
             <>
               overload or impair the Service: no automated scraping, bulk creation, load testing, or
-              API use designed to circumvent a limit such as the three-member team cap;
+              API use designed to circumvent a limit such as those of your plan;
             </>,
             <>
               resell, sublicense or provide a hosted gateway to the Service as a competing product
@@ -275,8 +279,8 @@ export const SECTIONS: LegalSection[] = [
         <Sub n="5.2">Rate limits and technical measures</Sub>
         <P>
           We apply technical limits so the Service stays usable — input validation with strict field
-          lists and length caps, per-container membership checks on every request, and the container
-          size cap. Limits may change without individual notice. We may throttle or stop traffic
+          lists and length caps, per-container membership checks on every request, and the limits of
+          your plan. Limits may change without individual notice. We may throttle or stop traffic
           that looks like abuse; if we do it to you by mistake, tell us and we will fix it.
         </P>
       </>
@@ -288,9 +292,10 @@ export const SECTIONS: LegalSection[] = [
     body: (
       <>
         <P>
-          Tasks, descriptions, comments, project names, KPI names and everything else you type is
-          your content. <Strong>You keep all of it.</Strong> Nothing in these Terms transfers
-          ownership to us, and we claim no rights in your work beyond the narrow licence below.
+          Tasks, descriptions, comments, project names, KPI names, files and everything else you
+          type or upload is your content. <Strong>You keep all of it.</Strong> Nothing in these
+          Terms transfers ownership to us, and we claim no rights in your work beyond the narrow
+          licence below.
         </P>
         <Sub n="6.1">The licence you give us</Sub>
         <P>
@@ -417,15 +422,36 @@ export const SECTIONS: LegalSection[] = [
     body: (
       <>
         <P>
-          The hosted Service is currently free to use, so no fee terms apply today. If we introduce
-          paid plans, they will be governed by an added section in these Terms (or a separate order
-          form), and the price, billing period, renewal and refund mechanics published at the time
-          of purchase will apply. Each party bears its own taxes; where a fee exists, prices exclude
-          applicable sales, service or similar tax unless stated otherwise.
+          The hosted Service has a free plan and paid plans. Prices, in US dollars, and what each
+          plan includes are on the <Internal href="/pricing">pricing page</Internal>. You agree to
+          the price shown when you subscribe.
+        </P>
+        <Sub n="10.1">Paying and renewing</Sub>
+        <L
+          items={[
+            "Payments are handled by Stripe. Your card details go to Stripe, never to us.",
+            "Your first paid plan starts with 30 days free, once per account. You add a card at the start, and Stripe charges the plan’s price when the 30 days end unless you cancel before then.",
+            "A paid plan renews automatically every month or every year, whichever you chose, until you cancel.",
+            "If a payment fails, your plan stays on for 7 days so you can update your card. After that the account gets the free plan’s limits until a payment succeeds.",
+          ]}
+        />
+        <Sub n="10.2">Changing or canceling</Sub>
+        <P>
+          You can change your plan or cancel at any time in Settings. When you cancel, there are no
+          further charges and the plan stays on until the end of the time you already paid for. Then
+          the account moves to the free plan. Moving to a smaller plan deletes nothing, but features
+          over the new limits may be paused and new uploads or invitations may be refused. If you
+          think a charge is wrong, write to <Mailto />. Nothing here takes away a refund the law
+          gives you.
+        </P>
+        <Sub n="10.3">Taxes</Sub>
+        <P>
+          Each party bears its own taxes. Prices exclude applicable sales, service or similar tax
+          unless stated otherwise.
         </P>
         <P>
           Free does not mean unmanaged: the acceptable-use rules in section 5 and the liability
-          position in section 13 apply to a free account exactly as they apply to a paid one.
+          position in section 14 apply to a free account exactly as they apply to a paid one.
         </P>
       </>
     ),
@@ -473,7 +499,8 @@ export const SECTIONS: LegalSection[] = [
         <Sub n="12.1">By you</Sub>
         <P>
           Stop using the Service at any time, and ask us to delete your account as described in the
-          Privacy Policy. Termination ends your licence to use the Service but does not undo the
+          Privacy Policy. If you have a paid plan, cancel it first: not using the Service doesn’t
+          stop the renewal. Termination ends your licence to use the Service but does not undo the
           agreement that your content sat in a shared container.
         </P>
         <Sub n="12.2">By us</Sub>
@@ -635,9 +662,8 @@ export const SECTIONS: LegalSection[] = [
               — and we will use reasonable efforts to resume.
             </>,
             <>
-              <Strong>Notices.</Strong> Notices to us go to the contact below; notices to you may be
-              given in the product or at the contact details you provide. There are none to provide,
-              because there is no email field: in-product notice is the channel.
+              <Strong>Notices.</Strong> Notices to us go to the contact below; notices to you are
+              given in the product.
             </>,
             <>
               <Strong>Language.</Strong> These Terms are drawn up in English. Any translation is for
@@ -664,8 +690,8 @@ export const SECTIONS: LegalSection[] = [
         <P>
           The <Internal href={LEGAL_DOCS.privacy.href}>Privacy Policy</Internal> explains what we
           record and how to get it removed; the{" "}
-          <Internal href={LEGAL_DOCS.cookies.href}>Cookie Policy</Internal> explains the one cookie
-          we set.
+          <Internal href={LEGAL_DOCS.cookies.href}>Cookie Policy</Internal> explains the cookies we
+          set.
         </P>
       </>
     ),

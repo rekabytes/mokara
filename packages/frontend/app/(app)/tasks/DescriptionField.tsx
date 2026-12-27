@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TASK_DESCRIPTION_MAX_CHARACTERS } from "./task-content";
+import { TEXT } from "@mokara/shared/limits";
 import { TaskMarkdown } from "./TaskMarkdown";
 
 export function DescriptionField({
@@ -22,14 +22,14 @@ export function DescriptionField({
   }
 
   function commit() {
-    if (draft.trim().length > TASK_DESCRIPTION_MAX_CHARACTERS) return;
+    if (draft.trim().length > TEXT.taskDescription) return;
     setEditing(false);
     if (draft !== value) onSave(draft);
     else setDraft(value);
   }
 
   const length = draft.trim().length;
-  const nearLimit = length > TASK_DESCRIPTION_MAX_CHARACTERS * 0.9;
+  const nearLimit = length > TEXT.taskDescription * 0.9;
 
   if (editing) {
     return (
@@ -56,15 +56,14 @@ export function DescriptionField({
           }}
           aria-label="Task description (Markdown supported)"
           aria-describedby={nearLimit ? "task-description-limit" : undefined}
-          aria-invalid={length > TASK_DESCRIPTION_MAX_CHARACTERS}
+          aria-invalid={length > TEXT.taskDescription}
           rows={8}
           placeholder="Add a description"
           className="task-desc-input"
         />
         {nearLimit && (
           <p id="task-description-limit" role="status" className="task-limit">
-            {length.toLocaleString()} of {TASK_DESCRIPTION_MAX_CHARACTERS.toLocaleString()}{" "}
-            characters
+            {length.toLocaleString()} of {TEXT.taskDescription.toLocaleString()} characters
           </p>
         )}
       </>

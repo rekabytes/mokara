@@ -1,8 +1,9 @@
+import { DAYS } from "@mokara/shared/limits";
 import { prisma } from "../db.ts";
 import { deleteObjectStrict, storageReady } from "./storage.ts";
 import { log } from "./logger.ts";
 import { withStorageAccount } from "./quota.ts";
-import { descendants, TRASH_DAYS } from "./workspace-files.ts";
+import { descendants } from "./workspace-files.ts";
 import type { Prisma, WorkspaceFile } from "@mokara/db/prisma/generated/client";
 
 /** Transfer bytes into durable cleanup accounting before removing visible metadata. */
@@ -25,7 +26,7 @@ export async function enqueueFileDeletion(
 }
 
 export async function expireFileTrash(now = new Date()) {
-  const cutoff = new Date(now.getTime() - TRASH_DAYS * 86400_000);
+  const cutoff = new Date(now.getTime() - DAYS.trash * 86400_000);
   const folders = await prisma.workspaceFolder.findMany({
     where: { trashedAt: { lte: cutoff } },
     orderBy: { trashedAt: "asc" },

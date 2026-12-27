@@ -1,14 +1,15 @@
 "use client";
 
+import { type SocialProvider, SOCIAL_PROVIDERS } from "@mokara/shared/options";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import Image from "next/image";
 import { api } from "@/lib/api";
-import { ERROR_RULES } from "@/lib/errors";
+import { ERROR_RULES } from "@mokara/shared/errors";
 import { useAsyncError } from "@/hooks/useAsyncError";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { SiteIcon } from "@/components/site/SiteIcons";
 
-type Provider = "google" | "github";
+type Provider = SocialProvider;
 const names = { google: "Google", github: "GitHub" };
 /** Google, GitHub and the button that opens the username form. */
 export function SocialSignIn({
@@ -60,7 +61,7 @@ export function SocialSignIn({
   return (
     <div className="auth-methods">
       <ErrorBanner message={error?.message ?? callbackMessage} />
-      {(["google", "github"] as const).map((provider) => (
+      {SOCIAL_PROVIDERS.map((provider) => (
         <button
           key={provider}
           type="button"

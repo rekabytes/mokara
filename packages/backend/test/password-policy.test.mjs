@@ -8,7 +8,7 @@ import {
   loginSchema,
   changePasswordSchema,
 } from "../src/lib/validation.ts";
-import { newPasswordError, PASSWORD_MAX_BYTES } from "../src/lib/password-policy.ts";
+import { newPasswordError, PASSWORD_MAX_BYTES } from "@mokara/shared/passwords";
 
 const cases = [
   ["", false],

@@ -1,5 +1,7 @@
 "use client";
 
+import { bytesText } from "@mokara/shared/format";
+import { FILES, TEXT } from "@mokara/shared/limits";
 import { MenuItem, PropertyMenu } from "@/components/PropertyMenu";
 import { LineIcon } from "@/components/LineIcon";
 import { SizeSlider } from "@/components/SizeSlider";
@@ -10,7 +12,6 @@ import { DatePicker } from "./DatePicker";
 
 import { PlanNote } from "./PlanNote";
 import { AssigneeMenu, KpiMenu, PriorityMenu, ProjectMenu, StatusMenu } from "./property-menus";
-import { TASK_DESCRIPTION_MAX_CHARACTERS, TASK_TITLE_MAX_CHARACTERS } from "./task-content";
 import type {
   BindingDraft,
   GitHubRepository,
@@ -36,7 +37,7 @@ import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 // Steps and files are creation-time only; the task panel shows them read-only.
 
 /** Start counting out loud only when the limit is close. */
-const TITLE_NEAR = 450;
+const TITLE_NEAR = TEXT.taskTitle - 50;
 
 export function NewTaskModal({
   workspaceName,
@@ -136,9 +137,9 @@ export function NewTaskModal({
 
   const titleLength = title.trim().length;
   const descriptionLength = description.trim().length;
-  const titleOver = titleLength > TASK_TITLE_MAX_CHARACTERS;
-  const descriptionOver = descriptionLength > TASK_DESCRIPTION_MAX_CHARACTERS;
-  const descriptionNear = descriptionLength > TASK_DESCRIPTION_MAX_CHARACTERS * 0.9;
+  const titleOver = titleLength > TEXT.taskTitle;
+  const descriptionOver = descriptionLength > TEXT.taskDescription;
+  const descriptionNear = descriptionLength > TEXT.taskDescription * 0.9;
   const repository =
     githubRepositories.find((r) => r.id === githubRepositoryId) ?? githubRepositories[0];
 
@@ -223,7 +224,7 @@ export function NewTaskModal({
                 role="status"
                 className={cn("task-limit", titleOver && "is-late")}
               >
-                {titleLength} of {TASK_TITLE_MAX_CHARACTERS} characters
+                {titleLength} of {TEXT.taskTitle} characters
               </p>
             )}
             <textarea
@@ -242,8 +243,8 @@ export function NewTaskModal({
                 role="status"
                 className={cn("task-limit", descriptionOver && "is-late")}
               >
-                {descriptionLength.toLocaleString()} of{" "}
-                {TASK_DESCRIPTION_MAX_CHARACTERS.toLocaleString()} characters
+                {descriptionLength.toLocaleString()} of {TEXT.taskDescription.toLocaleString()}{" "}
+                characters
               </p>
             )}
           </div>
@@ -345,7 +346,7 @@ export function NewTaskModal({
                   commitStep();
                 }}
                 placeholder="Add a step"
-                maxLength={200}
+                maxLength={TEXT.step}
                 autoComplete="off"
                 aria-label="New step"
               />
@@ -426,7 +427,7 @@ export function NewTaskModal({
             disabled={creating}
             onClick={() => fileRef.current?.click()}
             aria-label="Attach image or PDF"
-            title="Images: up to 3 MB each. PDFs: your workspace owner’s plan limit."
+            title={`Images: up to ${bytesText(FILES.taskImageBytes)} each. PDFs: your workspace owner’s plan limit.`}
             className="new-task-attach"
           >
             <LineIcon name="paperclip" size={17} />

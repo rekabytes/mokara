@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { McpScope } from "./permissions.ts";
+import type { McpScope } from "@mokara/shared/agent-access";
 export type ToolRegistrar = <S extends z.ZodRawShape>(
   name: string,
   description: string,

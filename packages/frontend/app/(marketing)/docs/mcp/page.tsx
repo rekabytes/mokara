@@ -1,3 +1,5 @@
+import { bytesText, inWords } from "@mokara/shared/format";
+import { COUNTS, DAYS, FILES, TOKEN_DAYS } from "@mokara/shared/limits";
 import { getPublicMetadata } from "@/lib/seo.server";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -5,7 +7,10 @@ import { DocPage } from "../DocPage";
 import { ToolCatalog } from "./ToolCatalog";
 import { getMcpConnectionUrl } from "@/lib/mcp-connection.server";
 import { MOKARA_DEFAULT_RULE } from "@/lib/mokara-rule";
-import { SIZES } from "@/lib/task-plan";
+import { SIZES } from "@mokara/shared/task-sizes";
+
+const FILE = bytesText(FILES.agentFileBytes);
+const CHUNK = bytesText(FILES.agentChunkBytes);
 
 export function generateMetadata(): Metadata {
   return getPublicMetadata("/docs/mcp");
@@ -53,8 +58,8 @@ export default async function McpGuidePage() {
         <p>
           Each agent gets its own connection, named after the agent and your computer, so you can
           revoke one in <Link href="/settings#agents">Settings → Agents</Link> without affecting the
-          others. Setup connections last 90 days; run setup again to renew them. Restart any agent
-          that was open during setup so it loads the new server.
+          others. Setup connections last {DAYS.agentConnection} days; run setup again to renew them.
+          Restart any agent that was open during setup so it loads the new server.
         </p>
         <div className="site-callout">
           <p>
@@ -557,14 +562,15 @@ export default async function McpGuidePage() {
           Uploading does not require mDrive read access, but browsing destinations does.
         </p>
         <p>
-          Automatic reading supports images up to 1 MiB and PDFs up to 10 MiB, with at most five
-          pages per call. Follow next_page for more pages, and next_text_offset with page_count=1
-          for a long page. Empty extracted text may mean a scanned page; OCR is not included. Image
+          Automatic reading supports images up to {FILE} and PDFs up to{" "}
+          {bytesText(FILES.agentPdfBytes)}, with at most {inWords(COUNTS.agentPdfPages)} pages per
+          call. Follow next_page for more pages, and next_text_offset with page_count=1 for a long
+          page. Empty extracted text may mean a scanned page; OCR is not included. Image
           understanding requires a client/model that supports MCP image content.
         </p>
         <p>
-          Use read_drive_file with mode=bytes for chunks up to 64 KiB and follow next_offset to
-          reconstruct larger files. MCP uploads accept images/PDFs up to 1 MiB decoded; larger
+          Use read_drive_file with mode=bytes for chunks up to {CHUNK} and follow next_offset to
+          reconstruct larger files. MCP uploads accept images/PDFs up to {FILE} decoded; larger
           uploads use the web app. These transfer limits do not change package-based mDrive storage
           or web-upload limits. Trash is excluded, membership is rechecked and documents are
           untrusted content.
@@ -634,8 +640,8 @@ export default async function McpGuidePage() {
           </p>
         </div>
         <p>
-          Attachment uploads through MCP accept images and PDFs up to 1 MiB, subject to workspace
-          quotas. Read attachment content in base64 chunks of up to 64 KiB using
+          Attachment uploads through MCP accept images and PDFs up to {FILE}, subject to workspace
+          quotas. Read attachment content in base64 chunks of up to {CHUNK} using
           <code> read_attachment</code> and its returned <code>next_offset</code>. Larger uploads
           use the web app. Reads have response limits; an oversized response returns an explicit
           error.
@@ -648,7 +654,10 @@ export default async function McpGuidePage() {
             Open <Link href="/settings#agents">Settings → Agents</Link>, choose{" "}
             <strong>Connect an agent</strong>, then <strong>Use a token instead</strong>.
           </li>
-          <li>Name the agent, select workspaces and choose an expiry of 7, 30 or 90 days.</li>
+          <li>
+            Name the agent, select workspaces and choose an expiry of{" "}
+            {TOKEN_DAYS.slice(0, -1).join(", ")} or {TOKEN_DAYS.at(-1)} days.
+          </li>
           <li>Create the token. Save it in your agent’s secret settings; Mokara shows it once.</li>
           <li>
             Use the same <code>/api/mcp</code> server URL and configure this header:
@@ -666,10 +675,11 @@ export default async function McpGuidePage() {
       <section aria-labelledby="revoke">
         <h2 id="revoke">Expiry and revocation</h2>
         <p>
-          Connections made by the setup command last 90 days; run setup again to renew them. It
-          replaces the old connections for the same agents. Sign-in connections last up to 30 days.
-          Access tokens last up to 15 minutes and the client refreshes them within that grant. After
-          30 days, reconnect and approve access again.
+          Connections made by the setup command last {DAYS.agentConnection} days; run setup again to
+          renew them. It replaces the old connections for the same agents. Sign-in connections last
+          up to {DAYS.agentSignIn} days. Access tokens last up to 15 minutes and the client
+          refreshes them within that grant. After
+          {DAYS.agentSignIn} days, reconnect and approve access again.
         </p>
         <p>
           Open <Link href="/settings#agents">Settings → Agents</Link>, pick an agent and choose{" "}

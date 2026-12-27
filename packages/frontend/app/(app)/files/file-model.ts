@@ -1,3 +1,6 @@
+import { bytesText } from "@mokara/shared/format";
+import { MiB } from "@mokara/shared/limits";
+import { UPLOAD_TYPES } from "@mokara/shared/options";
 import type { FileQuery, WorkspaceFile, WorkspaceFolder } from "@/lib/api-types";
 export type FileItem = {
   kind: "files" | "folders";
@@ -13,9 +16,9 @@ export type FileDialog =
   { action: "create" } | { action: "rename" | "move" | "trash" | "delete"; item: FileItem };
 export type FileChange = FileDialog | { action: "restore"; item: FileItem };
 
-export const ACCEPTED = ["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"];
+export const ACCEPTED: readonly string[] = UPLOAD_TYPES;
 /** There is no small version of an image, so the list draws only light ones. */
-export const THUMBNAIL_BYTES = 3 * 1024 * 1024;
+export const THUMBNAIL_BYTES = 3 * MiB;
 
 export function isImage(file: Pick<WorkspaceFile, "content_type">) {
   return file.content_type.startsWith("image/");
@@ -24,7 +27,7 @@ export function isImage(file: Pick<WorkspaceFile, "content_type">) {
 export function uploadProblem(file: Pick<File, "size" | "type">, limit: number | null) {
   if (file.type && !ACCEPTED.includes(file.type)) return "Only images and PDFs can be added.";
   if (limit !== null && file.size > limit)
-    return `This file is ${formatBytes(file.size)}. The limit is ${formatBytes(limit)} per file.`;
+    return `This file is ${bytesText(file.size)}. The limit is ${bytesText(limit)} per file.`;
   return null;
 }
 export function count(n: number, word: string) {
@@ -37,11 +40,6 @@ export function shortDate(iso: string) {
     day: "numeric",
     ...(day.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }),
   });
-}
-export function formatBytes(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  const unit = Math.min(3, Math.floor(Math.log(bytes) / Math.log(1024)));
-  return `${Number((bytes / 1024 ** unit).toFixed(unit === 1 ? 0 : 1))} ${["B", "KB", "MB", "GB"][unit]}`;
 }
 export function breadcrumbs(folders: WorkspaceFolder[], id: string | null) {
   const result: WorkspaceFolder[] = [],

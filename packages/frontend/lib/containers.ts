@@ -1,5 +1,6 @@
 "use client";
 
+import type { WorkspaceKind } from "@mokara/shared/options";
 import { useCallback, useEffect, useMemo } from "react";
 import { atom, getDefaultStore, useAtom, useAtomValue } from "jotai";
 import { api, type Team, type TeamWithRole } from "./api";
@@ -114,7 +115,7 @@ export function useContainers() {
 
   /** Create a container (switcher modal / teams-new page), then select it. */
   const create = useCallback(
-    async (name: string, kind: "workspace" | "team"): Promise<Team | null> => {
+    async (name: string, kind: WorkspaceKind): Promise<Team | null> => {
       try {
         const { team } = await api.createTeam({ name, kind });
         // An earlier list snapshot cannot erase this confirmed creation.

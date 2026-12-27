@@ -22,7 +22,8 @@ import { authRequired } from "../middleware/auth.ts";
 import { getTeamRole } from "../lib/team-membership.ts";
 import { getRedis } from "../redis.ts";
 import { log } from "../lib/logger.ts";
-import { toMe, type TourState } from "../lib/types.ts";
+import type { TourState } from "@mokara/shared/options";
+import { toMe } from "../lib/types.ts";
 import { ensureUniqueSlug, slugify } from "../lib/slug.ts";
 import type { Vars } from "../middleware/auth.ts";
 import { env } from "../env.ts";
@@ -184,8 +185,6 @@ authRoutes.post("/logout", async (c) => {
   clearAuthCookie(c);
   return c.body(null, 204);
 });
-
-authRoutes.get("/me", meHandler);
 
 // PRD-08: both routes guard themselves because /api/auth stays public (login
 // and signup live there); only these two need the session.

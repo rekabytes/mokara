@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { MCP_PERMISSIONS, MCP_PRESETS, matchingPreset, type McpScope } from "@/lib/mcp-permissions";
+import {
+  MCP_PERMISSIONS,
+  MCP_PRESETS,
+  matchingPreset,
+  type McpScope,
+} from "@mokara/shared/agent-access";
 export function McpPermissions({
   scopes,
   onScopesChange,

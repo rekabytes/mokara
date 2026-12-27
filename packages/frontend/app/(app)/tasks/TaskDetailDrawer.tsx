@@ -9,7 +9,7 @@ import { containerMembersAtom } from "./board-model";
 
 import { CommentsSection } from "./CommentsSection";
 import { DescriptionField } from "./DescriptionField";
-import { TASK_TITLE_MAX_CHARACTERS } from "./task-content";
+import { TEXT } from "@mokara/shared/limits";
 import { DatePicker } from "./DatePicker";
 
 import { TaskPlanNote } from "./TaskPlanNote";
@@ -31,7 +31,7 @@ import {
   type TaskPatch,
   type User,
 } from "@/lib/api";
-import { ERROR_RULES } from "@/lib/errors";
+import { ERROR_RULES } from "@mokara/shared/errors";
 import Link from "next/link";
 import { useEffect, useState, type KeyboardEvent } from "react";
 
@@ -131,7 +131,7 @@ export function TaskDetailDrawer({
   }
 
   function commitRename() {
-    if (titleDraft.trim().length > TASK_TITLE_MAX_CHARACTERS) return;
+    if (titleDraft.trim().length > TEXT.taskTitle) return;
     setTitleEditing(false);
     const t = titleDraft.trim();
     if (!t || t === task.title) {
@@ -203,14 +203,14 @@ export function TaskDetailDrawer({
               onChange={(e) => setTitleDraft(e.target.value)}
               aria-label="Task title"
               aria-describedby={titleLength > 450 ? "task-title-limit" : undefined}
-              aria-invalid={titleLength > TASK_TITLE_MAX_CHARACTERS}
+              aria-invalid={titleLength > TEXT.taskTitle}
               onBlur={commitRename}
               onKeyDown={onTitleKey}
               className="task-title-input"
             />
             {titleLength > 450 && (
               <p id="task-title-limit" role="status" className="task-limit">
-                {titleLength} of {TASK_TITLE_MAX_CHARACTERS} characters
+                {titleLength} of {TEXT.taskTitle} characters
               </p>
             )}
           </>

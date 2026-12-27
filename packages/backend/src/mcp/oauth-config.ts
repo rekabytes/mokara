@@ -1,8 +1,9 @@
+import { DAYS } from "@mokara/shared/limits";
 import { env } from "../env.ts";
 
 export const MCP_SCOPE = "mokara:read";
 export const ACCESS_SECONDS = 900;
-export const GRANT_SECONDS = 30 * 86_400;
+export const GRANT_SECONDS = DAYS.agentSignIn * 86_400;
 
 // Never derive issuer/resource/redirect URLs from Host or forwarded headers.
 export function mcpOAuthConfig() {

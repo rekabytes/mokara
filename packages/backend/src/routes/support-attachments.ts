@@ -1,13 +1,9 @@
+import { COUNTS, FILES } from "@mokara/shared/limits";
 import { Hono } from "hono";
 import { z } from "zod";
 import { prisma } from "../db.ts";
 import { validate } from "../lib/validate.ts";
-import {
-  customerTicket,
-  SUPPORT_ATTACHMENT_BYTES,
-  SUPPORT_ATTACHMENT_COUNT,
-  supportHash,
-} from "../lib/support.ts";
+import { customerTicket, supportHash } from "../lib/support.ts";
 import { withStorageAccount, storageUploadDenial } from "../lib/quota.ts";
 import { readUploadFile } from "../lib/upload-body.ts";
 import { detectFileType } from "../lib/file-types.ts";
@@ -37,7 +33,7 @@ supportAttachmentRoutes.post(
         { error: "attachments_disabled", message: "Attachments are unavailable." },
         409
       );
-    const file = await readUploadFile(c.req.raw, SUPPORT_ATTACHMENT_BYTES);
+    const file = await readUploadFile(c.req.raw, FILES.ticketFileBytes);
     if (!(file instanceof File))
       return c.json({ error: file.error, message: file.message }, file.status);
     const bytes = new Uint8Array(await file.arrayBuffer()),
@@ -75,7 +71,7 @@ supportAttachmentRoutes.post(
         tx.workspaceFile.count({ where: { supportTicketId: ticket.id } }),
         tx.fileObjectDeletion.count({ where: { storageKey: { startsWith: keyPrefix } } }),
       ]);
-      if (files + pending >= SUPPORT_ATTACHMENT_COUNT)
+      if (files + pending >= COUNTS.ticketFiles)
         return {
           error: "support_limit",
           message: "This ticket already has the maximum number of attachments.",

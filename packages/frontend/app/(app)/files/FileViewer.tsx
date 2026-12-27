@@ -1,4 +1,5 @@
 "use client";
+import { bytesText } from "@mokara/shared/format";
 import { useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -7,7 +8,7 @@ import { api } from "@/lib/api";
 import type { WorkspaceFile } from "@/lib/api-types";
 import { backdropVariants } from "@/lib/motion";
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
-import { formatBytes, isImage } from "./file-model";
+import { isImage } from "./file-model";
 
 /** One file over the whole window, on a dark ground, with the files next to it
  * one arrow away. */
@@ -49,7 +50,7 @@ export function FileViewer({
         <div>
           <h2 id="file-viewer-title">{file.name}</h2>
           <p>
-            {formatBytes(file.size_bytes)}, added by {file.uploader_name}
+            {bytesText(file.size_bytes)}, added by {file.uploader_name}
           </p>
         </div>
         <a

@@ -1,5 +1,10 @@
+import { bytesText } from "@mokara/shared/format";
+import { FILES } from "@mokara/shared/limits";
+
 /** Every MCP tool Mokara offers, grouped by the permission it needs. Shared by the
  *  MCP guide and the Agents page; the backend test pins the registered count. */
+const FILE = bytesText(FILES.agentFileBytes);
+
 export const MCP_TOOL_GROUPS = [
   {
     title: "mDrive read",
@@ -19,7 +24,7 @@ export const MCP_TOOL_GROUPS = [
       ["create_drive_folder", "Create a folder, optionally inside another folder."],
       [
         "upload_drive_file",
-        "Upload an image or PDF up to 1 MiB using base64 and a stable request UUID.",
+        `Upload an image or PDF up to ${FILE} using base64 and a stable request UUID.`,
       ],
     ],
   },
@@ -43,7 +48,10 @@ export const MCP_TOOL_GROUPS = [
       ],
       ["get_analytics", "Read workspace activity and totals, or planned and actual task dates."],
       ["list_attachments", "List task or comment attachment metadata."],
-      ["read_attachment", "Read attachment content in base64 chunks up to 64 KiB."],
+      [
+        "read_attachment",
+        `Read attachment content in base64 chunks up to ${bytesText(FILES.agentChunkBytes)}.`,
+      ],
       ["list_operations", "Inspect this connection’s write activity and uncertain outcomes."],
     ],
   },
@@ -67,7 +75,7 @@ export const MCP_TOOL_GROUPS = [
       ["create_kpi", "Create a task-based KPI, not a measured business goal."],
       ["update_kpi", "Edit a task-based KPI."],
       ["set_task_kpis", "Replace your KPI bindings on a task, respecting weight limits."],
-      ["upload_attachment", "Upload an image or PDF up to 1 MiB to a task or comment."],
+      ["upload_attachment", `Upload an image or PDF up to ${FILE} to a task or comment.`],
     ],
   },
   {

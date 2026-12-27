@@ -1,7 +1,9 @@
-export type RasterImageType = "image/png" | "image/jpeg" | "image/gif" | "image/webp";
+import { IMAGE_TYPES } from "@mokara/shared/options";
+
+export type RasterImageType = (typeof IMAGE_TYPES)[number];
 
 export function isRasterImageType(type: string): type is RasterImageType {
-  return ["image/png", "image/jpeg", "image/gif", "image/webp"].includes(type);
+  return IMAGE_TYPES.some((image) => image === type);
 }
 
 /** Recognize passive image signatures, never SVG/HTML or caller-supplied MIME.

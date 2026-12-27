@@ -1,3 +1,6 @@
+import { bytesText } from "@mokara/shared/format";
+import { FILES } from "@mokara/shared/limits";
+import type { ErrorCode } from "@mokara/shared/errors";
 import { Hono } from "hono";
 import { prisma } from "../db.ts";
 import { getTeamRole } from "../lib/team-membership.ts";
@@ -9,7 +12,6 @@ import {
   storageKey,
   storageReady,
 } from "../lib/storage.ts";
-import { IMAGE_ATTACHMENT_MAX_BYTES } from "../lib/plans.ts";
 import { detectFileType, isRasterImageType } from "../lib/file-types.ts";
 import { readUploadFile } from "../lib/upload-body.ts";
 import { toAttachment } from "../lib/types.ts";
@@ -69,7 +71,7 @@ async function commentTaskId(commentId: string): Promise<string | null> {
   return comment?.taskId ?? null;
 }
 
-type Denial = { status: 404 | 403 | 409 | 400 | 413 | 503; error: string; message: string };
+type Denial = { status: 404 | 403 | 409 | 400 | 413 | 503; error: ErrorCode; message: string };
 
 const unsupportedFile: Denial = {
   status: 400,
@@ -78,12 +80,11 @@ const unsupportedFile: Denial = {
 };
 
 function imageSizeDenial(type: string, size: number): Denial | null {
-  if (!isRasterImageType(type) || size <= IMAGE_ATTACHMENT_MAX_BYTES) return null;
+  if (!isRasterImageType(type) || size <= FILES.taskImageBytes) return null;
   return {
     status: 400,
     error: "file_too_large",
-    message:
-      "Images attached to tasks or comments must be 3 MB or smaller. Use mDrive for larger images.",
+    message: `Images attached to tasks or comments must be ${bytesText(FILES.taskImageBytes)} or smaller. Use mDrive for larger images.`,
   };
 }
 

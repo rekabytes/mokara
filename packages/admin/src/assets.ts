@@ -6,6 +6,13 @@
 // serving is cwd-independent, needs no static middleware, and keeps the CSP
 // fully closed (script-src/style-src 'self', no inline anything).
 
+import { PLAN_IDS, PLANS } from "@mokara/shared/plans";
+
+const badges = (open: boolean) =>
+  PLANS.filter((plan) => plan.monthlyUsd > 0 && plan.open === open)
+    .map(({ id }) => `.badge-${id}`)
+    .join(", ") || ".badge-none";
+
 export const ADMIN_CSS = `
 @font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/assets/fonts/instrument-sans-latin.woff2") format("woff2"); }
 @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/ibm-plex-mono-latin-400.woff2") format("woff2"); }
@@ -147,8 +154,8 @@ td a:hover { color: var(--accent); text-decoration: underline; }
 .billing-detail-row > td { padding: 24px; text-align: left; border-bottom: 1px solid var(--line); }
 .facts.billing-detail-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
 .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border: 1px solid #dce1e3; border-radius: 3px; background: #f6f7f8; color: #515c62; font: 400 11px/1.4 var(--font-mono); white-space: nowrap; }
-.badge-starter, .badge-pro { color: #146c52; background: #edf6f1; border-color: #c8e2d4; }
-.badge-ultra { color: #66518a; background: #f4f0f9; border-color: #ded5eb; }
+${badges(true)} { color: #146c52; background: #edf6f1; border-color: #c8e2d4; }
+${badges(false)} { color: #66518a; background: #f4f0f9; border-color: #ded5eb; }
 .badge-grant { color: #845816; background: #fff7e9; border-color: #ecdbb8; }
 .badge-warning { color: var(--danger); background: var(--danger-bg); border-color: #e9bbc0; }
 .badge-healthy { color: var(--success); background: var(--success-bg); border-color: #c8e2d4; }
@@ -325,7 +332,7 @@ export const ADMIN_JS = `
 (() => {
   "use strict";
 
-  const PLAN_IDS = ["free", "starter", "pro", "ultra"];
+  const PLAN_IDS = ${JSON.stringify(PLAN_IDS)};
   const EXPIRED = "Session expired — reopen the admin login URL (with its key) to sign in again.";
 
   const app = document.getElementById("app");

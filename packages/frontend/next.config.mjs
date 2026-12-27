@@ -36,7 +36,7 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // Legacy companion to CSP frame-ancestors for older browsers.
-  // Frame protection is set by proxy.ts; ticket forms use an exact site allowlist.
+  // Pages get theirs from proxy.ts; ticket forms use an exact site allowlist.
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
@@ -66,6 +66,8 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      { source: "/api/:path*", headers: [{ key: "X-Frame-Options", value: "DENY" }] },
+      // After the rule above, because the last match wins.
       {
         source: "/api/teams/:teamId/files/:id/preview",
         headers: [

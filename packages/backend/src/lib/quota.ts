@@ -28,16 +28,45 @@ export async function usedBytes(teamId: string): Promise<number> {
   );
 }
 
+/** `usedBytes` for a page of workspaces, with one query per kind of file. */
+export async function usedBytesByTeam(
+  teams: { id: string; logoBytes: number | null }[]
+): Promise<Map<string, number>> {
+  const bytes = new Map(teams.map((team) => [team.id, team.logoBytes ?? 0]));
+  if (teams.length === 0) return bytes;
+  const where = { teamId: { in: teams.map((team) => team.id) } };
+  const [files, library, pending, screenshots] = await Promise.all([
+    prisma.attachment.groupBy({ by: ["teamId"], where, _sum: { sizeBytes: true } }),
+    prisma.workspaceFile.groupBy({ by: ["teamId"], where, _sum: { sizeBytes: true } }),
+    prisma.fileObjectDeletion.groupBy({ by: ["teamId"], where, _sum: { sizeBytes: true } }),
+    prisma.uatStepResult.groupBy({ by: ["teamId"], where, _sum: { screenshotBytes: true } }),
+  ]);
+  const add = (teamId: string, size: number | null) =>
+    bytes.set(teamId, (bytes.get(teamId) ?? 0) + (size ?? 0));
+  for (const row of [...files, ...library, ...pending]) add(row.teamId, row._sum.sizeBytes);
+  for (const row of screenshots) add(row.teamId, row._sum.screenshotBytes);
+  return bytes;
+}
+
 /** All uploads and logos in the owner's personal AND team workspaces share one pool.
  * Membership and uploader identity never move bytes to another account. */
-export async function usedBytesOfOwner(ownerId: string, client: Client = prisma): Promise<number> {
+export function usedBytesOfOwner(ownerId: string, client: Client = prisma): Promise<number> {
+  return usedBytesOf({ ownerId }, client);
+}
+
+/** Everything stored on this instance, for the admin overview. */
+export function usedBytesOfEveryone(): Promise<number> {
+  return usedBytesOf({}, prisma);
+}
+
+async function usedBytesOf(owner: { ownerId?: string }, client: Client): Promise<number> {
   const [files, logos, library, pending, screenshots] = await Promise.all([
-    client.attachment.aggregate({ where: { team: { ownerId } }, _sum: { sizeBytes: true } }),
-    client.team.aggregate({ where: { ownerId }, _sum: { logoBytes: true } }),
-    client.workspaceFile.aggregate({ where: { team: { ownerId } }, _sum: { sizeBytes: true } }),
-    client.fileObjectDeletion.aggregate({ where: { ownerId }, _sum: { sizeBytes: true } }),
+    client.attachment.aggregate({ where: { team: owner }, _sum: { sizeBytes: true } }),
+    client.team.aggregate({ where: owner, _sum: { logoBytes: true } }),
+    client.workspaceFile.aggregate({ where: { team: owner }, _sum: { sizeBytes: true } }),
+    client.fileObjectDeletion.aggregate({ where: owner, _sum: { sizeBytes: true } }),
     client.uatStepResult.aggregate({
-      where: { team: { ownerId } },
+      where: { team: owner },
       _sum: { screenshotBytes: true },
     }),
   ]);

@@ -15,7 +15,7 @@ import {
   adminAuditQuerySchema,
 } from "../lib/validation.ts";
 import { effectivePlan, limitsForOwner, UNLIMITED, publicCap } from "../lib/plans.ts";
-import { usedBytes } from "../lib/quota.ts";
+import { usedBytes, usedBytesByTeam } from "../lib/quota.ts";
 import { safeMetricCode } from "../lib/operational-metrics.ts";
 import { ADMIN_PAGE_SIZE } from "./admin-monitoring.ts";
 
@@ -129,29 +129,7 @@ adminSupportRoutes.get(
         },
       }),
     ]);
-    const ids = teams.map((t) => t.id);
-    const [attachments, library, pendingFiles] = ids.length
-      ? await Promise.all([
-          prisma.attachment.groupBy({
-            by: ["teamId"],
-            where: { teamId: { in: ids } },
-            _sum: { sizeBytes: true },
-          }),
-          prisma.workspaceFile.groupBy({
-            by: ["teamId"],
-            where: { teamId: { in: ids } },
-            _sum: { sizeBytes: true },
-          }),
-          prisma.fileObjectDeletion.groupBy({
-            by: ["teamId"],
-            where: { teamId: { in: ids } },
-            _sum: { sizeBytes: true },
-          }),
-        ])
-      : [[], [], []];
-    const bytes = new Map<string, number>();
-    for (const row of [...attachments, ...library, ...pendingFiles])
-      bytes.set(row.teamId, (bytes.get(row.teamId) ?? 0) + (row._sum.sizeBytes ?? 0));
+    const bytes = await usedBytesByTeam(teams);
     return c.json({
       page,
       page_size: ADMIN_PAGE_SIZE,
@@ -167,7 +145,7 @@ adminSupportRoutes.get(
         members: team._count.members,
         tasks: team._count.tasks,
         files: team._count.attachments + team._count.workspaceFiles,
-        storage_bytes: (bytes.get(team.id) ?? 0) + (team.logoBytes ?? 0),
+        storage_bytes: bytes.get(team.id) ?? 0,
         limits: supportCaps(team.owner),
       })),
     });

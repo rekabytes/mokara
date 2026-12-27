@@ -112,3 +112,7 @@ Version 0.2.36 (27 December 2026) lets files over 10 MB upload again, shows when
 canceled plan ends, and uses the reader's own day in Analytics and KPI check-ins.
 Terms and Privacy now cover paid plans, files and outside services. Plans, limits
 and error words move to `packages/shared`. It has no migration and no new settings.
+
+Version 0.2.37 (27 December 2026) charges yearly plans on the day they start, at
+the price of 10 months for 12, and keeps the free month for a first monthly plan.
+Dates, times and status names are the same on every page.

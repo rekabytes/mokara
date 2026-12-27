@@ -108,6 +108,10 @@ const db = {
     aggregate: async () => ({ _sum: { sizeBytes: 0 }, _count: { _all: 0 } }),
     groupBy: async () => [],
   },
+  uatStepResult: {
+    aggregate: async () => ({ _sum: { screenshotBytes: 512 } }),
+    groupBy: async () => [{ teamId: TEAM, _sum: { screenshotBytes: 512 } }],
+  },
   fileObjectDeletion: {
     aggregate: async () => ({ _sum: { sizeBytes: 0 } }),
     groupBy: async () => [],
@@ -325,7 +329,7 @@ test("overview reports real aggregates, zero-filled buckets and honest config-on
   assert.equal(body.health.database.status, "healthy");
   assert.equal(body.health.redis.status, "healthy");
   assert.equal(body.health.storage.live_check, false);
-  assert.equal(body.snapshot.usage.storage_bytes, 3072);
+  assert.equal(body.snapshot.usage.storage_bytes, 3584);
   assert.equal(body.snapshot.usage.users, 14);
   assert.deepEqual(
     body.snapshot.usage.plans.map((row) => row.count),
@@ -660,12 +664,13 @@ test("audit renderer uses literal text for malicious actor/user values and pagin
 });
 test("workspace support aggregates metadata only with deployment-aware caps", async () => {
   const body = await (await app.request("/api/admin/workspaces?q=test", authorized())).json();
-  assert.equal(body.workspaces[0].storage_bytes, 3072);
+  assert.equal(body.workspaces[0].storage_bytes, 3584);
   assert.equal(body.workspaces[0].limits.tasks, null);
   assert.equal(body.workspaces[0].limits.members, 8);
   assert.deepEqual(body.workspaces[0].limits, supportCaps(state.user));
   assert.ok(state.workspaceWhere.OR.some((row) => row.owner));
   const detail = await (await app.request(`/api/admin/workspaces/${TEAM}`, authorized())).json();
+  assert.equal(detail.workspace.storage_bytes, 3584, "List and detail count the same files");
   assert.equal(detail.workspace.owner_team_count, 3);
   assert.equal(detail.workspace.task_statuses.find((row) => row.status === "in_progress").count, 0);
   assert.equal(detail.workspace.github.issue_links[0].sync_status, "paused");

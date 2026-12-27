@@ -13,6 +13,7 @@ import {
   githubWebhookConfigured,
 } from "../env.ts";
 import { effectivePlan } from "../lib/plans.ts";
+import { usedBytesOfEveryone } from "../lib/quota.ts";
 import { readOperationalMetrics, safeMetricCode } from "../lib/operational-metrics.ts";
 import { GITHUB_USER_VERIFICATION_TTL_MS } from "../lib/github-repositories.ts";
 
@@ -78,9 +79,8 @@ async function databaseSnapshot(now: Date) {
     tasks,
     statuses,
     files,
-    logos,
     library,
-    pendingFiles,
+    storageBytes,
     plans,
     grants,
     connections,
@@ -102,10 +102,9 @@ async function databaseSnapshot(now: Date) {
     prisma.team.count(),
     prisma.task.count(),
     prisma.task.groupBy({ by: ["status"], _count: { _all: true } }),
-    prisma.attachment.aggregate({ _sum: { sizeBytes: true }, _count: { _all: true } }),
-    prisma.team.aggregate({ _sum: { logoBytes: true } }),
-    prisma.workspaceFile.aggregate({ _sum: { sizeBytes: true }, _count: { _all: true } }),
-    prisma.fileObjectDeletion.aggregate({ _sum: { sizeBytes: true } }),
+    prisma.attachment.aggregate({ _count: { _all: true } }),
+    prisma.workspaceFile.aggregate({ _count: { _all: true } }),
+    usedBytesOfEveryone(),
     prisma.user.groupBy({ by: ["plan", "planOverride", "graceUntil"], _count: { _all: true } }),
     prisma.user.count({ where: { planOverride: { not: null } } }),
     prisma.gitHubAccountConnection.count({ where: { status: "active" } }),
@@ -147,11 +146,7 @@ async function databaseSnapshot(now: Date) {
       workspaces,
       tasks,
       attachments: files._count._all + library._count._all,
-      storage_bytes:
-        (files._sum.sizeBytes ?? 0) +
-        (logos._sum.logoBytes ?? 0) +
-        (library._sum.sizeBytes ?? 0) +
-        (pendingFiles._sum.sizeBytes ?? 0),
+      storage_bytes: storageBytes,
       task_statuses: TASK_STATUSES.map((status) => ({
         status,
         count: statusCounts.get(status) ?? 0,

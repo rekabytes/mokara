@@ -1,6 +1,7 @@
 import type { McpConnection, SessionUser } from "@/lib/api";
-import { ERROR_RULES } from "@/lib/errors";
-import { startChoice, type PlanChoice } from "@/lib/plan-choice";
+import { ERROR_RULES } from "@mokara/shared/errors";
+import { startChoice } from "@/lib/plan-choice";
+import type { PlanChoice } from "@mokara/shared/plans";
 
 export const TABS = [
   { id: "profile", label: "Profile" },

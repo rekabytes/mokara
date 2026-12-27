@@ -1,3 +1,14 @@
+import {
+  GRACE_DAYS,
+  isPaidPlan,
+  PLAN_IDS,
+  priceKey,
+  TRIAL_DAYS,
+  type BillingInterval,
+  type PaidPlan,
+  type PlanId,
+  type PriceKey,
+} from "@mokara/shared/plans";
 import Stripe from "stripe";
 import type { Prisma } from "@mokara/db/prisma/generated/client";
 import { prisma } from "../db.ts";
@@ -5,13 +16,7 @@ import { billingConfigured, env } from "../env.ts";
 import { dbErrorInfo } from "./db-error.ts";
 import { log } from "./logger.ts";
 import { applyPlanChange } from "./plan-enforcement.ts";
-import {
-  effectivePlan,
-  PLAN_BY_PRICE_LOOKUP_KEY,
-  type BillingInterval,
-  type Plan,
-  type PricedPlan,
-} from "./plans.ts";
+import { effectivePlan, planForPriceKey } from "./plans.ts";
 
 // PRD-11 Phase 2 — the ONLY module that talks to Stripe. Everything the
 // processor knows about "who pays for what" funnels through here into the
@@ -27,7 +32,7 @@ import {
 // outranks an operator for anyone actually paying.
 //
 // The checkout redirect never grants anything (PRD §2.2), and
-// a price whose lookup_key is not in PLAN_BY_PRICE_LOOKUP_KEY grants nothing
+// a price that planForPriceKey() does not know grants nothing
 // either — this account also bills for another product, and its prices must
 // never be able to touch a Mokara plan.
 //
@@ -39,12 +44,6 @@ import {
 //   anything else      → free, billing fields cleared. Data is never
 //                        deleted — over-cap state just freezes (§3).
 
-/** The first paid plan an account ever starts is free for this long. */
-export const TRIAL_DAYS = 30;
-
-/** Paid features survive this long into a failed-payment recovery. */
-const GRACE_DAYS = 7;
-
 let client: Stripe | null = null;
 
 /** Lazy like storage.ts's s3(): built once, only ever called behind billingConfigured. */
@@ -53,8 +52,9 @@ export function stripeClient(): Stripe {
   return client;
 }
 
-// Named like the lookup keys in lib/plans.ts.
-const PRICE_IDS = {
+// One for every plan that can be bought, monthly and yearly. Opening a plan in the
+// shared list makes this fail to compile until its settings are here.
+const PRICE_IDS: Record<PriceKey, string> = {
   starter_monthly: env.STRIPE_PRICE_STARTER,
   starter_yearly: env.STRIPE_PRICE_STARTER_YEARLY,
   pro_monthly: env.STRIPE_PRICE_PRO_MONTHLY,
@@ -62,30 +62,26 @@ const PRICE_IDS = {
 };
 
 /** The Stripe price to charge, or null when this one is not set up. */
-export function priceIdFor(plan: PricedPlan, interval: BillingInterval): string | null {
-  const key = `${plan}_${interval}` as const;
-  return PRICE_IDS[key] || null;
+export function priceIdFor(plan: PaidPlan, interval: BillingInterval): string | null {
+  return PRICE_IDS[priceKey(plan, interval)] || null;
 }
 
-const optionsFor = (plan: PricedPlan) => ({
-  monthly: billingConfigured && priceIdFor(plan, "monthly") !== null,
-  yearly: billingConfigured && priceIdFor(plan, "yearly") !== null,
-});
-
-/** Which paid plans have a price set up, by billing interval. */
+/** Which plans can be bought, by billing interval. A closed plan answers no twice. */
 export function purchaseOptions() {
-  return {
-    starter: optionsFor("starter"),
-    pro: optionsFor("pro"),
-    // Not open yet.
-    ultra: { monthly: false, yearly: false },
-  };
+  const sold = (plan: PlanId, interval: BillingInterval) =>
+    billingConfigured && isPaidPlan(plan) && priceIdFor(plan, interval) !== null;
+  return Object.fromEntries(
+    PLAN_IDS.filter((plan) => plan !== "free").map((plan) => [
+      plan,
+      { monthly: sold(plan, "monthly"), yearly: sold(plan, "yearly") },
+    ])
+  );
 }
 
 /** Resolve the plan a subscription pays for. Unknown price → no plan. */
-function planForSubscription(sub: Stripe.Subscription): Plan | null {
+function planForSubscription(sub: Stripe.Subscription): PlanId | null {
   const lookupKey = sub.items.data[0]?.price.lookup_key;
-  return lookupKey ? (PLAN_BY_PRICE_LOOKUP_KEY[lookupKey] ?? null) : null;
+  return lookupKey ? planForPriceKey(lookupKey) : null;
 }
 
 /** How often a Mokara subscription is billed. Another product's says nothing here. */
@@ -174,7 +170,7 @@ async function recordBillingAttempt(
 async function writePlan(
   userId: string,
   data: {
-    plan?: Plan;
+    plan?: PlanId;
     graceUntil: Date | null;
     periodEnd: Date | null;
     interval: BillingInterval | null;
@@ -567,7 +563,7 @@ type PlanChange = { url: string } | { refused: "no_subscription" | "two_steps" |
  */
 export async function openPlanChange(input: {
   customerId: string;
-  plan: PricedPlan;
+  plan: PaidPlan;
   interval: BillingInterval;
   priceId: string;
   origin: string;
@@ -598,7 +594,8 @@ export async function openPlanChange(input: {
     // yearly to Starter monthly is both, but Starter yearly to Pro monthly would
     // delay an upgrade, and Pro monthly to Starter yearly would rush a downgrade.
     const both = from.plan !== plan && from.interval !== interval;
-    if (both && (plan === "pro") === (interval === "monthly")) return { refused: "two_steps" };
+    const bigger = PLAN_IDS.indexOf(plan) > PLAN_IDS.indexOf(from.plan);
+    if (both && bigger === (interval === "monthly")) return { refused: "two_steps" };
     const url = await createPortalSession(customerId, origin, {
       type: "subscription_update_confirm",
       subscription_update_confirm: {

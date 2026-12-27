@@ -4,6 +4,30 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.36",
+    date: "2026-12-27",
+    title: "Bigger uploads work again",
+    summary: "Upload files up to your plan’s limit, and see your own dates.",
+    changes: [
+      {
+        title: "Files over 10 MB",
+        body: "Files larger than 10 MB failed to upload. They now work up to your plan’s limit: 25 MB on Free, 100 MB on Starter and 250 MB on Pro.",
+      },
+      {
+        title: "Canceled plans show their last day",
+        body: "After you cancel, the Plan tab in Settings says when your plan ends and that you won’t be charged again.",
+      },
+      {
+        title: "Analytics in your time zone",
+        body: "Charts and KPI check-ins use your own day, so work done in the morning no longer shows under yesterday.",
+      },
+      {
+        title: "Updated Terms and Privacy Policy",
+        body: "Both now describe paid plans, renewals, files and the outside services Mokara uses. You can read them from the links at the bottom of the site.",
+      },
+    ],
+  },
+  {
     version: "0.2.35",
     date: "2026-12-27",
     title: "Your first month is free",

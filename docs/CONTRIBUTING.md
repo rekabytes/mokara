@@ -117,8 +117,11 @@ with `cd ../..`.
 - Input is validated with **strict Zod schemas** in
   `packages/backend/src/lib/validation.ts`. Every failure is
   `{ error: <code>, message }`; codes are mapped in
-  `packages/frontend/lib/errors.ts` (`ERROR_RULES`). A new error code is not
-  done until it has an `ERROR_RULES` entry — one error map, no private copies.
+  `packages/shared/src/errors.ts`. A new error code does not compile until it
+  has an entry there.
+- **Plans, limits, fixed choices and error words live once**, in
+  `packages/shared`. Import them; see
+  [Single source of truth](development/single-source.md).
 - **Authorisation before existence.** A route answers 403 "not a member"
   before it ever reveals that a row exists.
 - Responses are snake_case, built by the mappers in `lib/types.ts`. Never

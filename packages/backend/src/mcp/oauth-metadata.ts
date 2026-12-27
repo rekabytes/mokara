@@ -4,7 +4,7 @@ import {
   OAuthProtectedResourceMetadataSchema,
 } from "@modelcontextprotocol/sdk/shared/auth.js";
 import { requireOAuthConfig } from "./oauth-config.ts";
-import { MCP_SCOPES } from "./permissions.ts";
+import { MCP_SCOPES } from "@mokara/shared/agent-access";
 import { handleMcpOAuthError } from "./oauth-errors.ts";
 export const mcpOAuthMetadata = new Hono();
 mcpOAuthMetadata.onError(handleMcpOAuthError);

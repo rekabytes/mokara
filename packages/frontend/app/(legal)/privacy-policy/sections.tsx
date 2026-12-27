@@ -167,6 +167,11 @@ export const SECTIONS: LegalSection[] = [
               <Code key="users.password_hash">users.password_hash</Code>,
             ],
             [
+              "Plan and billing",
+              "If you subscribe: your plan, billing period, payment status, renewal or end date, and your Stripe customer number. Your card details go to Stripe and never reach us.",
+              "users plan / billing columns",
+            ],
+            [
               "Timestamps",
               "When the account was created and last changed.",
               "users created_at / updated_at",
@@ -195,6 +200,22 @@ export const SECTIONS: LegalSection[] = [
             <>
               Comments: the text you post (up to 2,000 characters) and the thread structure of
               replies.
+            </>,
+            <>
+              Files: what you upload to tasks, comments and mDrive, with its name, size, type and
+              who uploaded it.
+            </>,
+            <>
+              Website tests: the steps you write, and the results and screenshots your agent sends.
+            </>,
+            <>
+              Support tickets: when a customer uses a form your team put on its website, their name,
+              email address, message and attachments. Your team decides why this is collected, and
+              we store it for them.
+            </>,
+            <>
+              Connections: the AI agents you connect, what they may do and the changes they make,
+              and the GitHub repositories, issues and pull requests you link.
             </>,
           ]}
         />
@@ -241,7 +262,8 @@ export const SECTIONS: LegalSection[] = [
           See <Internal href="#logs">Server logs</Internal>. In short: request metadata (method,
           path, status code, duration, the authenticated username, and the error code for failures).
           No IP address, no raw user-agent string, no device identifier and no geolocation is
-          captured by {OPERATOR.productName} itself.
+          written to our logs or database. To stop repeated sign-in attempts and spam, we keep a
+          keyed hash of the IP address, not the address itself, for up to an hour.
         </P>
         <P>
           The only device information kept is for the signed-in devices list in Settings: one
@@ -271,9 +293,9 @@ export const SECTIONS: LegalSection[] = [
         <P>
           It is easier to trust a policy that names what is missing, so: phone number, postal
           address, date of birth, government or tax identifiers, payment card data, precise
-          geolocation, contacts, calendar, files, camera or microphone, browsing history outside
-          this Service, advertising identifiers, device fingerprints, and behavioural profiles of
-          you as a person.
+          geolocation, contacts, calendar, files you haven’t uploaded, camera or microphone,
+          browsing history outside this Service, advertising identifiers, device fingerprints, and
+          behavioural profiles of you as a person.
         </P>
         <P>
           The ambient background animation on our landing page runs entirely in your browser’s
@@ -319,6 +341,12 @@ export const SECTIONS: LegalSection[] = [
               "Request logs, error codes",
               "Legitimate interest (security and reliability)",
               "Legitimate interests recognised by s. 6(2) exceptions",
+            ],
+            [
+              "Take payments and give you the plan you chose",
+              "Plan and billing details in section 3.1",
+              "Performance of a contract (Art. 6(1)(b))",
+              "Consent (necessary for the intended purpose)",
             ],
             [
               "Comply with law, respond to valid requests, keep records",
@@ -431,8 +459,9 @@ export const SECTIONS: LegalSection[] = [
           version, so treat an accepted invitation as the point where your board became shared.
         </P>
         <P>
-          Team membership is capped at three people per team, which bounds the audience for anything
-          you post in one.
+          Any member can invite someone else, up to the limit of the workspace owner’s plan, so the
+          audience for what you post can grow. An AI agent that a member connects can read what that
+          member allowed it to, and what happens to it then depends on the agent’s provider.
         </P>
       </>
     ),
@@ -451,10 +480,10 @@ export const SECTIONS: LegalSection[] = [
               in section 8. This is disclosure by design, and it is you who invites them.
             </>,
             <>
-              <Strong>Our service providers.</Strong> The hosting provider that runs the server and
-              database for the hosted Service, and the providers we use to build and publish the
-              software. They process data on our instructions under confidentiality obligations, and
-              the list is in{" "}
+              <Strong>Our service providers.</Strong> The providers that run the server, database,
+              file storage, payments and support email for the hosted Service, and the ones we use
+              to build and publish the software. They process data on our instructions under
+              confidentiality obligations, and the list is in{" "}
               <Internal href="#subprocessors">Third-party services and sub-processors</Internal>.
             </>,
             <>
@@ -515,8 +544,9 @@ export const SECTIONS: LegalSection[] = [
         <Sub n="10.3">Self-hosted installations</Sub>
         <P>
           Your installation stores data wherever you put it, and the transfer analysis is yours to
-          make. Because the software performs no outbound calls, hosting it in Malaysia (or any
-          country you choose) genuinely contains the data.
+          make. The software sends nothing to us. It only calls the outside services you set up,
+          such as file storage, GitHub, Google sign-in, Stripe or email, so hosting it in Malaysia
+          (or any country you choose) contains the data apart from those.
         </P>
       </>
     ),
@@ -542,6 +572,21 @@ export const SECTIONS: LegalSection[] = [
               "Tasks, comments, projects, KPIs",
               "As long as you or your team keep the container",
               "Deleting a task deletes its comments and history (foreign keys cascade); leaving a team removes your membership",
+            ],
+            [
+              "Files",
+              "As long as they are in the workspace, plus 30 days in the trash",
+              "Deleted from storage after the trash period, or sooner if you delete them for good",
+            ],
+            [
+              "Support tickets",
+              "As long as your team keeps the workspace. The customer’s private link works for 90 days",
+              "Deleted with the workspace, or on request",
+            ],
+            [
+              "Plan and billing details",
+              "As long as the account exists",
+              "Deleted with the account. Stripe keeps its own payment records as the law requires",
             ],
             [
               "Event and due-change history",
@@ -942,6 +987,31 @@ export const SECTIONS: LegalSection[] = [
               </>,
               "Runs the servers, PostgreSQL database and network for the hosted Service",
               "All application data and request logs, under our instruction",
+            ],
+            [
+              "File storage provider",
+              "Stores uploaded files and screenshots",
+              "The files themselves",
+            ],
+            [
+              "Stripe",
+              "Takes payments, and shows invoices and card settings",
+              "Card and billing details you give Stripe, your display name or username, your account’s internal ID and your plan",
+            ],
+            [
+              "Email delivery provider",
+              "Sends support ticket emails",
+              "The customer’s email address and the message",
+            ],
+            [
+              "Cloudflare Turnstile",
+              "Checks that sign-ups and support requests come from people",
+              "Technical browser and network information",
+            ],
+            [
+              "Google and GitHub",
+              "Sign-in, if you choose it, and linking issues, if you connect a repository",
+              "Your account ID, verified email address and display name; for linked repositories, the task text you publish as an issue",
             ],
             [
               "GitHub and its CI runners",

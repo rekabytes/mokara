@@ -6,13 +6,13 @@ import { PriorityBars } from "@/components/PriorityBars";
 import type { TeamMember } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { supportInitial } from "@/lib/support-model";
+import type { TicketStatus } from "@mokara/shared/options";
 import type { SupportSite, SupportTicket } from "@/lib/support-types";
 import {
   OPEN_STATUSES,
   PRIORITY_LABEL,
   shortAge,
   STATUS_LABEL,
-  type TicketStatus,
   type TicketView,
 } from "./ticket-model";
 

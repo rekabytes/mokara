@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { newPasswordError } from "./password-policy.ts";
+import { newPasswordError } from "@mokara/shared/passwords";
 
 const COST = 10;
 

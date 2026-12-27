@@ -1,4 +1,5 @@
 "use client";
+import { TEXT } from "@mokara/shared/limits";
 import { useState } from "react";
 import { AppDialog } from "@/components/AppDialog";
 import { ErrorBanner } from "@/components/ErrorBanner";
@@ -91,7 +92,7 @@ export function CheckInDialog({
         Note, optional
         <textarea
           rows={2}
-          maxLength={2000}
+          maxLength={TEXT.kpiNote}
           placeholder="What changed?"
           value={note}
           disabled={busy}

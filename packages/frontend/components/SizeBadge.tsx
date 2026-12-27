@@ -1,4 +1,4 @@
-import { sizeOf } from "@/lib/task-plan";
+import { sizeOf } from "@mokara/shared/task-sizes";
 
 /** A task's size as its number. Nothing when it has none. */
 export function SizeBadge({ size }: { size: number | null }) {

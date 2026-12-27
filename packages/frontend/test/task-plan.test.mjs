@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { latestStart, planProblem, SIZES, suggestedDue } from "../lib/task-plan.ts";
+import { SIZES } from "@mokara/shared/task-sizes";
+import { latestStart, planProblem, suggestedDue } from "../lib/task-plan.ts";
 import * as server from "../../backend/src/lib/task-plan.ts";
 
 test("the due date skips weekends", () => {
@@ -16,10 +17,6 @@ test("the due date skips weekends", () => {
 });
 
 test("the web app and the server suggest the same dates", () => {
-  assert.deepEqual(
-    Object.fromEntries(SIZES.map(({ size, workdays }) => [size, workdays])),
-    server.SIZE_WORKDAYS
-  );
   for (let day = 1; day <= 28; day++) {
     const start = `2027-02-${String(day).padStart(2, "0")}`;
     for (const { size } of SIZES)

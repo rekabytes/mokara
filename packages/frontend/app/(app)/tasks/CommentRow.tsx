@@ -1,9 +1,10 @@
 "use client";
 
+import { bytesText } from "@mokara/shared/format";
 import { LineIcon } from "@/components/LineIcon";
 import { Avatar } from "@/components/Avatar";
 import { PencilIcon, ReplyIcon } from "./icons";
-import { formatBytes, isImage, timeAgo, wasEdited } from "./task-format";
+import { isImage, timeAgo, wasEdited } from "./task-format";
 import { api, type Attachment, type Comment } from "@/lib/api";
 import { TaskMarkdown } from "./TaskMarkdown";
 import { useState } from "react";
@@ -217,7 +218,7 @@ export function CommentRow({
                       <LineIcon name="paperclip" size={14} />
                       <span className="max-w-[16rem] truncate">{a.filename}</span>
                       <span className="shrink-0 font-mono text-[0.78rem] text-[var(--color-ink-faint)]">
-                        {formatBytes(a.size_bytes)}
+                        {bytesText(a.size_bytes)}
                       </span>
                     </a>
                   )

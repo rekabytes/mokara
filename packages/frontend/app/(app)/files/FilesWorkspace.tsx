@@ -1,4 +1,5 @@
 "use client";
+import { bytesText } from "@mokara/shared/format";
 import { useCallback, useRef, useState, type DragEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ErrorBanner } from "@/components/ErrorBanner";
@@ -12,7 +13,6 @@ import {
   ACCEPTED,
   breadcrumbs,
   count,
-  formatBytes,
   visibleFolders,
   type FileChange,
   type FileDialog as Dialog,
@@ -404,7 +404,7 @@ export function FilesWorkspace({ teamId, workspace }: { teamId: string; workspac
             <p>
               Images and PDFs
               {drive && drive.usage.file_limit_bytes !== null
-                ? `, up to ${formatBytes(drive.usage.file_limit_bytes)} each`
+                ? `, up to ${bytesText(drive.usage.file_limit_bytes)} each`
                 : ""}
             </p>
           </div>

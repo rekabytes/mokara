@@ -1,4 +1,5 @@
 "use client";
+import { TEXT } from "@mokara/shared/limits";
 import { useState } from "react";
 import { AppDialog } from "@/components/AppDialog";
 import { AppOption } from "@/components/AppOption";
@@ -71,7 +72,7 @@ export function ProjectDialog({
           Name
           <input
             data-autofocus
-            maxLength={50}
+            maxLength={TEXT.projectName}
             autoComplete="off"
             placeholder="Website Redesign"
             value={name}

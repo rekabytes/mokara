@@ -1,6 +1,6 @@
 {
   "name": "@mokara/admin",
-  "version": "0.2.35",
+  "version": "0.2.36",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^1.13.7",
+    "@mokara/shared": "workspace:*",
     "dotenv": "^17.4.2",
     "hono": "^4.12.0",
     "jose": "^5.9.6",

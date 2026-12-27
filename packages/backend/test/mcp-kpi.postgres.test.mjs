@@ -32,7 +32,7 @@ else {
   const { prisma: db } = await import("../src/db.ts");
   const { mcpRoutes } = await import("../src/mcp/routes.ts");
   const { newCredential } = await import("../src/mcp/access.ts");
-  const { MCP_SCOPES } = await import("../src/mcp/permissions.ts");
+  const { MCP_SCOPES } = await import("@mokara/shared/agent-access");
   const { createKpiGoal, mutateKpiGoal, createKpiPeriod } = await import("../src/lib/kpi-goals.ts");
   const app = new Hono().route("/mcp", mcpRoutes);
   const owner = randomUUID(),

@@ -278,6 +278,17 @@ if (!url) {
         assert.equal(history.entries[0].value, "1000");
         assert.equal(history.entries.length, 3);
       });
+      const earthDate = (hours) =>
+        new Date(Date.now() + hours * 3600000).toISOString().slice(0, 10);
+      await t.test("a check-in on today's date works in every time zone", async () => {
+        const { goal } = await createKpiGoal(owner, team, create({ end_date: earthDate(24 * 20) }));
+        await mutateKpiGoal(
+          owner,
+          team,
+          goal.id,
+          check(goal, "20", { observed_on: earthDate(14) })
+        );
+      });
       await t.test("future/out-of-period dates and invalid percentage check-ins fail", async () => {
         const { goal } = await createKpiGoal(
           owner,
@@ -286,6 +297,7 @@ if (!url) {
         );
         for (const patch of [
           { observed_on: "2099-01-01" },
+          { observed_on: earthDate(38) }, // a day after the furthest-ahead time zone
           { observed_on: "2020-01-01" },
           { value: "101" },
         ])

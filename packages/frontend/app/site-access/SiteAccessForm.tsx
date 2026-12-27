@@ -1,5 +1,6 @@
 "use client";
 
+import { TEXT } from "@mokara/shared/limits";
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { useAsyncError } from "@/hooks/useAsyncError";
@@ -33,7 +34,7 @@ export function SiteAccessForm() {
         autoComplete="current-password"
         autoFocus
         required
-        maxLength={200}
+        maxLength={TEXT.sitePassword}
         value={password}
         onChange={(event) => setPassword(event.target.value)}
       />

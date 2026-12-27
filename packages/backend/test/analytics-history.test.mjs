@@ -145,6 +145,35 @@ test("range includes earlier lifetime events, carries quiet days and excludes ot
   assert.equal(data.series.at(-1).in_progress, 1);
   assert.equal(data.totals.in_progress, 0);
 });
+test("days are the reader's own, and UTC when the zone is missing or unknown", async (t) => {
+  // 27 Dec, 3:30am in Malaysia is still 26 Dec in UTC.
+  const now = Date.UTC(2026, 11, 26, 19, 30);
+  t.mock.timers.setTime(now);
+  const task = create("one");
+  state.events = [];
+  for (const [hours, toStatus] of [
+    [-5, "todo"], // 26 Dec, 10:30pm
+    [0, "done"],
+  ])
+    state.events.push({
+      teamId: TEAM,
+      taskId: task.id,
+      fromStatus: toStatus === "todo" ? null : "todo",
+      toStatus,
+      createdAt: new Date(now + hours * 3600000),
+    });
+  const days = async (zone) => {
+    const query = zone === undefined ? "" : `&time_zone=${encodeURIComponent(zone)}`;
+    const response = await app.request(`/teams/${TEAM}/analytics?range=14${query}`);
+    return (await response.json()).series.map((row) => [row.date, row.created, row.completed]);
+  };
+  assert.deepEqual(await days("Asia/Kuala_Lumpur"), [
+    ["2026-12-26", 1, 0],
+    ["2026-12-27", 1, 1],
+  ]);
+  for (const zone of [undefined, "", "Not/AZone"])
+    assert.deepEqual(await days(zone), [["2026-12-26", 1, 1]], String(zone));
+});
 test("empty workspaces remain zero-filled and unauthorized reads never query history", async () => {
   const empty = await read();
   assert.equal(empty.series.length, 1);

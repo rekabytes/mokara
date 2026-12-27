@@ -22,7 +22,7 @@ import { log } from "./logger.ts";
 //     uploaded but never confirmed.
 //
 // What that costs: request bodies live in memory briefly, bounded by the
-// per-file caps in lib/plans.ts (25 MB → 1 GB), and downloads spend our
+// per-file caps in @mokara/shared/plans, and downloads spend our
 // bandwidth instead of the bucket's. Both are acceptable at this scale and
 // reversible — the presigned upgrade needs CSP + CORS solved, nothing else.
 //

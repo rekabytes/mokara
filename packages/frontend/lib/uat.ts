@@ -1,14 +1,17 @@
+import {
+  UAT_ENVIRONMENTS,
+  UAT_RUN_STATUSES,
+  UAT_STEP_STATUSES,
+  type UatEnvironment,
+} from "@mokara/shared/options";
 import { z } from "zod";
 
 // Website UAT. Mokara stores flows and shows results; the agent runs each flow
 // in its own browser through the mokara-uat skill. Nothing here starts a run.
 
-export const UAT_ENVIRONMENTS = ["production", "staging", "preview", "local"] as const;
-export type UatEnvironment = (typeof UAT_ENVIRONMENTS)[number];
-
 const environment = z.enum(UAT_ENVIRONMENTS);
-const runStatus = z.enum(["running", "passed", "failed", "blocked"]);
-const stepStatus = z.enum(["passed", "failed", "blocked", "skipped"]);
+const runStatus = z.enum(UAT_RUN_STATUSES);
+const stepStatus = z.enum(UAT_STEP_STATUSES);
 const issueStatus = z.enum(["filing", "filed", "commented", "failed"]);
 const position = z.number().int().min(1);
 const tally = z.number().int().min(0);

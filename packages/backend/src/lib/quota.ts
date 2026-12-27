@@ -1,11 +1,14 @@
+import type { PlanLimits } from "@mokara/shared/plans";
+import { bytesText } from "@mokara/shared/format";
+import type { ErrorCode } from "@mokara/shared/errors";
 import { prisma } from "../db.ts";
 import { isHosted } from "../env.ts";
-import { effectivePlan, limitsFor, UNLIMITED, type PlanLimits } from "./plans.ts";
+import { effectivePlan, limitsFor, UNLIMITED } from "./plans.ts";
 import type { Prisma } from "@mokara/db/prisma/generated/client";
 
 type Client = Prisma.TransactionClient;
 export type StorageAccount = { ownerId: string; limits: PlanLimits };
-export type StorageDenial = { status: 404 | 400 | 409; error: string; message: string };
+export type StorageDenial = { status: 404 | 400 | 409; error: ErrorCode; message: string };
 
 /** Workspace usage is still useful for support; it is not a separate allowance. */
 export async function usedBytes(teamId: string): Promise<number> {
@@ -75,7 +78,7 @@ export async function storageUploadDenial(
     return {
       status: 400,
       error: "file_too_large",
-      message: `That file is too large — ${Math.floor(account.limits.maxFileBytes / 1024 ** 2)} MB maximum per file on this plan.`,
+      message: `That file is too large — ${bytesText(account.limits.maxFileBytes)} maximum per file on this plan.`,
     };
   }
   if (!Number.isFinite(account.limits.storageBytes)) return null;
@@ -84,7 +87,7 @@ export async function storageUploadDenial(
     return {
       status: 409,
       error: "quota_exceeded",
-      message: `The workspace owner's account has reached its ${Math.floor(account.limits.storageBytes / 1024 ** 3)} GB storage limit, shared across all owned workspaces.`,
+      message: `The workspace owner's account has reached its ${bytesText(account.limits.storageBytes)} storage limit, shared across all owned workspaces.`,
     };
   }
   return null;

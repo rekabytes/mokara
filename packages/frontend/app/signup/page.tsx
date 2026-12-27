@@ -1,12 +1,15 @@
 "use client";
 
+import { isUsername, USERNAME_RULE } from "@mokara/shared/usernames";
 import { Suspense, useCallback, useState, useRef, type FormEvent } from "react";
 import { authReturnPath } from "@/lib/auth-return-path";
-import { priceText, startChoice } from "@/lib/plan-choice";
+import { startChoice } from "@/lib/plan-choice";
+import { TEXT } from "@mokara/shared/limits";
+import { newPasswordError, PASSWORD_MIN_CHARACTERS } from "@mokara/shared/passwords";
+import { priceText, TRIAL_DAYS } from "@mokara/shared/plans";
 import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { manualError } from "@/lib/errors";
-import { newPasswordError, PASSWORD_MIN_CHARACTERS } from "@/lib/password-policy";
 import { enterApp } from "@/lib/session";
 import { useAsyncError } from "@/hooks/useAsyncError";
 import { useUsernameStep } from "@/hooks/useUsernameStep";
@@ -47,7 +50,7 @@ function SignupForm() {
     [clearError]
   );
 
-  const usernameValid = /^[a-z0-9_]{3,20}$/.test(username);
+  const usernameValid = isUsername(username);
   const passwordError = newPasswordError(password);
   const passwordValid = passwordError === null;
   const canSubmit = usernameValid && passwordValid && verification.ready && !loading;
@@ -93,7 +96,7 @@ function SignupForm() {
         step.open
           ? "It’s how teammates find you."
           : start
-            ? `Next, you’ll add a card on Stripe. $0 today, then ${priceText(start)} after 30 days.`
+            ? `Next, you’ll add a card on Stripe. $0 today, then ${priceText(start)} after ${TRIAL_DAYS} days.`
             : "Choose how you want to sign up."
       }
       back={
@@ -129,24 +132,22 @@ function SignupForm() {
             spellCheck={false}
             autoFocus
             required
-            minLength={3}
-            maxLength={20}
+            minLength={TEXT.usernameMin}
+            maxLength={TEXT.username}
             value={username}
             onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
             onBlur={() => setUsernameLeft(true)}
             placeholder="alice"
-            hint="3 to 20 lowercase letters, numbers or underscores."
+            hint={`${USERNAME_RULE}.`}
             error={
-              usernameLeft && username.length > 0 && !usernameValid
-                ? "Use 3 to 20 lowercase letters, numbers or underscores."
-                : null
+              usernameLeft && username.length > 0 && !usernameValid ? `Use ${USERNAME_RULE}.` : null
             }
           />
           <AuthField
             label="Display name"
             optional
             autoComplete="name"
-            maxLength={50}
+            maxLength={TEXT.displayName}
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             placeholder="Alice Anderson"

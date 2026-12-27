@@ -1,8 +1,9 @@
 "use client";
+import { bytesText } from "@mokara/shared/format";
+import { TEXT } from "@mokara/shared/limits";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { LineIcon } from "@/components/LineIcon";
-import { fileSize } from "@/components/support/file-size";
 import { TicketBand, TicketCard } from "@/components/support/TicketCard";
 import { useAsyncError } from "@/hooks/useAsyncError";
 import { api } from "@/lib/api";
@@ -230,7 +231,7 @@ function CustomerTicket({ id, token }: { id: string; token: string }) {
             <textarea
               id="ticket-reply"
               value={body}
-              maxLength={10000}
+              maxLength={TEXT.ticketDetails}
               disabled={busy}
               placeholder={
                 resolved ? "Tell us what’s still wrong" : "Add details, or tell us it’s solved"
@@ -275,7 +276,7 @@ function CustomerTicket({ id, token }: { id: string; token: string }) {
                   </i>
                   <span>
                     {file.name}
-                    <small>{fileSize(file.size_bytes)}</small>
+                    <small>{bytesText(file.size_bytes)}</small>
                   </span>
                   <LineIcon name="download" size={17} />
                 </button>

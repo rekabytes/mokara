@@ -1,4 +1,5 @@
 "use client";
+import { TEXT } from "@mokara/shared/limits";
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ErrorBanner } from "@/components/ErrorBanner";
@@ -122,7 +123,7 @@ export function FileDialog({
                   );
                 }}
                 autoComplete="off"
-                maxLength={200}
+                maxLength={TEXT.fileName}
                 disabled={busy}
               />
             </label>

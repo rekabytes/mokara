@@ -1,3 +1,6 @@
+import { FREE_NOTE } from "@/lib/plan-facts";
+import { inWords } from "@mokara/shared/format";
+import { FREE_PLAN } from "@mokara/shared/plans";
 import { getPublicMetadata, getWebsiteStructuredData } from "@/lib/seo.server";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -43,8 +46,7 @@ const QUESTIONS: SiteQuestion[] = [
   },
   {
     question: "Is it free to get started?",
-    answer:
-      "Yes. The Free plan includes the core task features and supports up to three people per team. No credit card is needed. See Pricing for the full plan limits.",
+    answer: `Yes. The ${FREE_PLAN.name} plan includes the core task features and supports up to ${inWords(FREE_PLAN.limits.members)} people per team. No credit card is needed. See Pricing for the full plan limits.`,
   },
 ];
 
@@ -90,11 +92,7 @@ export default async function LandingPage() {
               </Link>
             </>
           }
-          note={
-            hasSession
-              ? "Pick up where you left off."
-              : "Free for up to 3 people per team. No credit card."
-          }
+          note={hasSession ? "Pick up where you left off." : FREE_NOTE}
           festive={festive}
         >
           <HomeStage festive={festive} />

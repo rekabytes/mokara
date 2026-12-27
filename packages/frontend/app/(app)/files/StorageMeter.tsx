@@ -1,7 +1,7 @@
 "use client";
+import { bytesText } from "@mokara/shared/format";
 import { PropertyMenu } from "@/components/PropertyMenu";
 import type { FileList } from "@/lib/api-types";
-import { formatBytes } from "./file-model";
 
 /** "3.4 GB of 10 GB used" at the bottom of the list. Opens the breakdown: the
  * allowance is the workspace owner's, shared by all their workspaces. */
@@ -17,7 +17,7 @@ export function StorageMeter({
   const { account_used_bytes: used, account_limit_bytes: limit, file_limit_bytes: each } = usage;
   const here = Math.min(used, usage.workspace_used_bytes);
   const width = (bytes: number) => `${limit ? Math.min(100, (bytes / limit) * 100) : 0}%`;
-  const total = limit === null ? "used" : `of ${formatBytes(limit)} used`;
+  const total = limit === null ? "used" : `of ${bytesText(limit)} used`;
   return (
     <PropertyMenu
       look="meter"
@@ -27,7 +27,7 @@ export function StorageMeter({
       value={
         <>
           <span>
-            <b>{formatBytes(used)}</b> {total}
+            <b>{bytesText(used)}</b> {total}
           </span>
           {limit !== null && (
             <span className="app-meter" data-full={used > limit * 0.95 || undefined}>
@@ -39,7 +39,7 @@ export function StorageMeter({
     >
       <div className="meter-sheet">
         <h3>
-          {formatBytes(used)} {total}
+          {bytesText(used)} {total}
         </h3>
         {limit !== null && (
           <span className="app-meter" aria-hidden="true">
@@ -52,16 +52,16 @@ export function StorageMeter({
             <i />
             {workspace}
           </dt>
-          <dd>{formatBytes(here)}</dd>
+          <dd>{bytesText(here)}</dd>
           <dt>
             <i />
             {owner ? "Your other workspaces" : "The owner’s other workspaces"}
           </dt>
-          <dd>{formatBytes(used - here)}</dd>
+          <dd>{bytesText(used - here)}</dd>
         </dl>
         <p>
           Storage belongs to the workspace owner and is shared by all their workspaces.
-          {each !== null && ` Each file can be up to ${formatBytes(each)}.`}
+          {each !== null && ` Each file can be up to ${bytesText(each)}.`}
         </p>
       </div>
     </PropertyMenu>

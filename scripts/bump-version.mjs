@@ -12,6 +12,7 @@ const manifestPaths = [
   "packages/db/package.json",
   "packages/frontend/package.json",
   "packages/redis/package.json",
+  "packages/shared/package.json",
 ];
 const releaseReferences = [
   { path: ".github/workflows/release.yml", seriesTag: false },

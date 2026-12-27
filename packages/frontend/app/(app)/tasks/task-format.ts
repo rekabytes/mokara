@@ -36,15 +36,6 @@ export function wasEdited(c: Comment): boolean {
   return Math.abs(Date.parse(c.updated_at) - Date.parse(c.created_at)) > 1000;
 }
 
-export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  const kb = bytes / 1024;
-  if (kb < 1024) return `${kb < 10 ? kb.toFixed(1) : Math.round(kb)} KB`;
-  const mb = kb / 1024;
-  if (mb < 1024) return `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;
-  return `${(mb / 1024).toFixed(1)} GB`;
-}
-
 // Images get a thumbnail + large view; everything else is a row with a
 // download link. The content type is the server's measurement of the bytes,
 // not the browser's guess from the extension.

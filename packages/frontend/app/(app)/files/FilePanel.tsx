@@ -1,4 +1,5 @@
 "use client";
+import { bytesText } from "@mokara/shared/format";
 import { useEffect } from "react";
 import Image from "next/image";
 import { Avatar } from "@/components/Avatar";
@@ -6,7 +7,7 @@ import { LineIcon } from "@/components/LineIcon";
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { api } from "@/lib/api";
 import type { WorkspaceFile } from "@/lib/api-types";
-import { formatBytes, isImage, shortDate, type FileChange } from "./file-model";
+import { isImage, shortDate, type FileChange } from "./file-model";
 import { PageArt } from "./file-icons";
 import { ItemMenu } from "./ItemMenu";
 
@@ -111,7 +112,7 @@ export function FilePanel({
           <dt>Type</dt>
           <dd>{isImage(file) ? "Image" : "PDF"}</dd>
           <dt>Size</dt>
-          <dd>{formatBytes(file.size_bytes)}</dd>
+          <dd>{bytesText(file.size_bytes)}</dd>
           <dt>Folder</dt>
           <dd>
             {folderName ? (

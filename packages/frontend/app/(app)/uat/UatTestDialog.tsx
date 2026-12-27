@@ -1,4 +1,5 @@
 "use client";
+import { COUNTS, TEXT } from "@mokara/shared/limits";
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { AppDialog } from "@/components/AppDialog";
@@ -14,7 +15,6 @@ import { trimmed, UatWebsiteFields, websiteProblem } from "./UatWebsiteFields";
 import { host } from "./uat-model";
 
 const NEW_WEBSITE = "new";
-const MAX_STEPS = 50;
 
 type StepDraft = { key: number; action: string; expected: string };
 
@@ -177,7 +177,7 @@ export function UatTestDialog({
             Test name
             <input
               data-autofocus
-              maxLength={120}
+              maxLength={TEXT.testName}
               autoComplete="off"
               placeholder="Book a demo"
               value={name}
@@ -189,7 +189,7 @@ export function UatTestDialog({
             <span className="uat-path">
               <span>{address ? host(address) : "your-site.com"}</span>
               <input
-                maxLength={500}
+                maxLength={TEXT.testPath}
                 autoComplete="off"
                 value={path}
                 onChange={(event) => setPath(event.target.value)}
@@ -209,7 +209,7 @@ export function UatTestDialog({
               aria-label={`Step ${index + 1}, do this`}
               // The step someone just added.
               autoFocus={step.key >= (flow?.steps.length ?? 3)}
-              maxLength={500}
+              maxLength={TEXT.testStep}
               autoComplete="off"
               placeholder={index ? "Do this" : "Click Book a demo"}
               value={step.action}
@@ -217,7 +217,7 @@ export function UatTestDialog({
             />
             <input
               aria-label={`Step ${index + 1}, expect this`}
-              maxLength={500}
+              maxLength={TEXT.testStep}
               autoComplete="off"
               placeholder={index ? "Expect this" : "The booking form opens"}
               value={step.expected}
@@ -233,7 +233,7 @@ export function UatTestDialog({
             </button>
           </div>
         ))}
-        {steps.length < MAX_STEPS && (
+        {steps.length < COUNTS.testSteps && (
           <button
             type="button"
             className="uat-link uat-add"

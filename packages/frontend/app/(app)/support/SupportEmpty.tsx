@@ -1,5 +1,8 @@
+import { PLANS } from "@mokara/shared/plans";
 import Link from "next/link";
 import { LineIcon } from "@/components/LineIcon";
+
+const FIRST_WITH_FORMS = PLANS.find(({ limits }) => limits.supportSites > 0) ?? PLANS[0];
 
 /** A workspace with no website and no tickets. */
 export function SupportEmpty({
@@ -31,7 +34,7 @@ export function SupportEmpty({
   if (free)
     return (
       <div className="work-none">
-        <h2>Ticket forms start on Starter</h2>
+        <h2>Ticket forms start on {FIRST_WITH_FORMS.name}</h2>
         <p>Put a form on your website and answer customers here.</p>
         <Link href="/pricing" className="app-button">
           See plans

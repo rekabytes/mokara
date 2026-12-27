@@ -1,11 +1,12 @@
+import { KPI_MEASUREMENTS, SCOPES } from "@mokara/shared/options";
 import { z } from "zod";
 const decimal = z.string().regex(/^-?\d+(?:\.\d+)?$/);
 export const kpiGoalSchema = z.object({
   id: z.uuid(),
   team_id: z.uuid(),
   name: z.string(),
-  scope: z.enum(["personal", "team"]),
-  measurement: z.enum(["number", "percentage", "money"]),
+  scope: z.enum(SCOPES),
+  measurement: z.enum(KPI_MEASUREMENTS),
   owner_id: z.uuid().nullable(),
   owner_name: z.string(),
   contributor_ids: z.array(z.uuid()),

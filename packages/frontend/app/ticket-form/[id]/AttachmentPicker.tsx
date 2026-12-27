@@ -1,7 +1,7 @@
 "use client";
+import { bytesText } from "@mokara/shared/format";
 import { useCallback, useRef } from "react";
 import { LineIcon } from "@/components/LineIcon";
-import { fileSize } from "@/components/support/file-size";
 
 export type PendingFile = { file: File; id: string; done: boolean };
 
@@ -70,7 +70,7 @@ export function AttachmentPicker({
           )}
           <span>
             {item.file.name}
-            <small>{fileSize(item.file.size)}</small>
+            <small>{bytesText(item.file.size)}</small>
           </span>
           <button
             type="button"
@@ -88,7 +88,7 @@ export function AttachmentPicker({
         <LineIcon name="paperclip" size={20} />
         {files.length ? "Add another file" : "Add a screenshot or file"}
         <small>
-          Up to {maxFiles} images or PDFs, {Math.round(maxBytes / 1024 ** 2)} MB each
+          Up to {maxFiles} images or PDFs, {bytesText(maxBytes)} each
         </small>
       </button>
       <input

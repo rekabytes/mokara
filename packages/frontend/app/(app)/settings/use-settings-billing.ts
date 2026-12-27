@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type BillingInfo } from "@/lib/api";
 import { useAsyncError } from "@/hooks/useAsyncError";
 import { useContainers } from "@/lib/containers";
-import type { PlanChoice } from "@/lib/plan-choice";
+import type { PlanChoice } from "@mokara/shared/plans";
 import { planChoices } from "./billing-copy";
 
 type Options = Pick<ReturnType<typeof useAsyncError>, "run" | "clearError"> & {

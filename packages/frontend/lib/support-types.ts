@@ -1,3 +1,5 @@
+import { COUNTS } from "@mokara/shared/limits";
+import { PRIORITIES, TICKET_STATUSES } from "@mokara/shared/options";
 import { z } from "zod";
 export const supportSiteSchema = z.object({
   id: z.string(),
@@ -14,7 +16,7 @@ export const supportSiteSchema = z.object({
       })
     )
     .min(1)
-    .max(10),
+    .max(COUNTS.siteOrigins),
   accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   button_text_color: z
     .string()
@@ -37,8 +39,8 @@ export const supportTicketSchema = z.object({
   area: z.string(),
   customer_name: z.string(),
   customer_email: z.string(),
-  status: z.enum(["open", "in_progress", "waiting", "resolved"]),
-  priority: z.enum(["low", "medium", "high"]),
+  status: z.enum(TICKET_STATUSES),
+  priority: z.enum(PRIORITIES),
   assignee_id: z.string().nullable(),
   task_id: z.string().nullable(),
   created_at: z.string(),

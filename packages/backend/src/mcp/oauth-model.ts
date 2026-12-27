@@ -3,7 +3,8 @@ import type { Prisma } from "@mokara/db/prisma/generated/client";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { hashCredential } from "./access.ts";
-import { validScopes, MCP_SCOPES } from "./permissions.ts";
+import { MCP_SCOPES } from "@mokara/shared/agent-access";
+import { validScopes } from "./permissions.ts";
 import { ACCESS_SECONDS, GRANT_SECONDS, MCP_SCOPE } from "./oauth-config.ts";
 
 const userSchema = z.object({ id: z.uuid(), connection_id: z.uuid().optional() });

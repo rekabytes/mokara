@@ -3,11 +3,19 @@ import { useState } from "react";
 import Link from "next/link";
 import { ReadFailed } from "@/components/ReadFailed";
 import type { BillingInfo, TeamWithRole } from "@/lib/api";
-import { priceText, type PlanChoice } from "@/lib/plan-choice";
 import {
-  bytesText,
+  FREE_PLAN,
+  FREE_YEAR_MONTHS,
+  planName,
+  priceText,
+  TRIAL_DAYS,
+  TRIAL_TEXT,
+  type BillingInterval,
+  type PlanChoice,
+} from "@mokara/shared/plans";
+import {
+  capBytes,
   capNum,
-  capWord,
   isUnlimited,
   paymentNote,
   pickChoice,
@@ -73,7 +81,7 @@ export function PlanTab({
       )}
       <div className="plan-head">
         <div>
-          <h2>{capWord(billing.plan)}</h2>
+          <h2>{planName(billing.plan)}</h2>
           {note && <p>{note}</p>}
         </div>
         {billing.billing_configured && billing.has_subscription && (
@@ -112,7 +120,7 @@ export function PlanTab({
           label="Storage"
           used={storage?.used_bytes ?? null}
           limit={caps.storage_bytes}
-          format={bytesText}
+          format={capBytes}
           note="Files in all your workspaces, including what teammates add to your teams."
         />
         <Use
@@ -123,7 +131,7 @@ export function PlanTab({
         />
         <div>
           <dt>
-            Largest file<b>{bytesText(caps.file_bytes)}</b>
+            Largest file<b>{capBytes(caps.file_bytes)}</b>
           </dt>
           <dd>For each file added to a task or mDrive.</dd>
         </div>
@@ -138,7 +146,10 @@ export function PlanTab({
   );
 }
 
-const INTERVALS = { monthly: "Monthly", yearly: "Yearly, 2 months free" };
+const INTERVALS: Record<BillingInterval, string> = {
+  monthly: "Monthly",
+  yearly: `Yearly, ${FREE_YEAR_MONTHS} months free`,
+};
 
 function PlanPicker({
   billing,
@@ -158,7 +169,7 @@ function PlanPicker({
   if (!choice) return null;
   const plans = [...new Set(choices.map((c) => c.plan))];
   const intervals = [...new Set(choices.map((c) => c.interval))];
-  const name = capWord(choice.plan);
+  const name = planName(choice.plan);
   const trial = billing.trial === "available";
   const rows = planRows(billing.plans, choice.plan);
   return (
@@ -174,7 +185,7 @@ function PlanPicker({
                   aria-pressed={choice.plan === plan}
                   onClick={() => setChoice(pickChoice(choices, choice, { plan }))}
                 >
-                  {capWord(plan)}
+                  {planName(plan)}
                 </button>
               ))}
             </div>
@@ -197,11 +208,11 @@ function PlanPicker({
       )}
       <div aria-live="polite">
         <h2>
-          {name}, {trial ? "1 month free" : priceText(choice)}
+          {name}, {trial ? TRIAL_TEXT : priceText(choice)}
         </h2>
         <p>
           {trial
-            ? `$0 today, then ${priceText(choice)}. Cancel in the first 30 days and you pay nothing.`
+            ? `$0 today, then ${priceText(choice)}. Cancel in the first ${TRIAL_DAYS} days and you pay nothing.`
             : "Cancel whenever you like."}
         </p>
       </div>
@@ -211,14 +222,14 @@ function PlanPicker({
         disabled={busy}
         onClick={() => void onUpgrade(choice)}
       >
-        {busy ? "Opening…" : trial ? "Start 1 month free" : `Upgrade to ${name}`}
+        {busy ? "Opening…" : trial ? `Start ${TRIAL_TEXT}` : `Upgrade to ${name}`}
       </button>
       {rows.length > 0 && (
         <table>
           <thead>
             <tr>
               <td />
-              <th scope="col">Free</th>
+              <th scope="col">{FREE_PLAN.name}</th>
               <th scope="col">{name}</th>
             </tr>
           </thead>

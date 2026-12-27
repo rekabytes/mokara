@@ -1,35 +1,16 @@
-// PRD-11 Phase 1.1 — the ONE table that says what each tier gets. Caps are
-// read from here by lib/entitlements.ts and by anything that displays a
-// limit; nothing else in the codebase may hardcode a number. Phase 2 adds
-// price identifiers to the same map (§7 2.1).
-//
-// Values are the PROPOSED ladder in PRD-11 §2/§5, signed off in Phase 0.
-
-export const PLAN_IDS = ["free", "starter", "pro", "ultra"] as const;
-export type Plan = (typeof PLAN_IDS)[number];
-
-export type PlanLimits = {
-  /** Free: members per workspace. Paid: unique people across all owned workspaces, including owner. */
-  members: number;
-  /** Team-kind workspaces one account may lead (personal containers are free). */
-  teams: number;
-  /** Total stored bytes across all personal/team workspaces owned by one account. */
-  storageBytes: number;
-  /** Bytes accepted for a single upload. */
-  maxFileBytes: number;
-  /** Repositories one connected user may keep active, across all installations. */
-  githubRepositories: number;
-};
-
-// Binary multiples, deliberately: object storage bills decimal GB, so this
-// keeps the enforced quota at or under what the tier advertises (1 GiB ≥ 1 GB
-// would over-deliver; these are ceilings we pay for, not marketing numbers).
-const KiB = 1024;
-const MiB = 1024 * KiB;
-const GiB = 1024 * MiB;
-
-/** Fixed image cap for task/comment attachments, independent of plan. */
-export const IMAGE_ATTACHMENT_MAX_BYTES = 3 * MiB;
+// What an account may use. The plans and their limits are in @mokara/shared/plans;
+// this file adds what only the server knows: grants, failed payments and older
+// accounts. Read limits from here and never write a number.
+import {
+  BILLING_INTERVALS,
+  isPlan,
+  PAID_PLANS,
+  planInfo,
+  priceKey,
+  type PlanId,
+  type PlanLimits,
+  type TrialState,
+} from "@mokara/shared/plans";
 
 /** Infinity = no cap. Every row is Infinity in every column. */
 export const UNLIMITED: PlanLimits = {
@@ -38,56 +19,12 @@ export const UNLIMITED: PlanLimits = {
   storageBytes: Infinity,
   maxFileBytes: Infinity,
   githubRepositories: Infinity,
+  supportSites: Infinity,
+  supportTickets: Infinity,
 };
 
-const FREE: PlanLimits = {
-  members: 3,
-  teams: 1,
-  storageBytes: 1 * GiB,
-  maxFileBytes: 25 * MiB,
-  githubRepositories: 3,
-};
-const STARTER: PlanLimits = {
-  members: 8,
-  teams: 3,
-  storageBytes: 10 * GiB,
-  maxFileBytes: 100 * MiB,
-  githubRepositories: 3,
-};
-const PRO: PlanLimits = {
-  members: 25,
-  teams: 10,
-  storageBytes: 50 * GiB,
-  maxFileBytes: 250 * MiB,
-  githubRepositories: 10,
-};
-const ULTRA: PlanLimits = {
-  members: 50,
-  teams: 20,
-  storageBytes: 200 * GiB,
-  maxFileBytes: 1 * GiB,
-  githubRepositories: 25,
-};
-
-// Plain lookup instead of Record<Plan, PlanLimits> indexing: `plan` arrives as
-// a database TEXT, and a lookup by string with an explicit fallback beats a
-// cast through the key type.
-export function limitsFor(plan: string): PlanLimits {
-  switch (plan) {
-    case "starter":
-      return STARTER;
-    case "pro":
-      return PRO;
-    case "ultra":
-      return ULTRA;
-    default:
-      // Unknown value reads as the TIGHTEST tier, never the loosest: a
-      // database restored from before PRD-11, or a hand-edited row, must not
-      // accidentally be unlimited. users_plan_check makes this unreachable in
-      // normal operation.
-      return FREE;
-  }
-}
+/** `plan` arrives as database text. An unknown one gets the tightest limits. */
+export const limitsFor = (plan: string): PlanLimits => planInfo(plan).limits;
 
 /**
  * The columns that decide a tier: what Stripe says (`users.plan`, written
@@ -128,19 +65,10 @@ export function limitsForOwner(holder: PeoplePlanHolder): PlanLimits {
  * payment succeeds. The paid plan stays in `users.plan`, so nothing has to run at
  * that moment and paying brings it back. A grant is not affected.
  */
-export function effectivePlan(holder: PlanHolder): Plan {
+export function effectivePlan(holder: PlanHolder): PlanId {
   const graceOver = holder.graceUntil ? holder.graceUntil.getTime() <= Date.now() : false;
   const value = holder.planOverride ?? (graceOver ? "free" : holder.plan);
-  switch (value) {
-    case "starter":
-      return "starter";
-    case "pro":
-      return "pro";
-    case "ultra":
-      return "ultra";
-    default:
-      return "free";
-  }
+  return isPlan(value) ? value : "free";
 }
 
 /**
@@ -152,10 +80,19 @@ export function trialState(user: {
   billingStatus: string | null;
   billingCancelAtPeriodEnd: boolean | null;
   billingCancelAt: Date | null;
-}): "available" | "active" | "canceled" | null {
+}): TrialState | null {
   if (!user.stripeCustomerId || user.billingStatus === "none") return "available";
   if (user.billingStatus !== "trialing") return null;
   return user.billingCancelAtPeriodEnd || user.billingCancelAt ? "canceled" : "active";
+}
+
+/** The day a canceled subscription stops, or null while it keeps renewing. */
+export function subscriptionEnd(user: {
+  periodEnd: Date | null;
+  billingCancelAtPeriodEnd: boolean | null;
+  billingCancelAt: Date | null;
+}): Date | null {
+  return user.billingCancelAt ?? (user.billingCancelAtPeriodEnd ? user.periodEnd : null);
 }
 
 /**
@@ -170,29 +107,12 @@ export function publicCap(cap: number): number | null {
  * PRD-11 Phase 2: the ONLY price→plan trust boundary. The webhook (and the
  * sync endpoint) resolve a subscription's plan from its price's lookup_key;
  * a price not listed here — the account's OTHER products, anything hand-
- * minted in the Dashboard — resolves to no plan and grants nothing. Adding a
- * price later = one entry here + one env price id in lib/billing.ts.
+ * minted in the Dashboard — resolves to no plan and grants nothing. It lists
+ * the plans that can be bought, and lib/billing.ts holds their price ids.
  */
-export const PLAN_BY_PRICE_LOOKUP_KEY: Record<string, Plan> = {
-  starter_monthly: "starter",
-  starter_yearly: "starter",
-  pro_monthly: "pro",
-  pro_yearly: "pro",
-};
-
-/** The plans that have prices. Ultra has none yet. */
-export type PricedPlan = "starter" | "pro";
-export type BillingInterval = "monthly" | "yearly";
-
-export function supportLimits(owner: PlanHolder) {
-  switch (effectivePlan(owner)) {
-    case "starter":
-      return { sites: 1, tickets: 100 };
-    case "pro":
-      return { sites: 3, tickets: 500 };
-    case "ultra":
-      return { sites: 10, tickets: 2000 };
-    default:
-      return { sites: 0, tickets: 0 };
-  }
-}
+const PLAN_BY_PRICE_KEY = new Map<string, PlanId>(
+  PAID_PLANS.flatMap((plan) =>
+    BILLING_INTERVALS.map((interval) => [priceKey(plan, interval), plan] as const)
+  )
+);
+export const planForPriceKey = (key: string): PlanId | null => PLAN_BY_PRICE_KEY.get(key) ?? null;

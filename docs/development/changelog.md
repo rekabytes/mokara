@@ -107,3 +107,8 @@ before deploying. It has no migration.
 Version 0.2.35 (27 December 2026) gives each account one free month on its first
 paid plan. The pricing page starts it, and Settings shows when it ends. It has no
 migration and no new settings.
+
+Version 0.2.36 (27 December 2026) lets files over 10 MB upload again, shows when a
+canceled plan ends, and uses the reader's own day in Analytics and KPI check-ins.
+Terms and Privacy now cover paid plans, files and outside services. Plans, limits
+and error words move to `packages/shared`. It has no migration and no new settings.

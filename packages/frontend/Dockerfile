@@ -29,10 +29,12 @@ COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY packages/frontend/package.json packages/frontend/
 COPY packages/backend/package.json packages/backend/
 COPY packages/db/package.json packages/db/
+COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile
 
 # ---- build: .next/standalone + traced workspace files ----
 FROM deps AS build
+COPY packages/shared packages/shared
 COPY packages/frontend packages/frontend
 WORKDIR /app/packages/frontend
 ENV NEXT_TELEMETRY_DISABLED=1

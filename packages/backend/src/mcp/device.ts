@@ -1,3 +1,4 @@
+import { DAYS } from "@mokara/shared/limits";
 import { randomInt } from "node:crypto";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -18,7 +19,7 @@ import { checkLimit, hashCredential, newCredential } from "./access.ts";
 import { McpFailure, handleMcpHttpError } from "./errors.ts";
 import { mcpOAuthConfig } from "./oauth-config.ts";
 import { oauthSecret } from "./oauth-model.ts";
-import { MCP_SCOPES } from "./permissions.ts";
+import { MCP_SCOPES } from "@mokara/shared/agent-access";
 import { validateRepositoryGrant } from "./repositories.ts";
 
 // Device sign-in (RFC 8628 style) for the local setup command. One browser
@@ -26,7 +27,6 @@ import { validateRepositoryGrant } from "./repositories.ts";
 // Redis only; plaintext tokens exist only in the claim response.
 const REQUEST_SECONDS = 600;
 const POLL_SECONDS = 5;
-const CONNECTION_DAYS = 90;
 // No vowels, so a code never spells a word; no look-alike letters.
 const CODE_ALPHABET = "BCDFGHJKLMNPQRSTVWXZ";
 
@@ -209,7 +209,7 @@ mcpDeviceRoutes.post("/token", validate("json", mcpDeviceTokenSchema), async (c)
       400
     );
   const grant = request.grant;
-  const expiresAt = new Date(Date.now() + CONNECTION_DAYS * 86_400_000);
+  const expiresAt = new Date(Date.now() + DAYS.agentConnection * 86_400_000);
   const issued = await prisma.$transaction(async (db) => {
     if (input.replace.length)
       await db.mcpConnection.updateMany({
@@ -265,7 +265,7 @@ mcpDeviceApprovalRoutes.get("/", async (c) => {
     machine: request.machine,
     agents: request.agents,
     expires_in: Math.max(0, ttl),
-    connection_days: CONNECTION_DAYS,
+    connection_days: DAYS.agentConnection,
     workspaces: memberships.map((row) => row.team),
   });
 });

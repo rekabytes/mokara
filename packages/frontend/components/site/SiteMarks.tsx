@@ -1,7 +1,8 @@
+import type { Priority } from "@mokara/shared/options";
 import type { CSSProperties } from "react";
 
 export type SiteStatus = "todo" | "going" | "done" | "failed";
-export type SitePriority = "high" | "medium" | "low";
+export type SitePriority = Priority;
 
 const STATE = { todo: "", going: " is-go", done: " is-ok", failed: " is-no" };
 

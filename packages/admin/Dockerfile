@@ -21,11 +21,12 @@ RUN corepack enable && corepack prepare pnpm@11.13.1 --activate
 WORKDIR /app
 
 # ---- deps: install from manifests only, so a source edit never re-resolves ----
-# Only the console's own manifest is copied: it imports no workspace package
-# (no @mokara/db, no @mokara/redis), so nothing else needs to be present.
+# The console imports one workspace package, @mokara/shared (no @mokara/db, no
+# @mokara/redis), so nothing else needs to be present.
 FROM base AS deps
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY packages/admin/package.json packages/admin/
+COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile
 
 # ---- build: no build. The container runs the TypeScript source through tsx ----
@@ -33,6 +34,7 @@ RUN pnpm install --frozen-lockfile
 # emitting at all, so `tsc` is the type gate and nothing more — the same posture
 # as the backend, minus its Prisma-client complication.
 FROM deps AS build
+COPY packages/shared packages/shared
 COPY packages/admin packages/admin
 
 # ---- runner ----
@@ -48,6 +50,7 @@ ENV NODE_ENV=production \
 # tsx binary the start script reaches for.
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/packages/admin ./packages/admin
+COPY --from=build /app/packages/shared ./packages/shared
 COPY --from=build /app/package.json /app/pnpm-workspace.yaml ./
 
 RUN chmod +x /app/packages/admin/scripts/start.sh

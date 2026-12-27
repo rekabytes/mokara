@@ -1,7 +1,14 @@
+import { Fragment } from "react";
+import { bytesText, countText, inWords } from "@mokara/shared/format";
+import { COUNTS, DAYS, FILES } from "@mokara/shared/limits";
+import { FREE_PLAN, PLANS } from "@mokara/shared/plans";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublicMetadata } from "@/lib/seo.server";
 import { DocPage } from "../DocPage";
+
+const WITH_SUPPORT = PLANS.filter(({ limits }) => limits.supportSites > 0);
+const PLANNED = PLANS.filter(({ open }) => !open);
 
 export function generateMetadata(): Metadata {
   return getPublicMetadata("/docs/support");
@@ -200,35 +207,31 @@ export default function SupportIntegrationGuide() {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <th scope="row">Starter</th>
-                <td>1</td>
-                <td>100</td>
-              </tr>
-              <tr>
-                <th scope="row">Pro</th>
-                <td>3</td>
-                <td>500</td>
-              </tr>
-              <tr>
-                <th scope="row">Ultra</th>
-                <td>10</td>
-                <td>2,000</td>
-              </tr>
+              {WITH_SUPPORT.map(({ id, name, limits }) => (
+                <tr key={id}>
+                  <th scope="row">{name}</th>
+                  <td>{countText(limits.supportSites)}</td>
+                  <td>{countText(limits.supportTickets)}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
         <p>
           These allowances are shared across every workspace owned by the account. Creating another
           workspace does not add capacity. Monthly ticket usage resets on the first day of each
-          month in UTC. Free does not include new ticket forms; Pro and Ultra are not open for
-          signup yet. See <Link href="/pricing">pricing</Link> for plan availability.
+          month in UTC. {FREE_PLAN.name} does not include ticket forms.
+          {PLANNED.map(({ id, name }) => (
+            <Fragment key={id}> {name} is not open for signup yet.</Fragment>
+          ))}{" "}
+          See <Link href="/pricing">pricing</Link> for plan availability.
         </p>
         <p>
-          Each ticket accepts up to three images or PDFs, no larger than 3 MB each. Attachments use
-          the workspace owner’s existing shared storage. Reaching the new-ticket allowance does not
-          remove existing tickets or stop replies. Pausing a website stops new submissions; paused
-          websites still count toward the website allowance.
+          Each ticket accepts up to {inWords(COUNTS.ticketFiles)} images or PDFs, no larger than{" "}
+          {bytesText(FILES.ticketFileBytes)} each. Attachments use the workspace owner’s existing
+          shared storage. Reaching the new-ticket allowance does not remove existing tickets or stop
+          replies. Pausing a website stops new submissions; paused websites still count toward the
+          website allowance.
         </p>
       </section>
       <section aria-labelledby="troubleshooting">
@@ -267,8 +270,8 @@ export default function SupportIntegrationGuide() {
             <strong>A private ticket link expired</strong>
           </dt>
           <dd>
-            Contact the business. Private links expire after 90 days; a team update after expiry
-            sends a renewed link. Keep ticket links private.
+            Contact the business. Private links expire after {DAYS.ticketLink} days; a team update
+            after expiry sends a renewed link. Keep ticket links private.
           </dd>
         </dl>
       </section>

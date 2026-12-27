@@ -1,3 +1,4 @@
+import { asErrorCode } from "@mokara/shared/errors";
 import type { Prisma } from "@mokara/db/prisma/generated/client";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -23,7 +24,7 @@ function checked(data: unknown) {
   const error = failure.safeParse(data);
   if (error.success)
     throw new McpFailure(
-      error.data.error,
+      asErrorCode(error.data.error),
       error.data.message,
       error.data.status,
       undefined,

@@ -1,10 +1,11 @@
 "use client";
+import { COUNTS, DAYS } from "@mokara/shared/limits";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { McpPermissions } from "@/components/McpPermissions";
-import type { McpScope } from "@/lib/mcp-permissions";
+import type { McpScope } from "@mokara/shared/agent-access";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { useAsyncError } from "@/hooks/useAsyncError";
@@ -149,7 +150,9 @@ export function ConsentScreen() {
                     </div>
                   </dl>
                 </div>
-                <p className="mb-1 mt-5 text-sm font-medium">Selected permissions · 30 days</p>
+                <p className="mb-1 mt-5 text-sm font-medium">
+                  Selected permissions · {DAYS.agentSignIn} days
+                </p>
                 <p className="mt-1 text-sm leading-6 text-[var(--color-ink-muted)]">
                   Read access is included. Writing, deleting and GitHub access require your explicit
                   selection below.
@@ -178,7 +181,10 @@ export function ConsentScreen() {
                           type="checkbox"
                           className="size-4 shrink-0 accent-[var(--color-accent)]"
                           checked={selected.includes(workspace.id)}
-                          disabled={!selected.includes(workspace.id) && selected.length >= 20}
+                          disabled={
+                            !selected.includes(workspace.id) &&
+                            selected.length >= COUNTS.agentWorkspaces
+                          }
                           onChange={(event) =>
                             setSelected((current) =>
                               event.target.checked
@@ -197,7 +203,7 @@ export function ConsentScreen() {
                     </p>
                   )}
                   <p className="mb-0 mt-2 text-xs text-[var(--color-ink-muted)]">
-                    Select up to 20 workspaces.
+                    Select up to {COUNTS.agentWorkspaces} workspaces.
                   </p>
                 </fieldset>
                 <ErrorBanner message={error?.message} />

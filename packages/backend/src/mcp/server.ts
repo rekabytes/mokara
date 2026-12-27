@@ -1,3 +1,5 @@
+import { base64Length, FILES } from "@mokara/shared/limits";
+import { IMAGE_TYPES } from "@mokara/shared/options";
 import { registerAgentTools } from "./agent-tools.ts";
 import { registerKpiTools } from "./kpi-tools.ts";
 import { registerUatTools } from "./uat-tools.ts";
@@ -15,7 +17,7 @@ import { registerDriveTools } from "./drive-tools.ts";
 import { registerGitHubTools } from "./github-tools.ts";
 import type { LegacyTools } from "./legacy-calls.ts";
 import { registerWorkspaceTools } from "./write-tools.ts";
-import type { McpScope } from "./permissions.ts";
+import type { McpScope } from "@mokara/shared/agent-access";
 import { requireWorkspace, uuid, type McpPrincipal } from "./access.ts";
 
 const pageShape = { limit: z.number().int().min(1).max(50).default(25), cursor: uuid.optional() };
@@ -52,8 +54,8 @@ function result(data: Record<string, unknown>, allowImage = false): CallToolResu
   if (allowImage && data.image) {
     const image = z
       .object({
-        data: z.string().max(1398104),
-        mime_type: z.enum(["image/png", "image/jpeg", "image/gif", "image/webp"]),
+        data: z.string().max(base64Length(FILES.agentFileBytes)),
+        mime_type: z.enum(IMAGE_TYPES),
       })
       .parse(data.image);
     const { image: _image, ...metadata } = data;

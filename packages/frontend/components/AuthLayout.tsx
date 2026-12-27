@@ -4,8 +4,8 @@ import { LegalLinksLine } from "@/components/LegalLinksLine";
 import { Status, type SiteStatus } from "@/components/site/SiteMarks";
 import { SiteIcon } from "@/components/site/SiteIcons";
 import { SiteMark } from "@/components/site/SiteMark";
-import { FREE_CAPACITY } from "@/lib/free-plan";
-import type { PlanChoice } from "@/lib/plan-choice";
+import { planCaps, planFacts, type PlanFact } from "@/lib/plan-facts";
+import { FREE_PLAN, planName, TRIAL_DAYS, TRIAL_TEXT, type PlanChoice } from "@mokara/shared/plans";
 
 const TASKS: { title: string; status: SiteStatus; due: string }[] = [
   { title: "Audit design tokens", status: "going", due: "Today" },
@@ -14,7 +14,10 @@ const TASKS: { title: string; status: SiteStatus; due: string }[] = [
   { title: "Write onboarding emails", status: "done", due: "Done" },
 ];
 
-const INCLUDED = [...FREE_CAPACITY, { label: "AI agents and website testing", value: "Included" }];
+const INCLUDED: PlanFact[] = [
+  ...planFacts(FREE_PLAN.id, planCaps(FREE_PLAN.id)).slice(0, 3),
+  ["AI agents and website testing", "Included"],
+];
 
 const MODES = {
   login: {
@@ -130,10 +133,14 @@ function FreeMonthAside({ plan }: { plan: PlanChoice["plan"] }) {
   return (
     <aside className="auth-aside">
       <h2>
-        {plan === "pro" ? "Pro" : "Starter"},
-        <br />1 month free.
+        {planName(plan)},
+        <br />
+        {TRIAL_TEXT}.
       </h2>
-      <p>Cancel in the first 30 days and you pay nothing. Your account stays, on the Free plan.</p>
+      <p>
+        Cancel in the first {TRIAL_DAYS} days and you pay nothing. Your account stays, on the{" "}
+        {FREE_PLAN.name} plan.
+      </p>
     </aside>
   );
 }
@@ -146,12 +153,12 @@ function SignupAside() {
         <br />
         Bring your team.
       </h2>
-      <p>No credit card and no trial clock. This is what the Free plan includes:</p>
+      <p>No credit card and no trial clock. This is what the {FREE_PLAN.name} plan includes:</p>
       <dl className="auth-plan">
-        {INCLUDED.map((item) => (
-          <div key={item.label}>
-            <dt>{item.label}</dt>
-            <dd>{item.value}</dd>
+        {INCLUDED.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
           </div>
         ))}
       </dl>

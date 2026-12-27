@@ -5,7 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime.js";
 import { NextRequest } from "next/server";
 import { TicketForm } from "../app/ticket-form/[id]/TicketForm.tsx";
-import { proxy } from "../proxy.ts";
+import nextConfig from "../next.config.mjs";
+import { config as proxyConfig, proxy } from "../proxy.ts";
 import { api } from "../lib/api.ts";
 import { ticketProgress } from "../app/support-ticket/[id]/ticket-progress.ts";
 import { TICKET_TOPICS } from "../components/support/ticket-topics.ts";
@@ -181,8 +182,21 @@ test("support errors remain in the unified error path and do not redirect custom
 });
 
 test("existing mDrive PDF preview framing remains same-origin", async () => {
-  const response = await proxy(
-    new NextRequest("https://app.example.test/api/teams/team/files/file/preview")
-  );
-  assert.equal(response.headers.get("X-Frame-Options"), "SAMEORIGIN");
+  const frame = (rules, source) =>
+    rules
+      .find((rule) => rule.source === source)
+      .headers.find((header) => header.key === "X-Frame-Options").value;
+  const rules = await nextConfig.headers();
+  const sources = rules.map((rule) => rule.source);
+  const preview = "/api/teams/:teamId/files/:id/preview";
+  assert.equal(frame(rules, "/api/:path*"), "DENY");
+  assert.equal(frame(rules, preview), "SAMEORIGIN");
+  assert.ok(sources.indexOf(preview) > sources.indexOf("/api/:path*")); // the last match wins
+});
+test("API calls skip the page proxy, which would cut uploads at 10 MB", () => {
+  const matches = (path) => new RegExp(`^${proxyConfig.matcher[0]}$`).test(path);
+  for (const path of ["/api/teams/team/files", "/api/tasks/task/attachments"])
+    assert.equal(matches(path), false, path);
+  for (const path of ["/", "/tasks", "/apix", `/ticket-form/${SITE}`])
+    assert.equal(matches(path), true, path);
 });

@@ -1,4 +1,6 @@
 "use client";
+import type { SocialProvider } from "@mokara/shared/options";
+import { DAYS } from "@mokara/shared/limits";
 import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -44,7 +46,10 @@ export function SignInTab({ devices }: { devices: ReturnType<typeof useSettingsD
       >
         <Methods changed={changed} onPassword={() => setDialog("password")} />
       </Section>
-      <Section title="Where you’re signed in" help="Each device signs out by itself after 7 days.">
+      <Section
+        title="Where you’re signed in"
+        help={`Each device signs out by itself after ${DAYS.session} days.`}
+      >
         {devices.devicesError ? (
           <ReadFailed
             message={devices.devicesError.message}
@@ -127,7 +132,7 @@ function Methods({ changed, onPassword }: { changed: boolean; onPassword: () => 
   const { act, busy, error } = useAction();
   const [opening, setOpening] = useState<string | null>(null);
 
-  async function connect(provider: "google" | "github") {
+  async function connect(provider: SocialProvider) {
     setOpening(provider);
     const result = await act(() => api.startSocial(provider, { intent: "link" }), {
       fallback: "Couldn’t open the sign-in page. Try again.",

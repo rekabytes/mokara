@@ -1,17 +1,11 @@
 "use client";
+import { bytesText } from "@mokara/shared/format";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import { api } from "@/lib/api";
 import type { ListedFolder, WorkspaceFile } from "@/lib/api-types";
-import {
-  count,
-  formatBytes,
-  isImage,
-  shortDate,
-  THUMBNAIL_BYTES,
-  type FileChange,
-} from "./file-model";
+import { count, isImage, shortDate, THUMBNAIL_BYTES, type FileChange } from "./file-model";
 import { FolderMark, ImageMark, PageArt, PdfMark } from "./file-icons";
 import { ItemMenu } from "./ItemMenu";
 
@@ -129,12 +123,12 @@ function Rows({ teamId, folders, files, owner, trash, openId, onFolder, onFile, 
             <Name
               name={file.name}
               note={
-                trash ? `Deleted ${when(file)}` : `${formatBytes(file.size_bytes)}, ${when(file)}`
+                trash ? `Deleted ${when(file)}` : `${bytesText(file.size_bytes)}, ${when(file)}`
               }
               disabled={trash}
             />
             <Person name={file.uploader_name} />
-            <span className="file-size">{formatBytes(file.size_bytes)}</span>
+            <span className="file-size">{bytesText(file.size_bytes)}</span>
             <span className="file-date">{when(file)}</span>
             <FileMenu file={file} teamId={teamId} owner={owner} onChange={onChange} />
           </li>
@@ -225,7 +219,7 @@ function Grid({ teamId, folders, files, owner, trash, openId, onFolder, onFile, 
                     note={
                       trash
                         ? `Deleted ${when(file)}`
-                        : `${formatBytes(file.size_bytes)}, ${when(file)}`
+                        : `${bytesText(file.size_bytes)}, ${when(file)}`
                     }
                     disabled={trash}
                   />

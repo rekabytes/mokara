@@ -1,4 +1,5 @@
 "use client";
+import { TEXT } from "@mokara/shared/limits";
 import { useState } from "react";
 import { AppDialog } from "@/components/AppDialog";
 import { AppSelect } from "@/components/AppSelect";
@@ -146,7 +147,7 @@ export function KpiDialog({
           Name
           <input
             data-autofocus
-            maxLength={100}
+            maxLength={TEXT.kpiName}
             autoComplete="off"
             placeholder="Online sales"
             value={name}
@@ -179,7 +180,7 @@ export function KpiDialog({
                 {measure === "money" ? "Currency" : "Unit, optional"}
                 <input
                   autoComplete="off"
-                  maxLength={measure === "money" ? 3 : 30}
+                  maxLength={measure === "money" ? 3 : TEXT.kpiUnit}
                   placeholder={measure === "money" ? "MYR" : "hours"}
                   value={unit}
                   onChange={(event) =>

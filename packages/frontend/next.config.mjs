@@ -36,7 +36,7 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // Legacy companion to CSP frame-ancestors for older browsers.
-  // Frame protection is set by proxy.ts; ticket forms use an exact site allowlist.
+  // Pages get theirs from proxy.ts; ticket forms use an exact site allowlist.
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
@@ -54,6 +54,8 @@ const nextConfig = {
   // only the traced files, which is what makes a ~40 MB runtime image possible
   // instead of shipping node_modules and the build toolchain.
   output: "standalone",
+  // @mokara/shared is TypeScript source with no build step.
+  transpilePackages: ["@mokara/shared"],
   // Required in a pnpm workspace: without it the traced file list stops at the
   // package boundary and the standalone bundle cannot resolve workspace files.
   // projectRoot is the same value turbopack.root uses below.
@@ -64,6 +66,8 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      { source: "/api/:path*", headers: [{ key: "X-Frame-Options", value: "DENY" }] },
+      // After the rule above, because the last match wins.
       {
         source: "/api/teams/:teamId/files/:id/preview",
         headers: [

@@ -1,3 +1,4 @@
+import type { ErrorCode } from "@mokara/shared/errors";
 import { Hono } from "hono";
 import { collectionPage, collectionAfter, collectionCursor } from "../lib/collection-page.ts";
 import { prisma } from "../db.ts";
@@ -40,7 +41,7 @@ export const taskRoutes = new Hono<{ Variables: Vars }>();
 async function assigneeDenial(
   teamId: string,
   assigneeId: string | null
-): Promise<{ error: string; message: string; status: 400 } | null> {
+): Promise<{ error: ErrorCode; message: string; status: 400 } | null> {
   if (!assigneeId) return null;
   const member = await prisma.teamMember.findUnique({
     where: { teamId_userId: { teamId, userId: assigneeId } },
@@ -67,7 +68,7 @@ async function bindingDenial(
   teamId: string,
   kpis: Binding[],
   othersWeight = 0
-): Promise<{ status: 400 | 403 | 404 | 409; error: string; message: string } | null> {
+): Promise<{ status: 400 | 403 | 404 | 409; error: ErrorCode; message: string } | null> {
   if (new Set(kpis.map((k) => k.kpi_id)).size !== kpis.length) {
     return { status: 400, error: "invalid_input", message: "duplicate kpi_id" };
   }
@@ -106,7 +107,7 @@ async function bindingDenial(
 async function projectDenial(
   teamId: string,
   projectId: string
-): Promise<{ status: 400 | 404; error: string; message: string } | null> {
+): Promise<{ status: 400 | 404; error: ErrorCode; message: string } | null> {
   const p = await prisma.project.findUnique({
     where: { id: projectId },
     select: { teamId: true, archived: true },

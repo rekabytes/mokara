@@ -2,7 +2,7 @@
 import { LineIcon } from "@/components/LineIcon";
 import { PanelContent } from "@/components/SidePanel";
 import type { McpConnection, TeamWithRole } from "@/lib/api";
-import { MCP_PERMISSIONS } from "@/lib/mcp-permissions";
+import { MCP_PERMISSIONS } from "@mokara/shared/agent-access";
 import { workspaceNames } from "./AgentsTab";
 import { accessText, fullDay } from "./settings-model";
 

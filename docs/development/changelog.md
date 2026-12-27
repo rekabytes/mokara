@@ -116,3 +116,6 @@ and error words move to `packages/shared`. It has no migration and no new settin
 Version 0.2.37 (27 December 2026) charges yearly plans on the day they start, at
 the price of 10 months for 12, and keeps the free month for a first monthly plan.
 Dates, times and status names are the same on every page.
+
+Version 0.2.38 (27 December 2026) counts UAT screenshots in every storage total in
+the admin console. It has no migration and no new settings.

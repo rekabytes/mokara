@@ -4,6 +4,18 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.38",
+    date: "2026-12-27",
+    title: "Storage totals match in the admin console",
+    summary: "The admin console now counts UAT screenshots everywhere it shows storage.",
+    changes: [
+      {
+        title: "UAT screenshots in every total",
+        body: "The workspace list and overview left out UAT screenshots, so they showed less storage than the workspace page. All three now show the same number. Your own storage limit hasn’t changed.",
+      },
+    ],
+  },
+  {
     version: "0.2.37",
     date: "2026-12-27",
     title: "Yearly plans, 2 months free",

@@ -21,7 +21,7 @@ import {
   memberScopeForOwner,
   peopleUsedByOwner,
 } from "../lib/entitlements.ts";
-import { effectivePlan, limitsFor, publicCap, trialState } from "../lib/plans.ts";
+import { effectivePlan, limitsFor, publicCap, subscriptionEnd, trialState } from "../lib/plans.ts";
 import { getTeamRole } from "../lib/team-membership.ts";
 import { checkoutSchema } from "../lib/validation.ts";
 import type { Vars } from "../middleware/auth.ts";
@@ -93,6 +93,8 @@ billingRoutes.get("/me/billing", async (c) => {
     checkout_configured: checkoutConfigured,
     has_subscription: user.stripeCustomerId !== null,
     period_end: user.periodEnd ? user.periodEnd.toISOString() : null,
+    // Set once the subscription is canceled, so the plan stops here, not renews.
+    ends_at: subscriptionEnd(user)?.toISOString() ?? null,
     // An operator grant stays on whatever happens to the payment, so there is
     // no date to warn about.
     grace_until:

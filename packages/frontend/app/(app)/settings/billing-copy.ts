@@ -65,6 +65,7 @@ export function planNote(billing: BillingInfo) {
   if (billing.period_end) {
     const day = fullDay(billing.period_end);
     if (billing.trial === "canceled") return `Free until ${day}. You won’t be charged.`;
+    if (billing.ends_at) return `Ends on ${fullDay(billing.ends_at)}. You won’t be charged again.`;
     if (billing.trial !== "active") return `Renews on ${day}`;
     const { plan, billing_interval: interval } = billing;
     return isPaidPlan(plan) && interval

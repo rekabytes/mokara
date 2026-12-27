@@ -267,6 +267,8 @@ export type BillingInfo = {
   has_subscription: boolean;
   period_end: string | null;
   grace_until: string | null;
+  /** When a canceled subscription stops. Optional during rolling deployment. */
+  ends_at?: string | null;
   /** These three are optional during rolling deployment. */
   billing_interval?: BillingInterval | null;
   /** The account's one free month. "canceled" still runs to its end. */

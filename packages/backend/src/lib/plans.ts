@@ -86,6 +86,15 @@ export function trialState(user: {
   return user.billingCancelAtPeriodEnd || user.billingCancelAt ? "canceled" : "active";
 }
 
+/** The day a canceled subscription stops, or null while it keeps renewing. */
+export function subscriptionEnd(user: {
+  periodEnd: Date | null;
+  billingCancelAtPeriodEnd: boolean | null;
+  billingCancelAt: Date | null;
+}): Date | null {
+  return user.billingCancelAt ?? (user.billingCancelAtPeriodEnd ? user.periodEnd : null);
+}
+
 /**
  * Infinity is a code-side sentinel; JSON has no such literal, so anything
  * crossing to the client reports `null` for "no cap".

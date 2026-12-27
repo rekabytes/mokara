@@ -189,6 +189,11 @@ test("the plan tab says when the free month ends and what comes next", () => {
   assert.match(planNote({ ...paying, trial: "active" }), /^Free until .*26.*, then \$4 a month$/);
   assert.match(planNote({ ...paying, trial: "canceled" }), /^Free until .*won’t be charged/);
   assert.match(planNote({ ...paying, trial: null }), /^Renews on/);
+  assert.match(planNote({ ...paying, trial: null, ends_at: null }), /^Renews on/);
+  assert.match(
+    planNote({ ...paying, trial: null, ends_at: paying.period_end }),
+    /^Ends on .*26.*won’t be charged again/
+  );
 });
 
 test("the Plan tab and the pricing page say the same about every plan", () => {

@@ -200,6 +200,7 @@ export const billingSchema = z.object({
   has_subscription: z.boolean(),
   period_end: z.string().nullable(),
   grace_until: z.string().nullable(),
+  ends_at: z.string().nullable().optional(),
   billing_interval: z.enum(BILLING_INTERVALS).nullable().optional(),
   trial: z.enum(TRIAL_STATES).nullable().optional(),
   purchase_options: z

@@ -183,7 +183,7 @@ const { teamRoutes } = await import("../src/routes/teams.ts");
 const { billingRoutes } = await import("../src/routes/billing.ts");
 const { usedBytesOfOwner, storageAccountForTeam, storageUploadDenial } =
   await import("../src/lib/quota.ts");
-const { UNLIMITED, trialState } = await import("../src/lib/plans.ts");
+const { UNLIMITED, subscriptionEnd, trialState } = await import("../src/lib/plans.ts");
 const { MULTIPART_OVERHEAD_BYTES } = await import("../src/lib/upload-body.ts");
 const app = new Hono();
 app.use("*", async (c, next) => {
@@ -434,6 +434,12 @@ test("the free month is offered once, and says when it is running or canceled", 
   assert.equal(trialState(running), "active");
   assert.equal(trialState({ ...running, billingCancelAtPeriodEnd: true }), "canceled");
   assert.equal(trialState({ ...running, billingCancelAt: new Date() }), "canceled");
+  const periodEnd = new Date("2027-01-27T00:00:00Z");
+  const paid = { periodEnd, billingCancelAtPeriodEnd: false, billingCancelAt: null };
+  assert.equal(subscriptionEnd(paid), null);
+  assert.equal(subscriptionEnd({ ...paid, billingCancelAtPeriodEnd: true }), periodEnd);
+  const early = new Date("2027-01-10T00:00:00Z");
+  assert.equal(subscriptionEnd({ ...paid, billingCancelAt: early }), early);
 });
 test("workspace membership, uploader deletion and owner logo permissions remain enforced", async () => {
   state.member = false;

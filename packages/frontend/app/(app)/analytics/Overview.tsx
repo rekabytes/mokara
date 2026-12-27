@@ -1,4 +1,6 @@
 "use client";
+import { TASK_STATUS_LABELS } from "@mokara/shared/options";
+import { count, plural } from "@mokara/shared/format";
 import { useState } from "react";
 import Link from "next/link";
 import { LineIcon } from "@/components/LineIcon";
@@ -7,7 +9,7 @@ import { StatusMark } from "@/components/StatusMark";
 import type { Analytics, AnalyticsTotals, Progress } from "@/lib/api";
 import { ActivityChart } from "./ActivityChart";
 import { ActivityTable } from "./ActivityTable";
-import { calendarDay, count } from "./days";
+import { calendarDay } from "./days";
 import {
   buckets,
   changeText,
@@ -63,7 +65,7 @@ export function Overview({
       <div className="analytics-sum">
         <div className="analytics-lead">
           <h2>
-            <b>{totals.finished}</b> {totals.finished === 1 ? "task" : "tasks"} finished
+            <b>{totals.finished}</b> {plural(totals.finished, "task")} finished
           </h2>
           <p>{changeText(totals.change, period)}</p>
         </div>
@@ -187,9 +189,9 @@ function Attention({
 function Today({ totals }: { totals: AnalyticsTotals }) {
   const all = counted(totals);
   const parts = [
-    { id: "done", label: "Done", value: totals.completed },
-    { id: "active", label: "In progress", value: totals.in_progress },
-    { id: "todo", label: "To do", value: totals.open },
+    { id: "done", label: TASK_STATUS_LABELS.done, value: totals.completed },
+    { id: "active", label: TASK_STATUS_LABELS.in_progress, value: totals.in_progress },
+    { id: "todo", label: TASK_STATUS_LABELS.todo, value: totals.open },
   ];
   return (
     <section>
@@ -218,7 +220,7 @@ function Today({ totals }: { totals: AnalyticsTotals }) {
         ))}
         {totals.canceled > 0 && (
           <div className="is-left-out">
-            <dt>Canceled, not counted</dt>
+            <dt>{TASK_STATUS_LABELS.canceled}, not counted</dt>
             <dd>{totals.canceled}</dd>
           </div>
         )}

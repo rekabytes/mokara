@@ -1,11 +1,12 @@
 "use client";
+import { count } from "@mokara/shared/format";
 import { Avatar } from "@/components/Avatar";
 import { LineIcon } from "@/components/LineIcon";
 import { MenuAction, PropertyMenu } from "@/components/PropertyMenu";
 import { PanelContent } from "@/components/SidePanel";
 import type { Project, Task } from "@/lib/api";
 import { TaskLines } from "./TaskLines";
-import { count, ownerName, percentDone, type Member } from "./team-model";
+import { ownerName, percentDone, type Member } from "./team-model";
 
 export function ProjectPanel({
   teamId,

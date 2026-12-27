@@ -1,4 +1,5 @@
 "use client";
+import { count } from "@mokara/shared/format";
 import { useCallback, useRef, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { ErrorBanner } from "@/components/ErrorBanner";
@@ -14,7 +15,7 @@ import { nextPeriodDates } from "@/lib/kpi-periods";
 import { KpiChanges } from "./KpiChanges";
 import { KpiCompare } from "./KpiCompare";
 import { KpiTrend } from "./KpiTrend";
-import { calendarDay, count, dayName } from "./days";
+import { calendarDay, dayName } from "./days";
 import { cadence, kpiToday, periodName, periodText, reached, timeLeft } from "./kpi-model";
 
 type Observation = KpiGoalReview["observations"][number];

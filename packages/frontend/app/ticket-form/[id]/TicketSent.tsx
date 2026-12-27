@@ -1,4 +1,5 @@
 "use client";
+import { count } from "@mokara/shared/format";
 import { useState } from "react";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { LineIcon } from "@/components/LineIcon";
@@ -37,7 +38,7 @@ export function TicketSent({
     );
     if (ok) setCopied(true);
   };
-  const files = `${remaining} ${remaining === 1 ? "file" : "files"}`;
+  const files = count(remaining, "file");
   return (
     <div role="status">
       <TicketBand

@@ -1,4 +1,5 @@
 "use client";
+import { count } from "@mokara/shared/format";
 import { useCallback, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ErrorBanner } from "@/components/ErrorBanner";
@@ -230,7 +231,7 @@ export function SupportWorkspace({ teamId }: { teamId: string }) {
             <span>
               {tab === "websites" &&
                 (limit === null
-                  ? `${overview.usage.sites} ${overview.usage.sites === 1 ? "website" : "websites"}`
+                  ? count(overview.usage.sites, "website")
                   : `${overview.usage.sites} of ${limit} websites`)}
             </span>
             <SupportMeter usage={overview.usage} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { count } from "@mokara/shared/format";
 import { useState } from "react";
 import { MCP_TOOL_GROUPS, type McpToolGroup } from "@/lib/mcp-tools";
 
@@ -50,11 +51,7 @@ export function AgentTools() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <output>
-          {found.length === 0
-            ? "No tools match"
-            : `${found.length} ${found.length === 1 ? "tool" : "tools"}`}
-        </output>
+        <output>{found.length === 0 ? "No tools match" : count(found.length, "tool")}</output>
       </div>
       <div className="site-cats" role="group" aria-label="Tool groups">
         {[null, ...NAMES].map((name) => (

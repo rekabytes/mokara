@@ -3,16 +3,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { ReadFailed } from "@/components/ReadFailed";
 import type { BillingInfo, TeamWithRole } from "@/lib/api";
-import {
-  FREE_PLAN,
-  FREE_YEAR_MONTHS,
-  planName,
-  priceText,
-  TRIAL_DAYS,
-  TRIAL_TEXT,
-  type BillingInterval,
-  type PlanChoice,
-} from "@mokara/shared/plans";
+import { INTERVAL_LABELS, planOffer } from "@mokara/shared/plan-offer";
+import { FREE_PLAN, planName, type PlanChoice } from "@mokara/shared/plans";
 import {
   capBytes,
   capNum,
@@ -146,11 +138,6 @@ export function PlanTab({
   );
 }
 
-const INTERVALS: Record<BillingInterval, string> = {
-  monthly: "Monthly",
-  yearly: `Yearly, ${FREE_YEAR_MONTHS} months free`,
-};
-
 function PlanPicker({
   billing,
   start,
@@ -166,11 +153,12 @@ function PlanPicker({
   const [choice, setChoice] = useState(
     choices[0] && start ? pickChoice(choices, choices[0], start) : choices[0]
   );
+  const [today] = useState(() => new Date());
   if (!choice) return null;
   const plans = [...new Set(choices.map((c) => c.plan))];
   const intervals = [...new Set(choices.map((c) => c.interval))];
   const name = planName(choice.plan);
-  const trial = billing.trial === "available";
+  const offer = planOffer(choice, billing.trial === "available", today);
   const rows = planRows(billing.plans, choice.plan);
   return (
     <section className="plan-up" aria-label="Upgrade">
@@ -199,7 +187,7 @@ function PlanPicker({
                   aria-pressed={choice.interval === interval}
                   onClick={() => setChoice(pickChoice(choices, choice, { interval }))}
                 >
-                  {INTERVALS[interval]}
+                  {INTERVAL_LABELS[interval]}
                 </button>
               ))}
             </div>
@@ -208,13 +196,10 @@ function PlanPicker({
       )}
       <div aria-live="polite">
         <h2>
-          {name}, {trial ? TRIAL_TEXT : priceText(choice)}
+          {offer.name}
+          {offer.free && `, ${offer.free}`}
         </h2>
-        <p>
-          {trial
-            ? `$0 today, then ${priceText(choice)}. Cancel in the first ${TRIAL_DAYS} days and you pay nothing.`
-            : "Cancel whenever you like."}
-        </p>
+        <p>{offer.detail}</p>
       </div>
       <button
         type="button"
@@ -222,7 +207,7 @@ function PlanPicker({
         disabled={busy}
         onClick={() => void onUpgrade(choice)}
       >
-        {busy ? "Opening…" : trial ? `Start ${TRIAL_TEXT}` : `Upgrade to ${name}`}
+        {busy ? "Opening…" : offer.action}
       </button>
       {rows.length > 0 && (
         <table>

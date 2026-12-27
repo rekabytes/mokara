@@ -1,5 +1,5 @@
 "use client";
-import { bytesText } from "@mokara/shared/format";
+import { bytesText, clockText, recentDay } from "@mokara/shared/format";
 import { TEXT } from "@mokara/shared/limits";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ErrorBanner } from "@/components/ErrorBanner";
@@ -7,7 +7,7 @@ import { LineIcon } from "@/components/LineIcon";
 import { TicketBand, TicketCard } from "@/components/support/TicketCard";
 import { useAsyncError } from "@/hooks/useAsyncError";
 import { api } from "@/lib/api";
-import { supportClock, supportConversation, supportDay, supportInitial } from "@/lib/support-model";
+import { supportConversation, supportInitial } from "@/lib/support-model";
 import type { SupportPublicDetail } from "@/lib/support-types";
 import { ticketProgress } from "./ticket-progress";
 
@@ -182,18 +182,18 @@ function CustomerTicket({ id, token }: { id: string; token: string }) {
             </div>
           </div>
           {talk.map((message, index) => {
-            const day = supportDay(message.created_at);
+            const day = recentDay(message.created_at);
             const before = talk[index - 1];
             const mine = message.from_customer;
             return (
               <div key={message.id}>
-                {(!before || supportDay(before.created_at) !== day) && (
+                {(!before || recentDay(before.created_at) !== day) && (
                   <p className="ct-day">{day}</p>
                 )}
                 <article className="ct-bubble" data-mine={mine || undefined}>
                   <header>
                     {mine ? "You" : message.author}
-                    <time dateTime={message.created_at}>{supportClock(message.created_at)}</time>
+                    <time dateTime={message.created_at}>{clockText(message.created_at)}</time>
                   </header>
                   {!mine && <i aria-hidden="true">{supportInitial(message.author)}</i>}
                   <div>{message.body}</div>
@@ -257,7 +257,7 @@ function CustomerTicket({ id, token }: { id: string; token: string }) {
             <dd className="is-code">{ticket.reference}</dd>
             <dt>Sent</dt>
             <dd>
-              {supportDay(ticket.created_at)}, {supportClock(ticket.created_at)}
+              {recentDay(ticket.created_at)}, {clockText(ticket.created_at)}
             </dd>
           </dl>
           {data.attachments.length > 0 && (

@@ -1,4 +1,5 @@
 "use client";
+import { timeAgo } from "@mokara/shared/format";
 import type { SocialProvider } from "@mokara/shared/options";
 import { DAYS } from "@mokara/shared/limits";
 import { useState } from "react";
@@ -14,7 +15,6 @@ import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { PasswordDialog } from "./PasswordDialog";
 import { Section } from "./Section";
-import { ago } from "./settings-model";
 import type { useSettingsDevices } from "./use-settings-devices";
 
 const PROVIDERS = [
@@ -70,7 +70,7 @@ export function SignInTab({ devices }: { devices: ReturnType<typeof useSettingsD
                       {device.current ? (
                         <span className="settings-here">This device</span>
                       ) : (
-                        `Last used ${ago(device.last_seen_at)}`
+                        `Last used ${timeAgo(device.last_seen_at)}`
                       )}
                     </small>
                   </span>

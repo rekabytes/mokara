@@ -1,3 +1,4 @@
+import { count } from "@mokara/shared/format";
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { isUniqueViolation } from "../lib/db-error.ts";
@@ -206,7 +207,7 @@ authRoutes.post("/password", authRequired, validate("json", changePasswordSchema
       return c.json(
         {
           error: "auth_rate_limited",
-          message: `Too many password change attempts. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`,
+          message: `Too many password change attempts. Try again in ${count(minutes, "minute")}.`,
         },
         429
       );

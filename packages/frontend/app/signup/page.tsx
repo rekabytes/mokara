@@ -6,7 +6,7 @@ import { authReturnPath } from "@/lib/auth-return-path";
 import { startChoice } from "@/lib/plan-choice";
 import { TEXT } from "@mokara/shared/limits";
 import { newPasswordError, PASSWORD_MIN_CHARACTERS } from "@mokara/shared/passwords";
-import { priceText, TRIAL_DAYS } from "@mokara/shared/plans";
+import { planOffer } from "@mokara/shared/plan-offer";
 import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { manualError } from "@/lib/errors";
@@ -30,6 +30,8 @@ export default function SignupPage() {
 function SignupForm() {
   const search = useSearchParams();
   const start = startChoice(search.get("from"));
+  const [today] = useState(() => new Date());
+  const offer = start && planOffer(start, true, today);
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
@@ -91,12 +93,12 @@ function SignupForm() {
     <AuthLayout
       mode="signup"
       title={step.open ? "Choose a username" : "Create your account"}
-      start={start}
+      offer={offer}
       description={
         step.open
           ? "It’s how teammates find you."
-          : start
-            ? `Next, you’ll add a card on Stripe. $0 today, then ${priceText(start)} after ${TRIAL_DAYS} days.`
+          : offer
+            ? offer.next
             : "Choose how you want to sign up."
       }
       back={

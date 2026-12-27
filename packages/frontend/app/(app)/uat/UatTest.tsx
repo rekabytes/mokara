@@ -1,4 +1,5 @@
 "use client";
+import { timeAgo } from "@mokara/shared/format";
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { AnimatePresence } from "framer-motion";
 import { LineIcon } from "@/components/LineIcon";
@@ -20,7 +21,6 @@ import {
   runTitle,
   stepViews,
   STEP_WORDS,
-  timeAgo,
   type StepView,
 } from "./uat-model";
 

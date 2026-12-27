@@ -1,3 +1,4 @@
+import { count } from "@mokara/shared/format";
 import type {
   UatFlowDetail,
   UatFlowSummary,
@@ -56,22 +57,6 @@ export function host(url: string) {
   }
 }
 
-const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-
-export function timeAgo(iso: string, now = Date.now()) {
-  const seconds = Math.round((new Date(iso).getTime() - now) / 1000);
-  const units: [Intl.RelativeTimeFormatUnit, number][] = [
-    ["day", 86_400],
-    ["hour", 3_600],
-    ["minute", 60],
-  ];
-  for (const [unit, size] of units)
-    if (Math.abs(seconds) >= size)
-      return capital(relative.format(Math.round(seconds / size), unit));
-  return "Just now";
-}
-
 /** The step the agent is on, going by how many it has reported. */
 const currentStep = (run: UatRunSummary) =>
   Math.min(
@@ -100,8 +85,6 @@ export function runTitle(run: UatRunSummary) {
     ? `${word} before any step was reported`
     : `${word} at step ${run.failed_step} of ${last}`;
 }
-
-export const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export type StepState =
   | UatStepStatus

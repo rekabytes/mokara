@@ -1,3 +1,4 @@
+import { count, shortDay } from "@mokara/shared/format";
 import type { Task } from "@/lib/api";
 
 /** A due date is a calendar day. Read the date part only: the API returns it
@@ -27,17 +28,13 @@ export function isThisWeek(iso: string): boolean {
  * late they are. A finished or canceled task is never late. */
 export function dueText(iso: string, closed: boolean): { text: string; late: boolean } {
   const days = daysFromToday(iso);
-  if (closed) return { text: formatDate(iso), late: false };
-  if (days < 0) return { text: `${-days} day${days === -1 ? "" : "s"} late`, late: true };
+  if (closed) return { text: shortDay(dueDay(iso)), late: false };
+  if (days < 0) return { text: `${count(-days, "day")} late`, late: true };
   if (days === 0) return { text: "Today", late: false };
   if (days === 1) return { text: "Tomorrow", late: false };
-  return { text: formatDate(iso), late: false };
+  return { text: shortDay(dueDay(iso)), late: false };
 }
 
 export function isClosed(task: Pick<Task, "status">): boolean {
   return task.status === "done" || task.status === "canceled";
-}
-
-export function formatDate(iso: string): string {
-  return dueDay(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }

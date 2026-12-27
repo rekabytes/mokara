@@ -1,4 +1,6 @@
 "use client";
+import { TASK_STATUS_LABELS } from "@mokara/shared/options";
+import { count } from "@mokara/shared/format";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { LineIcon } from "@/components/LineIcon";
@@ -6,12 +8,11 @@ import { MenuAction, PropertyMenu } from "@/components/PropertyMenu";
 import { PanelContent } from "@/components/SidePanel";
 import { StatusMark } from "@/components/StatusMark";
 import type { KpiProgress } from "@/lib/api";
-import { count } from "./days";
 
 const COUNTS = [
-  { status: "done", label: "Done", worth: "Counts in full" },
-  { status: "in_progress", label: "In progress", worth: "Counts half" },
-  { status: "todo", label: "To do", worth: "Doesn’t count yet" },
+  { status: "done", worth: "Counts in full" },
+  { status: "in_progress", worth: "Counts half" },
+  { status: "todo", worth: "Doesn’t count yet" },
 ] as const;
 
 export function TaskKpiPanel({
@@ -91,7 +92,7 @@ export function TaskKpiPanel({
           {COUNTS.map((row) => (
             <li key={row.status}>
               <StatusMark status={row.status} />
-              {row.label}
+              {TASK_STATUS_LABELS[row.status]}
               <b>{row.worth}</b>
             </li>
           ))}

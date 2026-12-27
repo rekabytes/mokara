@@ -89,9 +89,9 @@ projectRoutes.patch("/projects/:id", validate("json", updateProjectSchema), asyn
   if (!role) {
     return c.json({ error: "forbidden", message: "not a member of this team" }, 403);
   }
-  // Creator or team leader may edit; scope never changes after creation.
+  // Creator or owner may edit; scope never changes after creation.
   if (p.ownerId !== userId && role !== "owner") {
-    return c.json({ error: "forbidden", message: "only the creator or leader can edit this" }, 403);
+    return c.json({ error: "forbidden", message: "only the creator or owner can edit this" }, 403);
   }
 
   const patch = c.req.valid("json");
@@ -116,7 +116,7 @@ projectRoutes.delete("/projects/:id", async (c) => {
   }
   if (p.ownerId !== userId && role !== "owner") {
     return c.json(
-      { error: "forbidden", message: "only the creator or leader can delete this" },
+      { error: "forbidden", message: "only the creator or owner can delete this" },
       403
     );
   }

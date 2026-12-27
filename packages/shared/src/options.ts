@@ -5,9 +5,22 @@
 export const TASK_STATUSES = ["todo", "in_progress", "done", "canceled"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
+/** What people read for each status, on every page. */
+export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
+  todo: "Todo",
+  in_progress: "In progress",
+  done: "Done",
+  canceled: "Canceled",
+};
+
 /** Tasks and support tickets share these. */
 export const PRIORITIES = ["low", "medium", "high"] as const;
 export type Priority = (typeof PRIORITIES)[number];
+export const PRIORITY_LABELS: Record<Priority, string> = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+};
 
 export const WORKSPACE_KINDS = ["workspace", "team"] as const;
 export type WorkspaceKind = (typeof WORKSPACE_KINDS)[number];
@@ -29,6 +42,12 @@ export type KpiMeasurement = (typeof KPI_MEASUREMENTS)[number];
 
 export const TICKET_STATUSES = ["open", "in_progress", "waiting", "resolved"] as const;
 export type TicketStatus = (typeof TICKET_STATUSES)[number];
+export const TICKET_STATUS_LABELS: Record<TicketStatus, string> = {
+  open: "Open",
+  in_progress: "In progress",
+  waiting: "Waiting for customer",
+  resolved: "Resolved",
+};
 export const TICKET_TYPES = ["Report a bug", "Request a feature", "Billing", "Other"] as const;
 export type TicketType = (typeof TICKET_TYPES)[number];
 
@@ -41,3 +60,7 @@ export type UatStepStatus = (typeof UAT_STEP_STATUSES)[number];
 
 export const IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"] as const;
 export const UPLOAD_TYPES = [...IMAGE_TYPES, "application/pdf"] as const;
+
+/** Shown as a picture. The rest are listed with a download link. */
+export const isImage = (file: { content_type: string }): boolean =>
+  file.content_type.startsWith("image/");

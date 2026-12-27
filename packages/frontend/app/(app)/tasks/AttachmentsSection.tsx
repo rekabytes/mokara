@@ -1,11 +1,11 @@
 "use client";
 
+import { isImage } from "@mokara/shared/options";
 import { bytesText } from "@mokara/shared/format";
 import { LineIcon } from "@/components/LineIcon";
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { restoreRemovedItems } from "./optimistic-list";
 
-import { isImage } from "./task-format";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { useAsyncError } from "@/hooks/useAsyncError";
 import { api, type Attachment, type User } from "@/lib/api";

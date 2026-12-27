@@ -1,8 +1,8 @@
 // What a plan includes, in words. The pricing cards, the comparison table, the
 // Plan tab, the sign-up page and the guides all get their rows here, so the same
 // plan always reads the same. The numbers are in @mokara/shared/plans.
-import { bytesText, countText } from "@mokara/shared/format";
-import { FREE_PLAN, planInfo, type PlanId } from "@mokara/shared/plans";
+import { bytesText, count, countText } from "@mokara/shared/format";
+import { FREE_PLAN, planCaps as limitCaps, planInfo, type PlanId } from "@mokara/shared/plans";
 import type { PlanCaps } from "./api-types";
 
 /** Under the first button on the home and product pages. */
@@ -12,18 +12,7 @@ export const FREE_NOTE = `Free for up to ${FREE_PLAN.limits.members} people per 
 export type PlanFact = [label: string, value: string | boolean];
 
 /** A plan's own limits, in the shape the server sends them. */
-export function planCaps(plan: PlanId): PlanCaps {
-  const { limits } = planInfo(plan);
-  return {
-    members: limits.members,
-    teams: limits.teams,
-    storage_bytes: limits.storageBytes,
-    file_bytes: limits.maxFileBytes,
-    github_repositories: limits.githubRepositories,
-    support_sites: limits.supportSites,
-    support_tickets: limits.supportTickets,
-  };
-}
+export const planCaps = (plan: PlanId): PlanCaps => limitCaps(planInfo(plan).limits, (cap) => cap);
 
 // Null means no limit, and a missing one comes from a server too old to say it.
 const orNoLimit = (cap: number | null, words: (cap: number) => string) =>
@@ -41,10 +30,7 @@ export function planFacts(plan: string, caps: PlanCaps): PlanFact[] {
         peoplePer === "workspace" ? `${cap} per workspace` : `${cap} in total`
       ),
     ],
-    [
-      "Workspaces",
-      orNoLimit(caps.teams, (cap) => `Personal + ${cap} ${cap === 1 ? "team" : "teams"}`),
-    ],
+    ["Workspaces", orNoLimit(caps.teams, (cap) => `Personal + ${count(cap, "team")}`)],
     ["Storage", orNoLimit(caps.storage_bytes, bytesText)],
     ["Largest file", orNoLimit(caps.file_bytes, bytesText)],
     ...optional("Active GitHub repositories", caps.github_repositories),

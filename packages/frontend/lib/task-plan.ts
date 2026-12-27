@@ -1,8 +1,7 @@
-import { sizeOf } from "@mokara/shared/task-sizes";
+import { count, weekdayText } from "@mokara/shared/format";
+import { moveWorkdays, sizeOf, suggestedDue as dueAfter } from "@mokara/shared/task-sizes";
 import { dueDay } from "@/lib/due-date";
 
-// The suggested due date is a size's working days after the start. The backend's
-// lib/task-plan.ts does the same sum for agents, and a test keeps the two in step.
 export function toIso(day: Date): string {
   const month = String(day.getMonth() + 1).padStart(2, "0");
   return `${day.getFullYear()}-${month}-${String(day.getDate()).padStart(2, "0")}`;
@@ -11,29 +10,19 @@ export const todayIso = () => toIso(new Date());
 
 const isWorkday = (day: Date) => day.getDay() % 6 !== 0;
 
-function moveWorkdays(iso: string, count: number): string {
-  const day = dueDay(iso);
-  for (let left = Math.abs(count); left > 0;) {
-    day.setDate(day.getDate() + Math.sign(count));
-    if (isWorkday(day)) left--;
-  }
-  return toIso(day);
-}
-
 function workdaysBetween(from: string, to: string): number {
   const day = dueDay(from);
   const end = dueDay(to);
-  let count = 0;
+  let days = 0;
   while (day < end) {
     day.setDate(day.getDate() + 1);
-    if (isWorkday(day)) count++;
+    if (isWorkday(day)) days++;
   }
-  return count;
+  return days;
 }
 
-export function suggestedDue(size: number, start: string | null): string {
-  return moveWorkdays(start ?? todayIso(), sizeOf(size)?.workdays ?? 0);
-}
+export const suggestedDue = (size: number, start: string | null): string =>
+  dueAfter(size, start ?? todayIso());
 
 /** The last day the work can begin and still make its deadline: suggestedDue in reverse. */
 export function latestStart(size: number, due: string): string {
@@ -62,16 +51,12 @@ export function planProblem({
   const days = workdaysBetween(start, due);
   if (days >= entry.workdays) return null;
   return {
-    text: `${days} working day${days === 1 ? "" : "s"} from start to due date, for ${entry.label.toLowerCase()} of work.`,
+    text: `${count(days, "working day")} from start to due date, for ${entry.label.toLowerCase()} of work.`,
     due: better,
   };
 }
 
 /** "Tue, Jan 5" */
 export function longDate(iso: string): string {
-  return dueDay(iso).toLocaleDateString(undefined, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
+  return weekdayText(dueDay(iso));
 }

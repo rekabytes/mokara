@@ -97,7 +97,7 @@ export function useSettingsBilling({ run, clearError, containers, start }: Optio
     planChoices(billing.purchase_options).length > 0;
 
   // Someone who picked a plan before signing up goes straight on to checkout, once.
-  // Without a free month they stay here and see the price first.
+  // Someone who has had a paid plan before stays here and sees the price first.
   const picked = useRef(start);
   useEffect(() => {
     const choice = picked.current;

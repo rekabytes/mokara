@@ -1,3 +1,4 @@
+import { TASK_STATUS_LABELS } from "@mokara/shared/options";
 import { z } from "zod";
 export const executionStates = [
   "claimed",
@@ -61,9 +62,9 @@ export const executionLabels: Record<AgentExecution["state"], string> = {
   claimed: "Claimed",
   running: "Running",
   cancel_requested: "Cancellation requested",
-  finished: "Finished",
+  finished: TASK_STATUS_LABELS.done,
   failed: "Failed",
-  cancelled: "Cancelled",
+  cancelled: TASK_STATUS_LABELS.canceled,
   unknown: "Outcome unknown",
   abandoned: "Recovered",
 };

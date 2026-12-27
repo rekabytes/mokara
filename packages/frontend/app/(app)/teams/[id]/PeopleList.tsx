@@ -1,7 +1,8 @@
+import { count, shortDay } from "@mokara/shared/format";
 import { Avatar } from "@/components/Avatar";
 import { LineIcon } from "@/components/LineIcon";
 import type { Task, TeamDetail } from "@/lib/api";
-import { count, lateCount, personName, shortDay, type Member } from "./team-model";
+import { lateCount, personName, type Member } from "./team-model";
 
 export function PeopleList({
   members,

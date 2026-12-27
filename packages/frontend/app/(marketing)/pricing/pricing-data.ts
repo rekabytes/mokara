@@ -12,15 +12,13 @@ import { bytesText, inWords } from "@mokara/shared/format";
 import { COUNTS, FILES } from "@mokara/shared/limits";
 import {
   FREE_PLAN,
-  FREE_YEAR_MONTHS,
   paidPlanNames,
   planInfo,
   planName,
   PLANS,
-  TRIAL_DAYS,
-  YEAR_COSTS_MONTHS,
   type PlanId,
 } from "@mokara/shared/plans";
+import { PRICING_OFFER } from "@mokara/shared/plan-offer";
 
 // Display-only estimate, manually maintained; never used by Stripe checkout.
 // BNM USD/MYR display, 14 October 2026: https://www.bnm.gov.my/exchange-rates
@@ -120,10 +118,7 @@ export const PRICING_QUESTIONS: SiteQuestion[] = [
     answer:
       "No. It’s on every plan, with no limit on websites, tests or runs. Your agent runs the tests in its own browser, and the screenshots count toward your storage. When storage is full, new screenshots can’t be saved until you free some space or upgrade.",
   },
-  {
-    question: "How does the free month work?",
-    answer: `Choose ${paidOr} and add a card. You pay nothing for ${TRIAL_DAYS} days, then Stripe charges the plan’s price. If you cancel before the ${TRIAL_DAYS} days are over, you pay nothing and your account moves to Free. Each account gets one free month.`,
-  },
+  PRICING_OFFER.monthlyQuestion,
   {
     question: "Can I cancel whenever I want?",
     answer:
@@ -146,8 +141,5 @@ export const PRICING_QUESTIONS: SiteQuestion[] = [
     answer:
       "Not by themselves. Existing accounts keep their per-workspace limits, including through renewals. You move to the shared limit when you buy a new subscription or switch to another paid plan, and nobody is removed if you’re over it.",
   },
-  {
-    question: "Can I pay yearly?",
-    answer: `Yes, for ${paidPlanNames("and")}. A year costs the same as ${inWords(YEAR_COSTS_MONTHS)} months, so ${inWords(FREE_YEAR_MONTHS)} months are free. You can choose yearly here or in Settings.`,
-  },
+  PRICING_OFFER.yearlyQuestion,
 ];

@@ -7,7 +7,7 @@
 // must read ONE instance of `containerMembersAtom` — if a future split ever
 // re-declared it, the drawer's and the create-modal's assignee lists would
 // become two disconnected stores and drift apart with no error anywhere.
-import { PRIORITIES } from "@mokara/shared/options";
+import { PRIORITIES, TASK_STATUS_LABELS, TASK_STATUSES } from "@mokara/shared/options";
 import { atom } from "jotai";
 import type { TaskPriority, TaskStatus, TeamMember } from "@/lib/api";
 import type { GroupId, TaskFilter, TaskSort } from "./task-view";
@@ -21,7 +21,7 @@ export const FILTERS: { id: TaskFilter; label: string }[] = [
   { id: "active", label: "Active" },
   { id: "today", label: "Today" },
   { id: "week", label: "This week" },
-  { id: "done", label: "Done" },
+  { id: "done", label: TASK_STATUS_LABELS.done },
 ];
 
 export const SORTS: { id: TaskSort; label: string }[] = [
@@ -31,12 +31,10 @@ export const SORTS: { id: TaskSort; label: string }[] = [
   { id: "due", label: "Due date" },
 ];
 
-export const GROUPS: { id: GroupId; name: string }[] = [
-  { id: "todo", name: "Todo" },
-  { id: "in_progress", name: "In progress" },
-  { id: "done", name: "Done" },
-  { id: "canceled", name: "Canceled" },
-];
+export const GROUPS: { id: GroupId; name: string }[] = TASK_STATUSES.map((id) => ({
+  id,
+  name: TASK_STATUS_LABELS[id],
+}));
 
 // Derived from the data the page already has, so the dropdowns and the sort
 // loops can list statuses/priorities without re-declaring (and re-casting) the
@@ -46,16 +44,3 @@ export const STATUS_IDS: TaskStatus[] = GROUP_IDS;
 export const PRIORITY_IDS = PRIORITIES.toReversed();
 
 export const PRIORITY_RANK: Record<TaskPriority, number> = { high: 0, medium: 1, low: 2 };
-
-export const PRIORITY_LABEL: Record<TaskPriority, string> = {
-  high: "High",
-  medium: "Medium",
-  low: "Low",
-};
-
-export const STATUS_LABEL: Record<TaskStatus, string> = {
-  todo: "Todo",
-  in_progress: "In progress",
-  done: "Done",
-  canceled: "Canceled",
-};

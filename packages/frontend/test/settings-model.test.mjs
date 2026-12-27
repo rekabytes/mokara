@@ -7,7 +7,7 @@ import {
   repositoryStatus,
   switchedIds,
 } from "../app/(app)/settings/repositories.ts";
-import { ago, landing, operationName, tabFromHash } from "../app/(app)/settings/settings-model.ts";
+import { landing, operationName, tabFromHash } from "../app/(app)/settings/settings-model.ts";
 import {
   capBytes,
   isUnlimited,
@@ -17,7 +17,7 @@ import {
   planNote,
   planRows,
 } from "../app/(app)/settings/billing-copy.ts";
-import { priceText } from "@mokara/shared/plans";
+import { priceText } from "@mokara/shared/plan-offer";
 import { COMPARISON, PLAN_CARDS } from "../app/(marketing)/pricing/pricing-data.ts";
 import { planCaps } from "../lib/plan-facts.ts";
 import { signupToStart, startChoice, startPath } from "../lib/plan-choice.ts";
@@ -82,13 +82,9 @@ test("a return from GitHub, sign-in or payment opens its own tab and says how it
   assert.equal(tabFromHash("#nothing"), null);
 });
 
-test("agent history reads as words and times read in full", () => {
+test("agent history reads as words", () => {
   assert.equal(operationName("publish_task_to_github"), "Publish task to GitHub");
   assert.equal(operationName("record_uat_step"), "Record UAT step");
-  const now = Date.parse("2026-12-23T12:00:00Z");
-  assert.equal(ago("2026-12-23T11:59:30Z", now), "just now");
-  assert.equal(ago("2026-12-23T10:59:00Z", now), "1 hour ago");
-  assert.equal(ago("2026-12-19T12:00:00Z", now), "4 days ago");
 });
 
 const GB = 1024 ** 3;

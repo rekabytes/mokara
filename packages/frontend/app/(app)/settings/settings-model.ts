@@ -62,30 +62,6 @@ export function shownName(user: Pick<SessionUser, "display_name" | "username"> |
   return user?.display_name?.trim() || user?.username || "";
 }
 
-export function fullDay(iso: string) {
-  return new Date(iso).toLocaleDateString("en", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-export function shortDay(iso: string) {
-  return new Date(iso).toLocaleDateString("en", { month: "short", day: "numeric" });
-}
-
-export function monthOf(iso: string) {
-  return new Date(iso).toLocaleDateString("en", { month: "long", year: "numeric" });
-}
-
-export function ago(iso: string, now = Date.now()) {
-  const seconds = Math.max(0, (now - Date.parse(iso)) / 1000);
-  const [size, unit] =
-    seconds >= 86_400 ? [86_400, "day"] : seconds >= 3_600 ? [3_600, "hour"] : [60, "minute"];
-  const value = Math.floor(seconds / (size as number));
-  return value === 0 ? "just now" : `${value} ${unit}${value === 1 ? "" : "s"} ago`;
-}
-
 export function accessText(connection: Pick<McpConnection, "access">) {
   return connection.access === "write" ? "Can make changes" : "Read only";
 }

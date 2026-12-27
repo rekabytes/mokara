@@ -1,5 +1,6 @@
 "use client";
 
+import { TASK_STATUS_LABELS } from "@mokara/shared/options";
 import type { CSSProperties } from "react";
 import { Group } from "@/components/site/SiteApp";
 import { SiteIcon } from "@/components/site/SiteIcons";
@@ -41,7 +42,7 @@ const GROUPS: { title: string; rows: Row[] }[] = [
     ],
   },
   {
-    title: "In progress",
+    title: TASK_STATUS_LABELS.in_progress,
     rows: [
       { name: "Audit design tokens", size: 3, planned: 17, started: 18, due: 23, short: true },
       { name: "Review the welcome screen", size: 1, planned: 20, started: 21, due: 24 },
@@ -57,14 +58,14 @@ const GROUPS: { title: string; rows: Row[] }[] = [
     ],
   },
   {
-    title: "Not started",
+    title: TASK_STATUS_LABELS.todo,
     rows: [
       { name: "Set up crash reporting", size: 3, planned: 25, due: 28, short: true },
       { name: "Write onboarding emails", size: 2, planned: 28, due: 31 },
     ],
   },
   {
-    title: "Finished",
+    title: TASK_STATUS_LABELS.done,
     rows: [
       {
         name: "Update pricing page copy",
@@ -98,10 +99,10 @@ function barsOf({ planned, started, due, finished }: Row) {
 }
 
 const KEY = [
-  ["active", "In progress"],
+  ["active", TASK_STATUS_LABELS.in_progress],
   ["planned", "Planned"],
   ["late", "Late"],
-  ["done", "Finished"],
+  ["done", TASK_STATUS_LABELS.done],
   ["due", "Deadline"],
   ["moved", "Earlier deadline"],
 ] as const;
@@ -197,7 +198,7 @@ function FullTimeline() {
                     <Status value={statusOf(row)} />
                     <b>{row.name}</b>
                     <small aria-hidden="true">{row.size}</small>
-                    <span className="sr-only">{`, ${inWords(row)}`}</span>
+                    <span className="sr-only">{`, ${statusText(row)}`}</span>
                   </span>
                   <Track row={row} />
                 </div>
@@ -224,12 +225,12 @@ function Track({ row }: { row: Row }) {
           <SiteIcon name="tick" size={12} weight={3.4} />
         </i>
       )}
-      {isLate(row) && <small style={at(TODAY + 1)}>{inWords(row)}</small>}
+      {isLate(row) && <small style={at(TODAY + 1)}>{statusText(row)}</small>}
     </span>
   );
 }
 
-function inWords(row: Row) {
+function statusText(row: Row) {
   if (row.finished !== undefined) return `Done Dec ${row.finished}`;
   if (row.due < TODAY) return `${TODAY - row.due} day late`;
   return row.due === TODAY ? "Due today" : `Due Dec ${row.due}`;
@@ -268,7 +269,7 @@ function ShortTimeline() {
                   <div>
                     <Status value={statusOf(row)} />
                     <b>{row.name}</b>
-                    <span data-late={isLate(row) || undefined}>{inWords(row)}</span>
+                    <span data-late={isLate(row) || undefined}>{statusText(row)}</span>
                   </div>
                   <div className="plan-lane" aria-hidden="true">
                     {barsOf(row).map(({ kind, from, to }) => (

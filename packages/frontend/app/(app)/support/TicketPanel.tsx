@@ -11,11 +11,16 @@ import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { api, type TeamMember } from "@/lib/api";
 import { supportConversation, supportInitial } from "@/lib/support-model";
 import type { SupportDetail, SupportTicket } from "@/lib/support-types";
-import { PRIORITIES, TICKET_STATUSES } from "@mokara/shared/options";
+import {
+  PRIORITIES,
+  PRIORITY_LABELS,
+  TICKET_STATUS_LABELS,
+  TICKET_STATUSES,
+} from "@mokara/shared/options";
 import { TicketComposer } from "./TicketComposer";
 import { TicketMessage } from "./TicketMessage";
 import { TicketTask } from "./TicketTask";
-import { PRIORITY_LABEL, STATUS_LABEL, STATUS_MARK } from "./ticket-model";
+import { STATUS_MARK } from "./ticket-model";
 import { usePanelEscape } from "@/hooks/use-panel-escape";
 
 type Change = Partial<Pick<SupportTicket, "status" | "priority" | "assignee_id">>;
@@ -189,7 +194,7 @@ export function TicketPanel({
               value={
                 <>
                   <StatusMark status={STATUS_MARK[ticket.status]} />
-                  <span>{STATUS_LABEL[ticket.status]}</span>
+                  <span>{TICKET_STATUS_LABELS[ticket.status]}</span>
                 </>
               }
             >
@@ -200,7 +205,7 @@ export function TicketPanel({
                   icon={<StatusMark status={STATUS_MARK[status]} />}
                   onClick={() => void patch({ status })}
                 >
-                  {STATUS_LABEL[status]}
+                  {TICKET_STATUS_LABELS[status]}
                 </MenuItem>
               ))}
             </PropertyMenu>
@@ -214,7 +219,7 @@ export function TicketPanel({
               value={
                 <>
                   <PriorityBars priority={ticket.priority} />
-                  <span>{PRIORITY_LABEL[ticket.priority]}</span>
+                  <span>{PRIORITY_LABELS[ticket.priority]}</span>
                 </>
               }
             >
@@ -225,7 +230,7 @@ export function TicketPanel({
                   icon={<PriorityBars priority={priority} />}
                   onClick={() => void patch({ priority })}
                 >
-                  {PRIORITY_LABEL[priority]}
+                  {PRIORITY_LABELS[priority]}
                 </MenuItem>
               ))}
             </PropertyMenu>

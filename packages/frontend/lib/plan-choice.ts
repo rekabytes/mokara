@@ -2,7 +2,7 @@
 // checkout. The plans and their prices are in @mokara/shared/plans.
 import { BILLING_INTERVALS, isPaidPlan, type PlanChoice } from "@mokara/shared/plans";
 
-/** Settings opens checkout from here when the free month is still available. */
+/** Settings opens checkout from here for an account's first paid plan. */
 export function startPath({ plan, interval }: PlanChoice): string {
   return `/settings?start=${plan}-${interval}`;
 }

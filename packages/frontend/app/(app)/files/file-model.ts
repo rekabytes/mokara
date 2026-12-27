@@ -1,7 +1,7 @@
 import { bytesText } from "@mokara/shared/format";
 import { MiB } from "@mokara/shared/limits";
 import { UPLOAD_TYPES } from "@mokara/shared/options";
-import type { FileQuery, WorkspaceFile, WorkspaceFolder } from "@/lib/api-types";
+import type { FileQuery, WorkspaceFolder } from "@/lib/api-types";
 export type FileItem = {
   kind: "files" | "folders";
   id: string;
@@ -20,26 +20,12 @@ export const ACCEPTED: readonly string[] = UPLOAD_TYPES;
 /** There is no small version of an image, so the list draws only light ones. */
 export const THUMBNAIL_BYTES = 3 * MiB;
 
-export function isImage(file: Pick<WorkspaceFile, "content_type">) {
-  return file.content_type.startsWith("image/");
-}
 /** Why a chosen file can't be uploaded, before any of it is sent. */
 export function uploadProblem(file: Pick<File, "size" | "type">, limit: number | null) {
   if (file.type && !ACCEPTED.includes(file.type)) return "Only images and PDFs can be added.";
   if (limit !== null && file.size > limit)
     return `This file is ${bytesText(file.size)}. The limit is ${bytesText(limit)} per file.`;
   return null;
-}
-export function count(n: number, word: string) {
-  return `${n} ${word}${n === 1 ? "" : "s"}`;
-}
-export function shortDate(iso: string) {
-  const day = new Date(iso);
-  return day.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    ...(day.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }),
-  });
 }
 export function breadcrumbs(folders: WorkspaceFolder[], id: string | null) {
   const result: WorkspaceFolder[] = [],

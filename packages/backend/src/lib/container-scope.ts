@@ -32,7 +32,7 @@ export async function guardContainerScope(
     return {
       status: 403,
       error: "owner_only",
-      message: `only the team leader can create team ${noun}s`,
+      message: `only the owner can create team ${noun}s`,
     };
   }
   return null;

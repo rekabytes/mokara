@@ -1,7 +1,8 @@
+import { count } from "@mokara/shared/format";
 import { MCP_TOOL_GROUPS } from "@/lib/mcp-tools";
 
 const heading = ({ title, tools }: (typeof MCP_TOOL_GROUPS)[number]) =>
-  `${title} · ${tools.length} ${(tools.length as number) === 1 ? "tool" : "tools"}`;
+  `${title} · ${count(tools.length, "tool")}`;
 
 export function ToolCatalog() {
   return MCP_TOOL_GROUPS.map((group) => (

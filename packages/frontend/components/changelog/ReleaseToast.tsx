@@ -1,5 +1,6 @@
 "use client";
 
+import { count } from "@mokara/shared/format";
 import { useEffect } from "react";
 import { LineIcon } from "@/components/LineIcon";
 import type { Release } from "@/lib/changelog";
@@ -24,11 +25,7 @@ export function ReleaseToast({
     <aside className="release-toast" aria-label="New Mokara update">
       <div>
         <b>{release.title}</b>
-        <p>
-          {more
-            ? `And ${more} more update${more === 1 ? "" : "s"} you haven't read.`
-            : release.summary}
-        </p>
+        <p>{more ? `And ${count(more, "more update")} you haven't read.` : release.summary}</p>
         <button type="button" className="app-button" aria-haspopup="dialog" onClick={onOpen}>
           See what&apos;s new
         </button>

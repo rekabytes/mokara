@@ -1,5 +1,7 @@
+import { TASK_STATUS_LABELS } from "@mokara/shared/options";
+import { count } from "@mokara/shared/format";
 import type { ProgressTask } from "@/lib/api";
-import { calendarDay, count, dayName, localDay } from "./days";
+import { calendarDay, dayName, localDay } from "./days";
 
 export type BarKind = "planned" | "active" | "done" | "late";
 /** `to` is the first day after the bar. */
@@ -58,9 +60,9 @@ export function lane(task: ProgressTask, today: number): Lane {
 
 export const GROUPS = [
   { id: "late", label: "Late" },
-  { id: "active", label: "In progress" },
-  { id: "todo", label: "Not started" },
-  { id: "done", label: "Finished" },
+  { id: "active", label: TASK_STATUS_LABELS.in_progress },
+  { id: "todo", label: TASK_STATUS_LABELS.todo },
+  { id: "done", label: TASK_STATUS_LABELS.done },
 ] as const;
 export type GroupId = (typeof GROUPS)[number]["id"];
 

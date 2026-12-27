@@ -395,7 +395,7 @@ githubRoutes.post("/tasks/:id/github-sync", async (c) => {
   });
   if (!task) return c.json({ error: "not_found", message: "Task not found" }, 404);
   if (!(await getTeamRole(c.get("userId"), task.teamId)))
-    return c.json({ error: "forbidden", message: "Not a member of this container" }, 403);
+    return c.json({ error: "forbidden", message: "Not a member of this workspace" }, 403);
   if (!task.githubIssueLink || task.githubIssueLink.status !== "linked")
     return c.json({ error: "github_issue_not_linked", message: "Task has no linked issue" }, 409);
   await prisma.$transaction(async (tx) => {

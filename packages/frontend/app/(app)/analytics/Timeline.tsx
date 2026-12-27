@@ -1,4 +1,6 @@
 "use client";
+import { TASK_STATUS_LABELS } from "@mokara/shared/options";
+import { count, monthName } from "@mokara/shared/format";
 import {
   useImperativeHandle,
   useLayoutEffect,
@@ -13,14 +15,13 @@ import { LineIcon } from "@/components/LineIcon";
 import { SizeBadge } from "@/components/SizeBadge";
 import { StatusMark } from "@/components/StatusMark";
 import type { ProgressTask } from "@/lib/api";
-import { count, dateOf, dayName } from "./days";
+import { dateOf, dayName } from "./days";
 import { axis, groupTasks, lane, type GroupId, type Lane } from "./timeline-model";
 
 export type TimelineHandle = { today: () => void; move: (days: number) => void };
 
 /** Finished work piles up, so it starts with the latest. */
 const FINISHED_SHOWN = 20;
-const month = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" });
 
 /** One bar per task on a shared calendar. Sizes live in analytics.css: `--day`
  * is one day's width, `--names` the column of titles. */
@@ -176,7 +177,7 @@ function Axis({ first, last, today }: { first: number; last: number; today: numb
         <div>
           {months.map(({ from, to }) => (
             <div key={from} style={{ left: at(from - first), width: at(to - from) }}>
-              <b>{month.format(dateOf(from))}</b>
+              <b>{monthName(dateOf(from), "short", "UTC")}</b>
             </div>
           ))}
           {mondays.map((day) => (
@@ -236,10 +237,10 @@ function Track({ item, first, last }: { item: Lane; first: number; last: number 
 }
 
 const KEY = [
-  { kind: "active", label: "In progress" },
+  { kind: "active", label: TASK_STATUS_LABELS.in_progress },
   { kind: "planned", label: "Planned" },
   { kind: "late", label: "Late" },
-  { kind: "done", label: "Finished" },
+  { kind: "done", label: TASK_STATUS_LABELS.done },
   { kind: "due", label: "Deadline" },
   { kind: "moved", label: "Earlier deadline" },
 ];

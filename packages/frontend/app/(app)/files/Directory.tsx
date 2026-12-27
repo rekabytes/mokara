@@ -1,11 +1,12 @@
 "use client";
-import { bytesText } from "@mokara/shared/format";
+import { isImage } from "@mokara/shared/options";
+import { bytesText, count, shortDay } from "@mokara/shared/format";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import { api } from "@/lib/api";
 import type { ListedFolder, WorkspaceFile } from "@/lib/api-types";
-import { count, isImage, shortDate, THUMBNAIL_BYTES, type FileChange } from "./file-model";
+import { THUMBNAIL_BYTES, type FileChange } from "./file-model";
 import { FolderMark, ImageMark, PageArt, PdfMark } from "./file-icons";
 import { ItemMenu } from "./ItemMenu";
 
@@ -31,7 +32,7 @@ export function Directory({ layout, ...props }: Props & { layout: "list" | "grid
 const inside = (folder: ListedFolder) =>
   folder.item_count ? count(folder.item_count, "item") : "Empty";
 const when = (item: { created_at: string; trashed_at: string | null }) =>
-  shortDate(item.trashed_at ?? item.created_at);
+  shortDay(item.trashed_at ?? item.created_at);
 
 function FolderMenu({
   folder,

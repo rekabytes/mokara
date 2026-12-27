@@ -303,10 +303,7 @@ teamRoutes.put("/:id/logo", async (c) => {
     return c.json({ error: "forbidden", message: "not a member of this team" }, 403);
   }
   if (role !== "owner") {
-    return c.json(
-      { error: "owner_only", message: "only the team leader can change the logo" },
-      403
-    );
+    return c.json({ error: "owner_only", message: "only the owner can change the logo" }, 403);
   }
   if (!storageReady()) {
     return c.json(
@@ -402,10 +399,7 @@ teamRoutes.delete("/:id/logo", async (c) => {
     return c.json({ error: "forbidden", message: "not a member of this team" }, 403);
   }
   if (role !== "owner") {
-    return c.json(
-      { error: "owner_only", message: "only the team leader can change the logo" },
-      403
-    );
+    return c.json({ error: "owner_only", message: "only the owner can change the logo" }, 403);
   }
 
   const result = await withStorageAccount(teamId, async (client) => {

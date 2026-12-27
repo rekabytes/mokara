@@ -1,8 +1,8 @@
+import { remotePeer } from "./remote-peer.ts";
 import { DAYS } from "@mokara/shared/limits";
 import OAuth2Server from "@node-oauth/oauth2-server";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { getConnInfo } from "@hono/node-server/conninfo";
 import { prisma } from "../db.ts";
 import { env } from "../env.ts";
 import { authClientIp, ipBucket } from "../lib/auth-protection.ts";
@@ -28,9 +28,6 @@ import { parseScopes } from "./permissions.ts";
 import { validateRepositoryGrant } from "./repositories.ts";
 import { oauthModel, oauthServer } from "./oauth-model.ts";
 
-function remotePeer(c: Context): string | undefined {
-  return c.env?.incoming ? getConnInfo(c).remote.address : undefined;
-}
 function paramsOnce(params: URLSearchParams) {
   const result: Record<string, string> = {};
   for (const [key, value] of params) {

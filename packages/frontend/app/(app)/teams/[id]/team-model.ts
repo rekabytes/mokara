@@ -14,30 +14,8 @@ export const COLORS = [
   { name: "Gray", value: "#64748b" },
 ] as const;
 
-export function count(value: number, one: string, many = `${one}s`) {
-  return `${value} ${value === 1 ? one : many}`;
-}
-
 export function personName(member: Pick<Member, "display_name" | "username">) {
   return member.display_name?.trim() || member.username;
-}
-
-/** "Mar 4", with the year once it isn't this one. */
-export function shortDay(iso: string, now: number) {
-  const date = new Date(iso);
-  return date.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: date.getFullYear() === new Date(now).getFullYear() ? undefined : "numeric",
-  });
-}
-
-export function fullDay(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
 }
 
 /** Unfinished tasks, soonest first. The ones without a date come last. */

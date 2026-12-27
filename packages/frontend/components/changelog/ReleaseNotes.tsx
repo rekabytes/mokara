@@ -1,9 +1,10 @@
 "use client";
 
+import { fullDay, shortDay } from "@mokara/shared/format";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import { LineIcon } from "@/components/LineIcon";
-import { releaseDate, releasesByMonth, type Release } from "@/lib/changelog";
+import { releasesByMonth, type Release } from "@/lib/changelog";
 import { cn } from "@/lib/cn";
 import { RELEASE_PICTURES } from "./release-pictures";
 
@@ -64,10 +65,8 @@ export function ReleaseNotes({
                 >
                   {entry.title}
                   <small>
-                    <time dateTime={entry.date}>
-                      {releaseDate(entry, { month: "short", day: "numeric" })}
-                    </time>
-                    , version {entry.version}
+                    <time dateTime={entry.date}>{shortDay(entry.date, undefined, "UTC")}</time>,
+                    version {entry.version}
                   </small>
                   {unread.includes(entry.version) && (
                     <i>
@@ -99,7 +98,8 @@ export function ReleaseNote({ release }: { release: Release }) {
   const heading = (
     <>
       <p className="release-date">
-        <time dateTime={release.date}>{releaseDate(release)}</time>, version {release.version}
+        <time dateTime={release.date}>{fullDay(release.date, "UTC")}</time>, version{" "}
+        {release.version}
       </p>
       <h2>{release.title}</h2>
       <p className="release-summary">{release.summary}</p>

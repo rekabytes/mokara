@@ -301,7 +301,7 @@ const RULES = {
   social_cancelled: {
     kind: "auth",
     action: "inline",
-    message: "Sign-in was cancelled. You can try again.",
+    message: "Sign-in was canceled. You can try again.",
   },
   social_failed: {
     kind: "auth",
@@ -393,7 +393,7 @@ const RULES = {
   owner_only: {
     kind: "permission",
     action: "inline",
-    message: "Only the team leader can do that.",
+    message: "Only the owner can do that.",
   },
 
   // --- gone ---
@@ -403,13 +403,13 @@ const RULES = {
   kpi_not_found: {
     kind: "missing",
     action: "inline",
-    message: "That KPI isn't in this container.",
+    message: "That KPI isn't in this workspace.",
   },
   // PRD-10
   assignee_not_member: {
     kind: "input",
     action: "inline",
-    message: "Assignee must be a member of this container.",
+    message: "Assignee must be a member of this workspace.",
   },
 
   // --- we asked for something wrong ---
@@ -466,7 +466,7 @@ const RULES = {
     action: "inline",
     // Same reason: the plan decides how many teams one account may lead.
     serverSays: true,
-    message: "Your plan has no more team seats.",
+    message: "Your plan has no more teams.",
   },
 
   // --- storage (PRD-11 Phase 1.3) ---

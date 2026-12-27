@@ -1,12 +1,13 @@
 "use client";
 
+import { PRIORITY_LABELS, TASK_STATUS_LABELS } from "@mokara/shared/options";
 import { MenuAction, MenuItem, PropertyMenu, type PropertyLook } from "@/components/PropertyMenu";
 import { Avatar } from "@/components/Avatar";
 import { LineIcon } from "@/components/LineIcon";
 import { PriorityBars } from "@/components/PriorityBars";
 import { SizeBadge } from "@/components/SizeBadge";
 import { StatusMark } from "@/components/StatusMark";
-import { PRIORITY_IDS, PRIORITY_LABEL, STATUS_IDS, STATUS_LABEL } from "./board-model";
+import { PRIORITY_IDS, STATUS_IDS } from "./board-model";
 import { ProjectDot, SectionLabel } from "./chrome";
 import type {
   BindingDraft,
@@ -46,7 +47,7 @@ export function StatusMenu({
       value={
         <>
           <StatusMark status={value} />
-          <span>{STATUS_LABEL[value]}</span>
+          <span>{TASK_STATUS_LABELS[value]}</span>
         </>
       }
     >
@@ -57,7 +58,7 @@ export function StatusMenu({
           icon={<StatusMark status={status} />}
           onClick={() => onChange(status)}
         >
-          {STATUS_LABEL[status]}
+          {TASK_STATUS_LABELS[status]}
         </MenuItem>
       ))}
     </PropertyMenu>
@@ -81,7 +82,7 @@ export function PriorityMenu({
       value={
         <>
           <PriorityBars priority={value} />
-          <span>{PRIORITY_LABEL[value]}</span>
+          <span>{PRIORITY_LABELS[value]}</span>
         </>
       }
     >
@@ -92,7 +93,7 @@ export function PriorityMenu({
           icon={<PriorityBars priority={priority} />}
           onClick={() => onChange(priority)}
         >
-          {PRIORITY_LABEL[priority]}
+          {PRIORITY_LABELS[priority]}
         </MenuItem>
       ))}
     </PropertyMenu>

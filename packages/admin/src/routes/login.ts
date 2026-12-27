@@ -1,3 +1,4 @@
+import { count } from "@mokara/shared/format";
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { setCookie } from "hono/cookie";
@@ -78,7 +79,7 @@ export function mountAdminLoginRoutes(app: Hono): void {
         const message =
           minutes === null
             ? "Too many sign-in attempts. Please try again later."
-            : `Too many sign-in attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
+            : `Too many sign-in attempts. Try again in ${count(minutes, "minute")}.`;
         return c.html(loginPage(key, message), 429);
       }
       if (answer.status === 503) {

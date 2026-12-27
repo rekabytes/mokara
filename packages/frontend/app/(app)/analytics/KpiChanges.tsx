@@ -1,11 +1,10 @@
 "use client";
+import { momentText } from "@mokara/shared/format";
 import { useRef, useState } from "react";
 import { ErrorBanner } from "@/components/ErrorBanner";
 import { useAsyncError } from "@/hooks/useAsyncError";
 import { api } from "@/lib/api";
 import { goalValue, type KpiGoalEntry } from "@/lib/kpi-goals";
-
-const when = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
 
 function title(entry: KpiGoalEntry) {
   if (entry.kind === "created") return "Created";
@@ -44,7 +43,7 @@ export function KpiChanges({ teamId, goalId }: { teamId: string; goalId: string 
             <li key={entry.id}>
               <b>{title(entry)}</b>
               <small>
-                {entry.author_name}, {when.format(new Date(entry.created_at))}
+                {entry.author_name}, {momentText(entry.created_at)}
               </small>
             </li>
           ))}

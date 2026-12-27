@@ -58,7 +58,9 @@ const lists = Object.entries({
   BILLING_INTERVALS,
   TRIAL_STATES,
   MCP_SCOPES,
-}).map(([name, values]) => [name, [...values].sort().join()]);
+})
+  .filter(([, values]) => Array.isArray(values))
+  .map(([name, values]) => [name, [...values].sort().join()]);
 
 test("fixed choices are listed only in the shared source", () => {
   const strings = (text) =>
@@ -83,6 +85,47 @@ test("plans are named, priced and compared only through the shared source", () =
     []
   );
   assert.deepEqual(find(/\b\d+ (?:month|months|days) free\b/g), []);
+});
+
+test("what starting a paid plan costs is told only in plan-offer.ts", () => {
+  const told =
+    /\b(?:free (?:for a )?month|months? free|days free|\$0 today|for a year|pay yearly|(?:a|per) year\b(?! each)|instead of \$)/gi;
+  assert.deepEqual(find(told), []);
+  // The Terms are left out of the other checks, but they make the same promise.
+  const terms = read("frontend/app/(legal)/terms-of-use/sections.tsx");
+  assert.match(terms, /\.\.\.TERMS_OFFER/);
+  assert.doesNotMatch(terms, /days free|months free/);
+});
+
+test("dates, times and counted words are written only by format.ts", () => {
+  // A date key for the charts, the browser's own time zone, and the admin console's script,
+  // which is sent as text and cannot import.
+  const keys =
+    /^backend\/src\/routes\/analytics\.ts$|^frontend\/lib\/api\.ts$|^admin\/src\/assets\.ts$/;
+  assert.deepEqual(
+    find(
+      /toLocale(?:Date|Time)?String\(|Intl\.(?:DateTime|RelativeTime)Format/g,
+      (_, path) => !keys.test(path)
+    ),
+    []
+  );
+  assert.deepEqual(find(/(?:minute|hour|day)s? ago\b|\}[mhd] ago/g), []);
+  assert.deepEqual(find(/=== -?1\s*\? (?:"" : "s"|"([a-z]+)" : "\1s")/g), []);
+});
+
+test("a task status has one name", () => {
+  assert.deepEqual(find(/"(?:To do|Todo|Not started|Canceled|Cancelled)"/g), []);
+});
+
+test("the policies take their days from the shared source", () => {
+  for (const page of ["privacy-policy", "cookie-policy", "terms-of-use"]) {
+    const text = read(`frontend/app/(legal)/${page}/sections.tsx`);
+    assert.doesNotMatch(
+      text,
+      /\b\d+ days (?:in the trash|from issue|so you can)|works for \d+ days/,
+      page
+    );
+  }
 });
 
 test("limits are numbers only in the shared source", () => {

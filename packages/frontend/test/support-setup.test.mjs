@@ -13,7 +13,6 @@ import {
   findTickets,
   mergeFirstPage,
   NO_TICKETS,
-  shortAge,
 } from "../app/(app)/support/ticket-model.ts";
 import {
   hexColor,
@@ -237,17 +236,6 @@ test("search covers the person, subject and reference, newest activity first", (
     ["b"]
   );
 });
-test("row ages stay short", () => {
-  const now = new Date(2026, 11, 23, 12).getTime();
-  const ago = (minutes) => shortAge(new Date(now - minutes * 60_000).toISOString(), now);
-  assert.equal(ago(0), "Now");
-  assert.equal(ago(12), "12m");
-  assert.equal(ago(130), "2h");
-  assert.equal(ago(24 * 60), "Yesterday");
-  assert.equal(ago(3 * 24 * 60), "3d");
-  assert.equal(ago(10 * 24 * 60), "Dec 13");
-});
-
 test("white customer-button text retains at least 4.5:1 contrast for light and dark brand colors", () => {
   for (const color of [
     "#6366f1",

@@ -1,5 +1,5 @@
 "use client";
-import { bytesText } from "@mokara/shared/format";
+import { bytesText, count } from "@mokara/shared/format";
 import { useCallback, useRef, useState, type DragEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ErrorBanner } from "@/components/ErrorBanner";
@@ -12,7 +12,6 @@ import { useFiles } from "./use-files";
 import {
   ACCEPTED,
   breadcrumbs,
-  count,
   visibleFolders,
   type FileChange,
   type FileDialog as Dialog,

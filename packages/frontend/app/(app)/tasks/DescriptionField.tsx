@@ -1,5 +1,6 @@
 "use client";
 
+import { countText } from "@mokara/shared/format";
 import { useState } from "react";
 import { TEXT } from "@mokara/shared/limits";
 import { TaskMarkdown } from "./TaskMarkdown";
@@ -63,7 +64,7 @@ export function DescriptionField({
         />
         {nearLimit && (
           <p id="task-description-limit" role="status" className="task-limit">
-            {length.toLocaleString()} of {TEXT.taskDescription.toLocaleString()} characters
+            {countText(length)} of {countText(TEXT.taskDescription)} characters
           </p>
         )}
       </>

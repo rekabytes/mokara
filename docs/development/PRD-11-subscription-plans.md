@@ -171,7 +171,7 @@ upsell. Quotas are **per owner account**, shared across every personal and team 
 | 1   | Payment processor             | **DECIDED 2026-09-07: Stripe direct** (live account, recurring proven). Managed Payments stays a later dashboard-side question — same integration shape; third-party MoR (Paddle / LS) dropped                                                 | —          |
 | 2   | Currency                      | **DECIDED 2026-09-06: USD base prices** (global launch; localization deferred — see §2). The "RM + local methods" argument had already been retired by §6.7; reversible later via an RM-anchored base + Adaptive Pricing or `currency_options` | —          |
 | 3   | Final prices + annual Starter | **partly settled** — Starter $4 minted live 2026-09-07; Pro $15 / Ultra $29 PROPOSED, not minted                                                                                                                                               | paid tiers |
-| 4   | Trials                        | **DECIDED 2026-12-27: one free month per account**, on Starter or Pro, monthly or yearly, with a card (2.2)                                                                                                                                    | — (built)  |
+| 4   | Trials                        | **DECIDED 2026-12-27: one free month per account**, on Starter or Pro, paid monthly, with a card (2.2)                                                                                                                                         | — (built)  |
 | 5   | Grandfathering sentence       | **DECIDED 2026-09-05** — §6.5 default adopted (enforce at join/create; over-cap freezes)                                                                                                                                                       | — (built)  |
 | 6   | Plan holder                   | **DECIDED 2026-09-05** — §6.6 default adopted (plan on the USER; workspace tier = leader's plan)                                                                                                                                               | — (built)  |
 | 7   | Subscription payment methods  | **DECIDED 2026-09-06: recurring-capable methods only — cards + Link. FPX and GrabPay are not used for subscriptions** (Stripe docs verified: both are single-use, excluded from Checkout subscription/setup mode)                              | Phase 2    |
@@ -210,7 +210,7 @@ Output: a "Phase 0 decisions" block appended to this PRD — value + date each.
       unlimited), deliberately not derived from any payment credential.
 - [x] Currency confirmed (§6.2, decided 2026-09-06: USD base prices).
 - [ ] Final prices confirmed (§6.3).
-- [x] Trial policy: one free month per account, with a card (2026-12-27).
+- [x] Trial policy: one free month per account, on a monthly plan, with a card (2026-12-27).
 
 ### Phase 1 — the floor (billing can't exist without these)
 
@@ -419,7 +419,8 @@ invoice was due, then the Free limits until payment succeeds; anything else →
 free, fields cleared. `period_end` tracks the item-level billing clock.
 
 **Free month** — the first subscription an account starts is free for 30 days
-(`TRIAL_DAYS`). Stripe still asks for a card and charges it when the month ends.
+(`TRIAL_DAYS`) when it is paid monthly (`startsFree` in `plan-offer.ts`). A yearly plan is charged on the
+first day, because its price already leaves out two months. Stripe still asks for a card and charges it when the month ends.
 Checkout gives the month only when Stripe lists no Mokara subscription for the
 customer, ended ones included, so it cannot be taken twice on one account.
 `GET /me/billing` answers `trial`: `available`, `active`, `canceled` (still running,
@@ -514,7 +515,7 @@ digital-services tax is an accountant question, not code.
 | 1   | Processor                    | **DECIDED 2026-09-07: Stripe direct** — one live account, recurring proven; Managed Payments stays a later dashboard-side question (same integration shape); Paddle/LS dropped                                                                                   | owner decision                                     |
 | 2   | Currency                     | **DECIDED 2026-09-06: USD base prices** — global launch anchor; MYR/Adaptive-Pricing localization is a data-driven revisit, not a launch requirement (§2)                                                                                                        | owner decision, 2026-09-06                         |
 | 3   | Final prices                 | **partly settled** — Starter $4 MINTED live 2026-09-07; Pro $15 / Ultra $29 remain PROPOSED until those tiers are minted                                                                                                                                         | —                                                  |
-| 4   | Trials                       | **DECIDED 2026-12-27: one free month per account**, on Starter or Pro, with a card                                                                                                                                                                               | owner decision                                     |
+| 4   | Trials                       | **DECIDED 2026-12-27: one free month per account**, on Starter or Pro, monthly, with a card                                                                                                                                                                      | owner decision                                     |
 
 Two implementation conflicts found during recon and resolved here:
 

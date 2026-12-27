@@ -1,4 +1,5 @@
 "use client";
+import { timeAgo } from "@mokara/shared/format";
 import { useState, type ReactNode } from "react";
 import { AppDialog } from "@/components/AppDialog";
 import { CopyBox } from "@/components/CopyBox";
@@ -10,7 +11,6 @@ import {
 } from "@/lib/uat";
 import { StepMark } from "./UatBits";
 import type { AgentSetup } from "./UatPage";
-import { timeAgo } from "./uat-model";
 
 export function UatConnectDialog({
   setup: { endpoint, skillUrl },
@@ -60,7 +60,7 @@ export function UatConnectDialog({
           <Item number={3} done={ready !== null} title="Check the browser">
             <p>
               {ready
-                ? `${name(ready)} opened its browser ${timeAgo(ready.checked_at).toLowerCase()}. You’re ready.`
+                ? `${name(ready)} opened its browser ${timeAgo(ready.checked_at)}. You’re ready.`
                 : seen
                   ? `${name(seen)} couldn’t open a browser. ${seen.detail}`
                   : "Ask your agent: “Use mokara-uat to check the browser.”"}

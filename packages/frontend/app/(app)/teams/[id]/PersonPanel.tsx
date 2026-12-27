@@ -1,11 +1,12 @@
 "use client";
+import { fullDay } from "@mokara/shared/format";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { LineIcon } from "@/components/LineIcon";
 import { PanelContent } from "@/components/SidePanel";
 import type { Project, Task } from "@/lib/api";
 import { TaskLines } from "./TaskLines";
-import { fullDay, personName, type Member } from "./team-model";
+import { personName, type Member } from "./team-model";
 
 export function PersonPanel({
   teamId,

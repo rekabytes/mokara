@@ -1,4 +1,5 @@
 "use client";
+import { count } from "@mokara/shared/format";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -27,7 +28,7 @@ import { ProjectDialog } from "./ProjectDialog";
 import { ProjectList } from "./ProjectList";
 import { ProjectPanel } from "./ProjectPanel";
 import { TeamMenu } from "./TeamMenu";
-import { canManageProject, count, openTasks, places } from "./team-model";
+import { canManageProject, openTasks, places } from "./team-model";
 
 type Tab = "people" | "projects";
 type Dialog = { kind: "invite" | "new" | "leave" } | { kind: "edit" | "delete"; project: Project };

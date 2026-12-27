@@ -1,5 +1,6 @@
 "use client";
 
+import { timeAgo } from "@mokara/shared/format";
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -165,14 +166,6 @@ function iconFor(type: string): RowIcon {
       className: "bg-[var(--color-surface-2)] text-[var(--color-ink-muted)]",
     }
   );
-}
-
-function when(iso: string): string {
-  const diffS = Math.max(0, Date.now() / 1000 - new Date(iso).getTime() / 1000);
-  if (diffS < 60) return "just now";
-  if (diffS < 3600) return `${Math.floor(diffS / 60)}m`;
-  if (diffS < 86400) return `${Math.floor(diffS / 3600)}h`;
-  return `${Math.floor(diffS / 86400)}d`;
 }
 
 export function NotificationDrawer() {
@@ -345,7 +338,7 @@ export function NotificationDrawer() {
                           )}
                           {n.type === "invitation" && (
                             <>
-                              invited you to join <b>{n.payload.team_name ?? "a container"}</b>
+                              invited you to join <b>{n.payload.team_name ?? "a workspace"}</b>
                             </>
                           )}
                           {n.type === "support_ticket" && (
@@ -361,7 +354,7 @@ export function NotificationDrawer() {
                           {n.type === "invitation_accepted" && (
                             <>
                               accepted your invitation to{" "}
-                              <b>{n.payload.team_name ?? "a container"}</b>
+                              <b>{n.payload.team_name ?? "a workspace"}</b>
                             </>
                           )}
                           {n.type === "comment_reply" && (
@@ -439,7 +432,7 @@ export function NotificationDrawer() {
                         )}
                     </div>
                     <span className="w-10 flex-none pt-0.5 text-right text-[0.66rem] text-[var(--color-ink-faint)]">
-                      {when(n.created_at)}
+                      {timeAgo(n.created_at)}
                     </span>
                     {!n.read_at && (
                       <span className="mt-2.5 size-1.5 flex-none rounded-full bg-[var(--color-accent)]" />

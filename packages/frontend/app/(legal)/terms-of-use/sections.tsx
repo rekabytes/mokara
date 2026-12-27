@@ -1,3 +1,5 @@
+import { GRACE_DAYS } from "@mokara/shared/plans";
+import { TERMS_OFFER } from "@mokara/shared/plan-offer";
 import {
   Callout,
   Code,
@@ -186,13 +188,13 @@ export const SECTIONS: LegalSection[] = [
           head={["Role", "Can", "Must"]}
           rows={[
             [
-              "Workspace owner / team leader",
+              "Workspace owner",
               "Invite and remove members, create and archive shared items, control team-scoped projects and KPIs",
               "Have a lawful basis for adding other people’s data, and tell members what is visible",
             ],
             [
               "Member",
-              "Invite people, create and update work, bind projects and KPIs, comment, see everything in the container",
+              "Invite people, create and update work, bind projects and KPIs, comment, see everything in the workspace",
               "Respect other members’ content and privacy, and only invite people the team wants there",
             ],
           ]}
@@ -209,11 +211,11 @@ export const SECTIONS: LegalSection[] = [
           items={[
             "Any member may invite. How many people can join depends on the workspace owner’s plan.",
             "An invitation names an existing username; it expires seven days after it is sent.",
-            "Do not invite accounts you do not know. An invitation is a statement that you want that person inside the container.",
-            "Accepting an invitation puts you in that container’s visibility model: everything in it becomes readable by its members, including your attributed activity there.",
+            "Do not invite accounts you do not know. An invitation is a statement that you want that person inside the workspace.",
+            "Accepting an invitation puts you in that workspace’s visibility model: everything in it becomes readable by its members, including your attributed activity there.",
           ]}
         />
-        <Callout title="You are the controller of your container">
+        <Callout title="You are the controller of your workspace">
           <P>
             Data you or your members post in a team is processed on your authority as much as ours.
             If your team handles personal data about customers or employees, you are responsible for
@@ -430,9 +432,9 @@ export const SECTIONS: LegalSection[] = [
         <L
           items={[
             "Payments are handled by Stripe. Your card details go to Stripe, never to us.",
-            "Your first paid plan starts with 30 days free, once per account. You add a card at the start, and Stripe charges the plan’s price when the 30 days end unless you cancel before then.",
+            ...TERMS_OFFER,
             "A paid plan renews automatically every month or every year, whichever you chose, until you cancel.",
-            "If a payment fails, your plan stays on for 7 days so you can update your card. After that the account gets the free plan’s limits until a payment succeeds.",
+            `If a payment fails, your plan stays on for ${GRACE_DAYS} days so you can update your card. After that the account gets the free plan’s limits until a payment succeeds.`,
           ]}
         />
         <Sub n="10.2">Changing or canceling</Sub>

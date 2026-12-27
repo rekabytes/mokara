@@ -1,5 +1,6 @@
 "use client";
 
+import { count } from "@mokara/shared/format";
 import type { WorkspaceKind } from "@mokara/shared/options";
 import { TEXT } from "@mokara/shared/limits";
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
@@ -272,7 +273,7 @@ export function ContainerSwitcher() {
 
 function audience(container: { kind: WorkspaceKind; member_count: number }) {
   if (container.kind === "workspace") return "Private workspace";
-  return `${container.member_count} member${container.member_count === 1 ? "" : "s"}`;
+  return count(container.member_count, "person", "people");
 }
 
 function KindChoice({

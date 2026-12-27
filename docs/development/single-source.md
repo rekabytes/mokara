@@ -11,15 +11,16 @@ numbers out on purpose, so it cannot go out of date: open the file to see them.
 
 | File in `packages/shared/src` | Holds                                                                                             |
 | ----------------------------- | ------------------------------------------------------------------------------------------------- |
-| `plans.ts`                    | Every plan: name, price, limits, open or closed. Free month, yearly saving, days of grace         |
+| `plans.ts`                    | Every plan: name, price, limits, open or closed. Days of grace                                    |
+| `plan-offer.ts`               | What starting a paid plan costs, in words: free month, yearly saving, buttons, questions, Terms   |
 | `limits.ts`                   | Limits that are the same on every plan: text lengths, counts, file sizes, days                    |
-| `options.ts`                  | Fixed choices: task statuses, priorities, roles, ticket types, UAT results, file types            |
+| `options.ts`                  | Fixed choices and their names: statuses, priorities, roles, ticket types, UAT results, file types |
 | `errors.ts`                   | Every error code, its words, and whether the page shows it, retries or sends the person elsewhere |
 | `agent-access.ts`             | Agent permissions, their descriptions and the ready-made sets                                     |
 | `task-sizes.ts`               | Task sizes and the working days each one takes                                                    |
 | `passwords.ts`                | Password rule and its wording                                                                     |
 | `usernames.ts`                | Username rule and its wording                                                                     |
-| `format.ts`                   | How sizes and numbers are written                                                                 |
+| `format.ts`                   | How dates, times, sizes, numbers and "2 tasks" are written                                        |
 
 Import a file directly, such as `@mokara/shared/plans`. There is no index file. To see who
 reads one, run `git grep '@mokara/shared/plans'`.
@@ -37,6 +38,10 @@ reads one, run `git grep '@mokara/shared/plans'`.
 | Admin console filters           | `packages/admin/src/assets.ts`                            | `plans.ts`                     |
 | Limits the server enforces      | `backend/src/lib/plans.ts`, `quota.ts`, `entitlements.ts` | `plans.ts`                     |
 | Checkout and plan changes       | `backend/src/lib/billing.ts`, `routes/billing.ts`         | `plans.ts`                     |
+
+Every sentence about the free month or paying yearly comes from `plan-offer.ts`. Settings, the
+pricing page and its questions, sign-up and the Terms show it, and checkout follows its
+`startsFree` rule. A test fails when a page writes its own.
 
 `frontend/lib/plan-facts.ts` turns a plan into the rows people read. Pricing and Settings
 both use it, and a test compares them, so they cannot disagree again.

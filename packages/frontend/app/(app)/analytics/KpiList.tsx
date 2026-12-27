@@ -1,11 +1,11 @@
 "use client";
+import { count } from "@mokara/shared/format";
 import { useState, type ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import { LineIcon } from "@/components/LineIcon";
 import { ReadFailed } from "@/components/ReadFailed";
 import type { KpiProgress } from "@/lib/api";
 import { goalValue, type KpiGoal, type KpiGoalList } from "@/lib/kpi-goals";
-import { count } from "./days";
 import { kpiGroups, kpiToday, reached, timeLeft } from "./kpi-model";
 import type { Read } from "./use-analytics";
 

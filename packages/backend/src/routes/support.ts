@@ -1,3 +1,4 @@
+import { count } from "@mokara/shared/format";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { prisma } from "../db.ts";
@@ -166,7 +167,7 @@ supportRoutes.put(
         {
           error: "support_limit",
           message: result.limit
-            ? `Your plan has room for ${result.limit} active ${result.limit === 1 ? "website" : "websites"}. Switch one off first.`
+            ? `Your plan has room for ${count(result.limit, "active website")}. Switch one off first.`
             : "Your plan doesn't include support websites.",
         },
         409

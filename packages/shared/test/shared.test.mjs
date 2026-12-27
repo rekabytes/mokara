@@ -1,16 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bytesText, inWords } from "../src/format.ts";
-import { GiB, MiB } from "../src/limits.ts";
+import { planOffer, priceText, PRICING_OFFER, startsFree, TERMS_OFFER } from "../src/plan-offer.ts";
 import {
-  FREE_PLAN,
-  isPaidPlan,
-  PAID_PLANS,
-  paidPlanNames,
-  planInfo,
-  PLANS,
-  priceText,
-} from "../src/plans.ts";
+  bytesText,
+  count,
+  fullDay,
+  inWords,
+  momentText,
+  recentDay,
+  shortDay,
+  timeAgo,
+} from "../src/format.ts";
+import { GiB, MiB } from "../src/limits.ts";
+import { FREE_PLAN, isPaidPlan, PAID_PLANS, paidPlanNames, planInfo, PLANS } from "../src/plans.ts";
 import { isUsername } from "../src/usernames.ts";
 
 test("every plan costs more and holds at least as much as the one before it", () => {
@@ -59,4 +61,62 @@ test("usernames keep to their rule", () => {
     false,
     false,
   ]);
+});
+
+test("monthly starts with a free month and yearly is paid on the first day", () => {
+  const today = new Date(2026, 11, 27);
+  const monthly = { plan: "starter", interval: "monthly" };
+  const first = planOffer(monthly, true, today);
+  assert.equal(`${first.name}, ${first.free}`, "Starter monthly, 1 month free");
+  assert.equal(
+    first.detail,
+    "$0 today, then $4 a month from January 26, 2027. Cancel before then and you pay nothing."
+  );
+  assert.equal(first.action, "Start 1 month free");
+
+  const later = planOffer(monthly, false, today);
+  assert.equal(later.free, null);
+  assert.equal(later.detail, "$4 a month. Cancel whenever you like.");
+  assert.equal(later.action, "Upgrade to Starter");
+
+  // The same for everyone: having had a plan before changes nothing about a year.
+  for (const canStartFree of [true, false]) {
+    const year = planOffer({ plan: "pro", interval: "yearly" }, canStartFree, today);
+    assert.equal(`${year.name}, ${year.free}`, "Pro yearly, 2 months free");
+    assert.equal(year.detail, "$150 today for 12 months, instead of $180.");
+    assert.equal(year.action, "Pay $150 for 1 year");
+    assert.doesNotMatch(JSON.stringify(year), /\$0|1 month free|30 days/);
+  }
+  assert.deepEqual([startsFree("monthly"), startsFree("yearly")], [true, false]);
+  assert.match(
+    PRICING_OFFER.yearlyQuestion.answer,
+    /Starter is \$40 instead of \$48, and Pro is \$150/
+  );
+  assert.match(TERMS_OFFER.join(" "), /30 days free.*charges the whole year on the day/);
+});
+
+test("a day and a time read the same everywhere", () => {
+  const now = new Date(2026, 11, 27, 12, 0);
+  const before = (minutes) => new Date(now.getTime() - minutes * 60_000);
+  assert.equal(timeAgo(before(0.5), now), "just now");
+  assert.equal(timeAgo(before(-5), now), "just now"); // a clock that runs ahead
+  assert.equal(timeAgo(before(12), now), "12m ago");
+  assert.equal(timeAgo(before(130), now), "2h ago");
+  assert.equal(timeAgo(before(3 * 1440), now), "3d ago");
+  assert.equal(timeAgo(before(10 * 1440), now), "Dec 17");
+  assert.equal(recentDay(before(60), now), "Today");
+  assert.equal(recentDay(before(13 * 60), now), "Yesterday");
+  assert.equal(recentDay(before(5 * 1440), now), "Dec 22");
+  // The year shows once the day could be mistaken for another year's.
+  assert.equal(shortDay(new Date(2027, 0, 5), now), "Jan 5");
+  assert.equal(shortDay(new Date(2026, 0, 5), now), "Jan 5");
+  assert.equal(shortDay(new Date(2028, 0, 5), now), "Jan 5, 2028");
+  assert.equal(shortDay(new Date(2025, 11, 20), now), "Dec 20, 2025");
+  assert.equal(shortDay("2026-12-27", now, "UTC"), "Dec 27");
+  assert.equal(fullDay("2026-12-27", "UTC"), "December 27, 2026");
+  assert.match(momentText(now), /^Dec 27, 2026, 12:00\sPM$/);
+  assert.deepEqual(
+    [count(1, "task"), count(2, "task"), count(2, "person", "people"), count(2000, "file")],
+    ["1 task", "2 tasks", "2 people", "2,000 files"]
+  );
 });

@@ -1,3 +1,4 @@
+import { momentText } from "@mokara/shared/format";
 import { LineIcon } from "@/components/LineIcon";
 import { agentActions, executionLabels, type AgentDetail } from "@/lib/agent-execution";
 
@@ -112,7 +113,7 @@ export function AgentExecutionDetails({
                 <strong>
                   {executionLabels[item.state]}, {item.client_name}
                 </strong>
-                <span>{new Date(item.claimed_at).toLocaleString()}</span>
+                <span>{momentText(item.claimed_at)}</span>
                 <p>{item.result || item.failure || item.progress}</p>
               </li>
             ))}
@@ -145,9 +146,7 @@ export function AgentExecutionDetails({
 
 function headline(detail: AgentDetail, live: boolean): { title: string; line: string } {
   const { execution } = detail;
-  const seen = execution
-    ? `Last check-in ${new Date(execution.heartbeat_at).toLocaleString()}.`
-    : "";
+  const seen = execution ? `Last check-in ${momentText(execution.heartbeat_at)}.` : "";
   if (execution && live) {
     const title =
       execution.state === "cancel_requested"

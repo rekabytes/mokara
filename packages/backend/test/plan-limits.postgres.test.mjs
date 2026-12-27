@@ -390,6 +390,7 @@ if (!url) {
           startCheckout({
             userId: buyer,
             teamId,
+            interval: "monthly",
             priceId: "price_test",
             origin: "https://app.invalid",
           });
@@ -407,6 +408,38 @@ if (!url) {
         assert.equal(saved.stripeCustomerId, customer);
         // The lock ends with the click, so the next one works.
         assert.ok(await click());
+      });
+      await t.test("only a first monthly plan starts with a free month", async () => {
+        const buyer = await person("free");
+        const teamId = await workspace(buyer);
+        const stripe = stripeClient();
+        let past = [];
+        let days;
+        stripe.customers.create = async () => ({ id: `cus_${buyer}` });
+        stripe.checkout.sessions.list = async () => ({ data: [], has_more: false });
+        stripe.subscriptions.list = async () => ({ data: past, has_more: false });
+        stripe.checkout.sessions.create = async (page) => {
+          days = page.subscription_data.trial_period_days;
+          return { url: "https://checkout.invalid/session" };
+        };
+        const daysFree = async (interval) => {
+          days = "not opened";
+          const origin = "https://app.invalid";
+          await startCheckout({ userId: buyer, teamId, interval, priceId: "price_test", origin });
+          return days;
+        };
+        assert.equal(await daysFree("monthly"), 30);
+        assert.equal(await daysFree("yearly"), undefined);
+        past = [
+          {
+            id: "sub_old",
+            status: "canceled",
+            metadata: { user_id: buyer },
+            items: { data: [{ price: { id: "price_x", lookup_key: "starter_monthly" } }] },
+          },
+        ];
+        assert.equal(await daysFree("monthly"), undefined);
+        assert.equal(await daysFree("yearly"), undefined);
       });
     } finally {
       await db.team.deleteMany({ where: { ownerId: { in: users } } });

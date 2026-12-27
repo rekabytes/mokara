@@ -42,22 +42,6 @@ export function supportTheme(
 export function supportInitial(name: string) {
   return name.trim().slice(0, 1).toUpperCase() || "?";
 }
-export function supportDay(iso: string, now = new Date()) {
-  const date = new Date(iso);
-  const days = Math.round(
-    (new Date(now).setHours(0, 0, 0, 0) - new Date(iso).setHours(0, 0, 0, 0)) / 86_400_000
-  );
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
-  return date.toLocaleDateString("en", {
-    month: "short",
-    day: "numeric",
-    ...(date.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
-  });
-}
-export function supportClock(iso: string) {
-  return new Date(iso).toLocaleTimeString("en", { hour: "numeric", minute: "2-digit" });
-}
 /** Reads a conversation to its end, so the newest message is never behind a
  * button. Very long ones stop after `pages` and hand back the cursor. */
 export async function supportConversation<

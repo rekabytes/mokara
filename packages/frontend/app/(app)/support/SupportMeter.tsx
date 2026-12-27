@@ -1,3 +1,4 @@
+import { countText, monthDay } from "@mokara/shared/format";
 import { PropertyMenu } from "@/components/PropertyMenu";
 import type { SupportOverview } from "@/lib/support-types";
 
@@ -6,10 +7,8 @@ import type { SupportOverview } from "@/lib/support-types";
 export function SupportMeter({ usage }: { usage: SupportOverview["usage"] }) {
   const { tickets, ticket_limit: limit, sites, site_limit: siteLimit } = usage;
   const now = new Date();
-  const restart = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)
-  ).toLocaleDateString("en", { month: "long", day: "numeric", timeZone: "UTC" });
-  const total = `${limit === null ? "" : `of ${limit.toLocaleString("en")} `}tickets this month`;
+  const restart = monthDay(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1), "UTC");
+  const total = `${limit === null ? "" : `of ${countText(limit)} `}tickets this month`;
   const width = `${limit ? Math.min(100, (tickets / limit) * 100) : 0}%`;
   return (
     <PropertyMenu
@@ -20,7 +19,7 @@ export function SupportMeter({ usage }: { usage: SupportOverview["usage"] }) {
       value={
         <>
           <span>
-            <b>{tickets.toLocaleString("en")}</b> {total}
+            <b>{countText(tickets)}</b> {total}
           </span>
           {limit !== null && (
             <span className="app-meter" data-full={tickets > limit * 0.95 || undefined}>
@@ -32,7 +31,7 @@ export function SupportMeter({ usage }: { usage: SupportOverview["usage"] }) {
     >
       <div className="meter-sheet support-usage">
         <h3>
-          {tickets.toLocaleString("en")} {total}
+          {countText(tickets)} {total}
         </h3>
         {limit !== null && (
           <span className="app-meter" aria-hidden="true">

@@ -1,5 +1,6 @@
 "use client";
-import { bytesText } from "@mokara/shared/format";
+import { isImage } from "@mokara/shared/options";
+import { bytesText, recentDay } from "@mokara/shared/format";
 import { useEffect } from "react";
 import Image from "next/image";
 import { Avatar } from "@/components/Avatar";
@@ -7,15 +8,9 @@ import { LineIcon } from "@/components/LineIcon";
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
 import { api } from "@/lib/api";
 import type { WorkspaceFile } from "@/lib/api-types";
-import { isImage, shortDate, type FileChange } from "./file-model";
+import { type FileChange } from "./file-model";
 import { PageArt } from "./file-icons";
 import { ItemMenu } from "./ItemMenu";
-
-function addedOn(iso: string) {
-  const midnight = new Date().setHours(0, 0, 0, 0);
-  const days = Math.round((midnight - new Date(iso).setHours(0, 0, 0, 0)) / 86_400_000);
-  return days === 0 ? "Today" : days === 1 ? "Yesterday" : shortDate(iso);
-}
 
 export function FilePanel({
   file,
@@ -129,7 +124,7 @@ export function FilePanel({
             {file.uploader_name}
           </dd>
           <dt>Added</dt>
-          <dd>{addedOn(file.created_at)}</dd>
+          <dd>{recentDay(file.created_at)}</dd>
         </dl>
       </div>
       <p className="file-shared">Everyone in {workspace} can open this file.</p>

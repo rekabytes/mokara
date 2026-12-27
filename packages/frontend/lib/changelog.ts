@@ -1,3 +1,4 @@
+import { monthYear } from "@mokara/shared/format";
 import { z } from "zod";
 
 export const changelogSchema = z.object({
@@ -64,19 +65,10 @@ export function unreadReleases(
 export function releasesByMonth(releases: Release[]) {
   const months: { month: string; releases: Release[] }[] = [];
   for (const release of releases) {
-    const month = releaseDate(release, { month: "long", year: "numeric" });
+    const month = monthYear(release.date, "UTC");
     const last = months.at(-1);
     if (last?.month === month) last.releases.push(release);
     else months.push({ month, releases: [release] });
   }
   return months;
-}
-
-export function releaseDate(
-  { date }: Pick<Release, "date">,
-  options: Intl.DateTimeFormatOptions = { dateStyle: "long" }
-) {
-  return new Intl.DateTimeFormat("en", { ...options, timeZone: "UTC" }).format(
-    new Date(`${date}T00:00:00Z`)
-  );
 }

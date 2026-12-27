@@ -1,4 +1,5 @@
 "use client";
+import { isImage } from "@mokara/shared/options";
 import { bytesText } from "@mokara/shared/format";
 import { useState } from "react";
 import Image from "next/image";
@@ -8,7 +9,6 @@ import { api } from "@/lib/api";
 import type { WorkspaceFile } from "@/lib/api-types";
 import { backdropVariants } from "@/lib/motion";
 import { useDialogFocus } from "@/hooks/use-dialog-focus";
-import { isImage } from "./file-model";
 
 /** One file over the whole window, on a dark ground, with the files next to it
  * one arrow away. */

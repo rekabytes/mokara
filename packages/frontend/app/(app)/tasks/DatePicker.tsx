@@ -1,9 +1,10 @@
 "use client";
 
+import { longWeekdayText, monthYear, shortDay } from "@mokara/shared/format";
 import { MenuAction, PropertyMenu, type PropertyLook } from "@/components/PropertyMenu";
 import { LineIcon } from "@/components/LineIcon";
 import { useState } from "react";
-import { dueDay, dueText, formatDate } from "./task-format";
+import { dueDay, dueText } from "./task-format";
 import { cn } from "@/lib/cn";
 import { toIso } from "@/lib/task-plan";
 
@@ -69,16 +70,16 @@ export function DatePicker({
             <span>
               {look === "chip"
                 ? value
-                  ? `Starts ${is(today, selected) ? "today" : formatDate(value)}`
+                  ? `Starts ${is(today, selected) ? "today" : shortDay(dueDay(value))}`
                   : "Start date"
                 : value
-                  ? formatDate(value)
+                  ? shortDay(dueDay(value))
                   : "When created"}
             </span>
           ) : due ? (
             <span className={cn(due.late && "is-late")}>
               {due.text}
-              {look === "row" && near && `, ${formatDate(value)}`}
+              {look === "row" && near && `, ${shortDay(dueDay(value))}`}
             </span>
           ) : (
             <span>{look === "chip" ? "Due date" : "No date"}</span>
@@ -101,9 +102,7 @@ export function DatePicker({
         })}
       </div>
       <div className="cal-head">
-        <strong aria-live="polite">
-          {month.toLocaleDateString(undefined, { month: "long", year: "numeric" })}
-        </strong>
+        <strong aria-live="polite">{monthYear(month)}</strong>
         <button
           type="button"
           aria-label="Previous month"
@@ -128,11 +127,7 @@ export function DatePicker({
               key={toIso(day)}
               day
               pressed={is(day, selected)}
-              label={day.toLocaleDateString(undefined, {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-              })}
+              label={longWeekdayText(day)}
               // The first day carries the offset; the rest flow after it.
               className={cn(i === 0 && `cal-from-${lead}`, is(day, today) && "is-today")}
               onClick={() => onChange(toIso(day))}

@@ -1,4 +1,4 @@
-import { bytesText, inWords } from "@mokara/shared/format";
+import { bytesText, count, inWords } from "@mokara/shared/format";
 import { COUNTS, DAYS, FILES, TOKEN_DAYS } from "@mokara/shared/limits";
 import { getPublicMetadata } from "@/lib/seo.server";
 import type { Metadata } from "next";
@@ -620,7 +620,7 @@ export default async function McpGuidePage() {
                   <td>
                     {workdays === 0
                       ? "Due the day it starts"
-                      : `Due ${workdays} working day${workdays === 1 ? "" : "s"} after it starts`}
+                      : `Due ${count(workdays, "working day")} after it starts`}
                   </td>
                 </tr>
               ))}

@@ -1,3 +1,4 @@
+import { count } from "@mokara/shared/format";
 import type { PlanLimits } from "@mokara/shared/plans";
 import type { ErrorCode } from "@mokara/shared/errors";
 import { prisma } from "../db.ts";
@@ -144,7 +145,7 @@ export async function joinDenial(
       return {
         status: 409,
         error: "workspace_limit",
-        message: `${limits.teams} team${limits.teams === 1 ? "" : "s"} maximum on this plan`,
+        message: `${count(limits.teams, "team")} maximum on this plan`,
       };
     }
   }
@@ -190,7 +191,7 @@ export async function teamCountDenial(
     return {
       status: 409,
       error: "workspace_limit",
-      message: `your plan leads ${limits.teams} team${limits.teams === 1 ? "" : "s"} - that is the maximum`,
+      message: `your plan leads ${count(limits.teams, "team")} - that is the maximum`,
     };
   }
   return null;

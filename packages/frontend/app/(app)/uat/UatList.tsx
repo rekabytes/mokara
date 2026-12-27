@@ -1,4 +1,5 @@
 "use client";
+import { count, timeAgo } from "@mokara/shared/format";
 import { motion } from "framer-motion";
 import { LineIcon } from "@/components/LineIcon";
 import { PageHeader } from "@/components/PageHeader";
@@ -9,7 +10,6 @@ import { DUR, snap } from "@/lib/motion";
 import type { UatAgentCheck, UatFlowSummary, UatOverview, UatWebsite } from "@/lib/uat";
 import { StepBars, StepMark } from "./UatBits";
 import {
-  count,
   ENVIRONMENT_LABELS,
   FILTERS,
   flowState,
@@ -18,7 +18,6 @@ import {
   matchesQuery,
   runLabel,
   stepStates,
-  timeAgo,
   type UatFilter,
 } from "./uat-model";
 
@@ -290,7 +289,7 @@ function Agents({ checks, onConnect }: { checks: UatAgentCheck[]; onConnect: () 
             <small>
               {check.mine ? "Yours. " : "A teammate’s. "}
               {check.ready
-                ? `Browser checked ${timeAgo(check.checked_at).toLowerCase()}`
+                ? `Browser checked ${timeAgo(check.checked_at)}`
                 : "Needs a browser check"}
             </small>
           </li>

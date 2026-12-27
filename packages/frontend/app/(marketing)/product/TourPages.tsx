@@ -1,3 +1,4 @@
+import { TASK_STATUS_LABELS } from "@mokara/shared/options";
 import { AppButton, Avatar, Group, Meter, Segments, SiteAppList } from "@/components/site/SiteApp";
 import { SiteIcon } from "@/components/site/SiteIcons";
 import { Bars, Status, type SiteStatus } from "@/components/site/SiteMarks";
@@ -193,9 +194,9 @@ export function TourAnalytics() {
         </div>
         <div>
           <h4>All tasks today</h4>
-          <Line status="done" title="Done" value="29" />
-          <Line status="going" title="In progress" value="7" />
-          <Line status="todo" title="To do" value="12" />
+          <Line status="done" title={TASK_STATUS_LABELS.done} value="29" />
+          <Line status="going" title={TASK_STATUS_LABELS.in_progress} value="7" />
+          <Line status="todo" title={TASK_STATUS_LABELS.todo} value="12" />
         </div>
       </div>
     </SiteAppList>

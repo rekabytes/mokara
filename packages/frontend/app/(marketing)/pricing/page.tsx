@@ -11,16 +11,8 @@ import { SITE_TEST_RUN } from "@/components/site/site-test-run";
 import { AUTH_COOKIE } from "@/lib/cookies";
 import { signupToStart } from "@/lib/plan-choice";
 import { inWords } from "@mokara/shared/format";
-import {
-  FREE_PLAN,
-  isPaidPlan,
-  paidPlanNames,
-  planInfo,
-  PLANS,
-  priceText,
-  TRIAL_DAYS,
-  TRIAL_TEXT,
-} from "@mokara/shared/plans";
+import { FREE_PLAN, isPaidPlan, planInfo, PLANS } from "@mokara/shared/plans";
+import { PRICING_OFFER } from "@mokara/shared/plan-offer";
 import { PlanFinder } from "./PlanFinder";
 import {
   MYR_ESTIMATE,
@@ -66,8 +58,7 @@ export default async function PricingPage() {
           ))}
         </div>
         <p className="site-fine">
-          The free month is {TRIAL_DAYS} days, once per account, and needs a card. Cancel before it
-          ends and you pay nothing. Charged in US dollars by card or Link. The ringgit amount is an
+          {PRICING_OFFER.finePrint} Charged in US dollars by card or Link. The ringgit amount is an
           estimate from {MYR_ESTIMATE.asOf}, and your bank’s rate may differ.
         </p>
       </SiteHero>
@@ -186,7 +177,7 @@ export default async function PricingPage() {
             {hasSession ? "Open Plan & billing" : "Create free account"}
           </Link>
         }
-        note={`Try ${paidPlanNames("or")} free for a month when your team grows.`}
+        note={PRICING_OFFER.closing}
       />
     </main>
   );
@@ -200,7 +191,10 @@ function Card({ card, hasSession }: { card: PlanCard; hasSession: boolean }) {
       ? { href: "/settings#plan", label: "Upgrade in Settings" }
       : { href: "/tasks", label: "Open app" }
     : paid
-      ? { href: signupToStart({ plan: paid, interval: "monthly" }), label: `Start ${TRIAL_TEXT}` }
+      ? {
+          href: signupToStart({ plan: paid, interval: "monthly" }),
+          label: PRICING_OFFER.monthlyAction,
+        }
       : { href: "/signup", label: "Create free account" };
 
   return (
@@ -216,7 +210,7 @@ function Card({ card, hasSession }: { card: PlanCard; hasSession: boolean }) {
       </p>
       <p className="site-rm">
         {paid
-          ? `${TRIAL_TEXT}, then about ${estimatedMyr(plan.monthlyUsd)} a month`
+          ? PRICING_OFFER.monthlyThen(estimatedMyr(plan.monthlyUsd))
           : "No card, no trial clock"}
       </p>
       <Link
@@ -228,7 +222,7 @@ function Card({ card, hasSession }: { card: PlanCard; hasSession: boolean }) {
       </Link>
       {paid && !hasSession && (
         <Link className="site-yearly" href={signupToStart({ plan: paid, interval: "yearly" })}>
-          Or pay {priceText({ plan: paid, interval: "yearly" })} after the free month
+          {PRICING_OFFER.yearlyAction(paid)}
         </Link>
       )}
       <dl>

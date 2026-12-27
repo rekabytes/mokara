@@ -106,7 +106,7 @@ kpiRoutes.patch("/kpis/:id", validate("json", updateKpiSchema), async (c) => {
     return c.json({ error: "forbidden", message: "not a member of this team" }, 403);
   }
   if (k.ownerId !== userId && role !== "owner") {
-    return c.json({ error: "forbidden", message: "only the creator or leader can edit this" }, 403);
+    return c.json({ error: "forbidden", message: "only the creator or owner can edit this" }, 403);
   }
 
   const patch = c.req.valid("json");
@@ -133,7 +133,7 @@ kpiRoutes.delete("/kpis/:id", async (c) => {
   }
   if (k.ownerId !== userId && role !== "owner") {
     return c.json(
-      { error: "forbidden", message: "only the creator or leader can delete this" },
+      { error: "forbidden", message: "only the creator or owner can delete this" },
       403
     );
   }

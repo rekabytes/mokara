@@ -4,7 +4,8 @@ import { PanelContent } from "@/components/SidePanel";
 import type { McpConnection, TeamWithRole } from "@/lib/api";
 import { MCP_PERMISSIONS } from "@mokara/shared/agent-access";
 import { workspaceNames } from "./AgentsTab";
-import { accessText, fullDay } from "./settings-model";
+import { fullDay } from "@mokara/shared/format";
+import { accessText } from "./settings-model";
 
 export function AgentPanel({
   agent,

@@ -1,6 +1,5 @@
-import { TICKET_STATUSES, type TicketStatus } from "@mokara/shared/options";
+import { TICKET_STATUSES } from "@mokara/shared/options";
 import type { SupportTicket } from "@/lib/support-types";
-import { supportDay } from "@/lib/support-model";
 
 export type TicketView = "open" | "resolved";
 export type TicketPage = { tickets: SupportTicket[]; next_cursor: string | null };
@@ -8,12 +7,6 @@ export type TicketPage = { tickets: SupportTicket[]; next_cursor: string | null 
 export type ViewCursor = { next: string | null; deep: boolean };
 export type Tickets = { rows: SupportTicket[]; cursors: Record<TicketView, ViewCursor> };
 
-export const STATUS_LABEL: Record<TicketStatus, string> = {
-  open: "Open",
-  in_progress: "In progress",
-  waiting: "Waiting for customer",
-  resolved: "Resolved",
-};
 export const OPEN_STATUSES = TICKET_STATUSES.filter((status) => status !== "resolved");
 /** The status circle each one shows. */
 export const STATUS_MARK = {
@@ -22,7 +15,6 @@ export const STATUS_MARK = {
   waiting: "waiting",
   resolved: "done",
 } as const;
-export const PRIORITY_LABEL = { high: "High", medium: "Medium", low: "Low" } as const;
 
 export const NO_TICKETS: Tickets = {
   rows: [],
@@ -71,16 +63,4 @@ export function findTickets(rows: SupportTicket[], text: string, siteId: string 
           .includes(wanted)
     )
     .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
-}
-
-/** "12m", "5h", "Yesterday", "3d", then the date. */
-export function shortAge(iso: string, now: number) {
-  const minutes = Math.floor((now - new Date(iso).getTime()) / 60_000);
-  if (minutes < 1) return "Now";
-  if (minutes < 60) return `${minutes}m`;
-  const day = supportDay(iso, new Date(now));
-  if (day === "Today") return `${Math.floor(minutes / 60)}h`;
-  if (day === "Yesterday") return day;
-  const days = Math.ceil(minutes / 1440);
-  return days < 7 ? `${days}d` : day;
 }

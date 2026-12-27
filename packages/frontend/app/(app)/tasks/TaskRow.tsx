@@ -1,5 +1,6 @@
 "use client";
 
+import { PRIORITY_LABELS } from "@mokara/shared/options";
 import { Avatar } from "@/components/Avatar";
 import { LineIcon } from "@/components/LineIcon";
 import { PriorityBars } from "@/components/PriorityBars";
@@ -7,7 +8,6 @@ import { SizeBadge } from "@/components/SizeBadge";
 import { StatusMark } from "@/components/StatusMark";
 import { useRef, useState } from "react";
 import { ProjectDot } from "./chrome";
-import { PRIORITY_LABEL } from "./board-model";
 import { dueText, isClosed } from "./task-format";
 import type { Project, Task } from "@/lib/api";
 import { DUR, listItemVariants, snap } from "@/lib/motion";
@@ -147,9 +147,9 @@ export function TaskRow({
           </>
         )}
       </span>
-      <span className="task-row-priority" title={`${PRIORITY_LABEL[task.priority]} priority`}>
+      <span className="task-row-priority" title={`${PRIORITY_LABELS[task.priority]} priority`}>
         <PriorityBars priority={task.priority} />
-        <span className="sr-only">{PRIORITY_LABEL[task.priority]} priority</span>
+        <span className="sr-only">{PRIORITY_LABELS[task.priority]} priority</span>
       </span>
       <span className="task-row-size">
         <SizeBadge size={task.size} />

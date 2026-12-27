@@ -4,6 +4,26 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.37",
+    date: "2026-12-27",
+    title: "Yearly plans, 2 months free",
+    summary: "Pay for 10 months and get 12. Monthly plans still start with a free month.",
+    changes: [
+      {
+        title: "Yearly is 2 months free",
+        body: "Starter is $40 for 12 months instead of $48. Pro is $150 instead of $180. You pay on the day you start.",
+      },
+      {
+        title: "Monthly starts with a free month",
+        body: "Your first monthly plan is still $0 for 30 days. Settings, pricing and sign-up now say what you pay today for each choice.",
+      },
+      {
+        title: "Same names and dates on every page",
+        body: "Tasks are Todo, In progress or Done everywhere, including the Analytics timeline. Dates and times read the same across tasks, files, support and settings.",
+      },
+    ],
+  },
+  {
     version: "0.2.36",
     date: "2026-12-27",
     title: "Bigger uploads work again",

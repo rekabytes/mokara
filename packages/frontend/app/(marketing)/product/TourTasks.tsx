@@ -1,5 +1,6 @@
 "use client";
 
+import { PRIORITY_LABELS, TASK_STATUS_LABELS } from "@mokara/shared/options";
 import { useState } from "react";
 import {
   AppButton,
@@ -20,10 +21,13 @@ const FILTERS: [TaskFilter, string][] = [
   ["active", "Active"],
   ["today", "Today"],
   ["week", "This week"],
-  ["done", "Done"],
+  ["done", TASK_STATUS_LABELS.done],
 ];
-const LABELS = { todo: "Todo", going: "In progress", done: "Done" };
-const PRIORITY = { high: "High", medium: "Medium", low: "Low" };
+const LABELS = {
+  todo: TASK_STATUS_LABELS.todo,
+  going: TASK_STATUS_LABELS.in_progress,
+  done: TASK_STATUS_LABELS.done,
+};
 const ORDER = ["todo", "going", "done"] as const;
 
 function visible(filter: TaskFilter) {
@@ -112,7 +116,7 @@ function TaskPanel({ task }: { task: ExampleTask }) {
         <dt>Priority</dt>
         <dd>
           <Bars priority={task.priority} />
-          {PRIORITY[task.priority]}
+          {PRIORITY_LABELS[task.priority]}
         </dd>
         <dt>Due</dt>
         <dd>

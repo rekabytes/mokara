@@ -1,10 +1,11 @@
 "use client";
 
-import { bytesText } from "@mokara/shared/format";
+import { isImage } from "@mokara/shared/options";
+import { bytesText, timeAgo } from "@mokara/shared/format";
 import { LineIcon } from "@/components/LineIcon";
 import { Avatar } from "@/components/Avatar";
 import { PencilIcon, ReplyIcon } from "./icons";
-import { isImage, timeAgo, wasEdited } from "./task-format";
+import { wasEdited } from "./task-format";
 import { api, type Attachment, type Comment } from "@/lib/api";
 import { TaskMarkdown } from "./TaskMarkdown";
 import { useState } from "react";

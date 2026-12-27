@@ -1,4 +1,6 @@
 "use client";
+import { PRIORITY_LABELS, TICKET_STATUS_LABELS } from "@mokara/shared/options";
+import { timeAgo } from "@mokara/shared/format";
 import { useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { LineIcon } from "@/components/LineIcon";
@@ -8,13 +10,7 @@ import { cn } from "@/lib/cn";
 import { supportInitial } from "@/lib/support-model";
 import type { TicketStatus } from "@mokara/shared/options";
 import type { SupportSite, SupportTicket } from "@/lib/support-types";
-import {
-  OPEN_STATUSES,
-  PRIORITY_LABEL,
-  shortAge,
-  STATUS_LABEL,
-  type TicketView,
-} from "./ticket-model";
+import { OPEN_STATUSES, type TicketView } from "./ticket-model";
 
 export function TicketList({
   view,
@@ -108,7 +104,7 @@ export function TicketList({
           if (!list.length) return null;
           const shut = closed.includes(status);
           return (
-            <section key={status} aria-label={STATUS_LABEL[status]}>
+            <section key={status} aria-label={TICKET_STATUS_LABELS[status]}>
               <button
                 type="button"
                 className="work-group"
@@ -120,7 +116,7 @@ export function TicketList({
                 }
               >
                 <LineIcon name="chevron" size={15} weight={2.2} />
-                {STATUS_LABEL[status]}
+                {TICKET_STATUS_LABELS[status]}
                 <span>{list.length}</span>
               </button>
               {!shut && rows(list)}
@@ -186,8 +182,8 @@ function TicketRow({
         <span className="sr-only">{name ? `Assigned to ${name}` : "Nobody assigned"}</span>
       </span>
       <PriorityBars priority={ticket.priority} />
-      <span className="sr-only">{PRIORITY_LABEL[ticket.priority]} priority</span>
-      <time dateTime={ticket.updated_at}>{shortAge(ticket.updated_at, now)}</time>
+      <span className="sr-only">{PRIORITY_LABELS[ticket.priority]} priority</span>
+      <time dateTime={ticket.updated_at}>{timeAgo(ticket.updated_at, now)}</time>
     </li>
   );
 }

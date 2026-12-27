@@ -1,4 +1,5 @@
 "use client";
+import { TASK_STATUS_LABELS } from "@mokara/shared/options";
 import Link from "next/link";
 import { useSetAtom } from "jotai";
 import { LineIcon } from "@/components/LineIcon";
@@ -10,8 +11,6 @@ import { openTaskAtom } from "@/lib/open-task";
 import { sizeOf } from "@mokara/shared/task-sizes";
 import { dayName } from "./days";
 import { lane, story, verdict } from "./timeline-model";
-
-const STATUS = { todo: "To do", in_progress: "In progress", done: "Done", canceled: "Canceled" };
 
 /** How one task went against its deadline. Editing stays in Tasks. */
 export function TaskPanel({
@@ -49,7 +48,7 @@ export function TaskPanel({
         <dt>Status</dt>
         <dd className="app-prop-text analytics-with-mark">
           <StatusMark status={task.status} />
-          {STATUS[task.status]}
+          {TASK_STATUS_LABELS[task.status]}
         </dd>
         <dt>Size</dt>
         <dd className="app-prop-text analytics-with-mark">

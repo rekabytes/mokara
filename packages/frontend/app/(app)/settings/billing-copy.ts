@@ -2,17 +2,16 @@
 // ones, and the rows from lib/plan-facts.ts, which the pricing page uses too.
 import type { BillingInfo, PlanCaps } from "@/lib/api";
 import { planFacts } from "@/lib/plan-facts";
-import { bytesText } from "@mokara/shared/format";
+import { bytesText, fullDay } from "@mokara/shared/format";
+import { priceText } from "@mokara/shared/plan-offer";
 import {
   BILLING_INTERVALS,
   isPaidPlan,
   PAID_PLANS,
   planName,
-  priceText,
   type PaidPlan,
   type PlanChoice,
 } from "@mokara/shared/plans";
-import { fullDay } from "./settings-model";
 
 /** What can be bought here. A server too old to say sells the first one monthly. */
 export function planChoices(options: BillingInfo["purchase_options"]): PlanChoice[] {

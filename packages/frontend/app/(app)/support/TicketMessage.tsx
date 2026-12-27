@@ -1,6 +1,7 @@
+import { clockText, recentDay } from "@mokara/shared/format";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
-import { supportClock, supportDay, supportInitial } from "@/lib/support-model";
+import { supportInitial } from "@/lib/support-model";
 
 export function TicketMessage({
   author,
@@ -28,7 +29,7 @@ export function TicketMessage({
         {author}
         {kind === "note" && <em>Note</em>}
         <time dateTime={at}>
-          {supportDay(at)}, {supportClock(at)}
+          {recentDay(at)}, {clockText(at)}
         </time>
       </header>
       <p>{body}</p>

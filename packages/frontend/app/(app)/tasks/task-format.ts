@@ -7,7 +7,7 @@
 // from a live timestamp or an `.toISOString()` round-trip.
 
 import { taskSchema } from "@/lib/api-validation";
-import type { Attachment, Comment, Task } from "@/lib/api";
+import type { Comment, Task } from "@/lib/api";
 
 /** SSE uses the same task contract as REST; reject an invalid frame whole. */
 export function asBoardTask(v: unknown): Task | null {
@@ -15,30 +15,12 @@ export function asBoardTask(v: unknown): Task | null {
   return result.success ? result.data : null;
 }
 
-export { dueDay, dueText, formatDate, isClosed, isThisWeek, isToday } from "@/lib/due-date";
+export { dueDay, dueText, isClosed, isThisWeek, isToday } from "@/lib/due-date";
 
 export function shortId(t: Task): string {
   return t.id.replace(/-/g, "").slice(0, 6).toUpperCase();
 }
 
-export function timeAgo(iso: string, now: number): string {
-  const mins = Math.floor(Math.max(0, now - Date.parse(iso)) / 60_000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-}
-
 export function wasEdited(c: Comment): boolean {
   return Math.abs(Date.parse(c.updated_at) - Date.parse(c.created_at)) > 1000;
-}
-
-// Images get a thumbnail + large view; everything else is a row with a
-// download link. The content type is the server's measurement of the bytes,
-// not the browser's guess from the extension.
-export function isImage(a: Attachment): boolean {
-  return a.content_type.startsWith("image/");
 }

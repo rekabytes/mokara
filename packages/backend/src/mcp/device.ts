@@ -1,8 +1,8 @@
+import { remotePeer } from "./remote-peer.ts";
 import { DAYS } from "@mokara/shared/limits";
 import { randomInt } from "node:crypto";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { getConnInfo } from "@hono/node-server/conninfo";
 import { z } from "zod";
 import { prisma } from "../db.ts";
 import { env } from "../env.ts";
@@ -48,9 +48,6 @@ type DeviceRequest = z.infer<typeof storedSchema>;
 const requestKey = (deviceHash: string) => `mcp:device:${deviceHash}`;
 const codeKey = (userCode: string) => `mcp:device-code:${userCode}`;
 
-function remotePeer(c: Context): string | undefined {
-  return c.env?.incoming ? getConnInfo(c).remote.address : undefined;
-}
 function newUserCode() {
   let code = "";
   for (let i = 0; i < 8; i++) code += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];

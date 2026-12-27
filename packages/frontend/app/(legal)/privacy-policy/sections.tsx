@@ -1,3 +1,4 @@
+import { DAYS } from "@mokara/shared/limits";
 import {
   Callout,
   Code,
@@ -433,13 +434,13 @@ export const SECTIONS: LegalSection[] = [
           collaboration tool and visibility is not an accident — it is the product.
         </P>
         <LegalTable
-          head={["Container", "Who can see the contents", "Who can change them"]}
+          head={["Workspace", "Who can see the contents", "Who can change them"]}
           rows={[
             ["Personal workspace (default at sign-up)", "Only you", "Only you"],
             [
               "Team",
               "Every member of that team, including tasks, comments, projects, KPIs and history",
-              "Members can create and bind; the creator of an item, or the team leader, can edit or delete it",
+              "Members can create and bind; the creator of an item, or the owner, can edit or delete it",
             ],
           ]}
         />
@@ -570,17 +571,17 @@ export const SECTIONS: LegalSection[] = [
             ],
             [
               "Tasks, comments, projects, KPIs",
-              "As long as you or your team keep the container",
+              "As long as you or your team keep the workspace",
               "Deleting a task deletes its comments and history (foreign keys cascade); leaving a team removes your membership",
             ],
             [
               "Files",
-              "As long as they are in the workspace, plus 30 days in the trash",
+              `As long as they are in the workspace, plus ${DAYS.trash} days in the trash`,
               "Deleted from storage after the trash period, or sooner if you delete them for good",
             ],
             [
               "Support tickets",
-              "As long as your team keeps the workspace. The customer’s private link works for 90 days",
+              `As long as your team keeps the workspace. The customer’s private link works for ${DAYS.ticketLink} days`,
               "Deleted with the workspace, or on request",
             ],
             [

@@ -3,12 +3,12 @@ import {
   isPaidPlan,
   PLAN_IDS,
   priceKey,
-  TRIAL_DAYS,
   type BillingInterval,
   type PaidPlan,
   type PlanId,
   type PriceKey,
 } from "@mokara/shared/plans";
+import { startsFree, TRIAL_DAYS } from "@mokara/shared/plan-offer";
 import Stripe from "stripe";
 import type { Prisma } from "@mokara/db/prisma/generated/client";
 import { prisma } from "../db.ts";
@@ -475,6 +475,7 @@ async function closeOpenCheckouts(userId: string, customerId: string): Promise<v
 export async function startCheckout(input: {
   userId: string;
   teamId: string;
+  interval: BillingInterval;
   priceId: string;
   origin: string;
 }): Promise<string | null> {
@@ -492,7 +493,7 @@ export async function startCheckout(input: {
       if (subscriptions.some((sub) => !ENDED.has(sub.status)))
         return await createPortalSession(customerId, input.origin);
       // Any earlier subscription, ended or not, has used up the free month.
-      const trial = subscriptions.length === 0;
+      const trial = startsFree(input.interval) && subscriptions.length === 0;
       return await createCheckoutSession({ ...input, customerId, trial });
     } catch (error) {
       // Caught in here so a customer created above is still saved.

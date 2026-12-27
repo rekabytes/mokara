@@ -5,7 +5,8 @@ import { Status, type SiteStatus } from "@/components/site/SiteMarks";
 import { SiteIcon } from "@/components/site/SiteIcons";
 import { SiteMark } from "@/components/site/SiteMark";
 import { planCaps, planFacts, type PlanFact } from "@/lib/plan-facts";
-import { FREE_PLAN, planName, TRIAL_DAYS, TRIAL_TEXT, type PlanChoice } from "@mokara/shared/plans";
+import type { planOffer } from "@mokara/shared/plan-offer";
+import { FREE_PLAN } from "@mokara/shared/plans";
 
 const TASKS: { title: string; status: SiteStatus; due: string }[] = [
   { title: "Audit design tokens", status: "going", due: "Today" },
@@ -42,7 +43,7 @@ export function AuthLayout({
   back,
   children,
   alternateHref,
-  start,
+  offer,
 }: {
   title: string;
   description?: string;
@@ -51,8 +52,8 @@ export function AuthLayout({
   back?: { label: string; onClick: () => void; disabled?: boolean };
   children: ReactNode;
   alternateHref?: string;
-  /** Signing up to start this paid plan's free month. */
-  start?: PlanChoice | null;
+  /** Signing up to start a paid plan. */
+  offer?: ReturnType<typeof planOffer> | null;
 }) {
   const copy = MODES[mode];
   return (
@@ -75,8 +76,8 @@ export function AuthLayout({
       <main className="auth-main site-wrap">
         {mode === "login" ? (
           <LoginAside />
-        ) : start ? (
-          <FreeMonthAside plan={start.plan} />
+        ) : offer ? (
+          <PaidPlanAside offer={offer} />
         ) : (
           <SignupAside />
         )}
@@ -129,18 +130,21 @@ function LoginAside() {
   );
 }
 
-function FreeMonthAside({ plan }: { plan: PlanChoice["plan"] }) {
+function PaidPlanAside({ offer }: { offer: ReturnType<typeof planOffer> }) {
   return (
     <aside className="auth-aside">
       <h2>
-        {planName(plan)},
-        <br />
-        {TRIAL_TEXT}.
+        {offer.name}
+        {offer.free && (
+          <>
+            ,
+            <br />
+            {offer.free}
+          </>
+        )}
+        .
       </h2>
-      <p>
-        Cancel in the first {TRIAL_DAYS} days and you pay nothing. Your account stays, on the{" "}
-        {FREE_PLAN.name} plan.
-      </p>
+      <p>{offer.promise}</p>
     </aside>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { monthYear } from "@mokara/shared/format";
 import { TEXT } from "@mokara/shared/limits";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import { api, type TeamWithRole } from "@/lib/api";
 import { useContainers } from "@/lib/containers";
 import { setSessionUser, useSession } from "@/lib/session";
 import { Section } from "./Section";
-import { monthOf, shownName } from "./settings-model";
+import { shownName } from "./settings-model";
 import { UsernameClaim } from "./UsernameClaim";
 
 export function ProfileTab({ contactEmail }: { contactEmail: string | null }) {
@@ -46,7 +47,7 @@ export function ProfileTab({ contactEmail }: { contactEmail: string | null }) {
             <b>{name}</b>
             <span>
               @{user?.username}
-              {user && `, here since ${monthOf(user.created_at)}`}
+              {user && `, here since ${monthYear(user.created_at)}`}
             </span>
           </div>
         </div>

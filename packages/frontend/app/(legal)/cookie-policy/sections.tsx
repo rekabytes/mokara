@@ -1,3 +1,4 @@
+import { DAYS } from "@mokara/shared/limits";
 import {
   Callout,
   Code,
@@ -91,7 +92,7 @@ export const SECTIONS: LegalSection[] = [
               <Code key="mokara_token">mokara_token</Code>,
               "First-party · Strictly necessary (session authentication)",
               "Identifies your signed-in session so the Service does not ask for your password on every click. It holds a signed token, not your password and no other personal data.",
-              "7 days from issue",
+              `${DAYS.session} days from issue`,
             ],
           ]}
         />

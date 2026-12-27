@@ -1,3 +1,4 @@
+import { TASK_STATUSES } from "@mokara/shared/options";
 import type { ErrorCode } from "@mokara/shared/errors";
 import { Hono } from "hono";
 import { collectionPage, collectionAfter, collectionCursor } from "../lib/collection-page.ts";
@@ -50,7 +51,7 @@ async function assigneeDenial(
     ? null
     : {
         error: "assignee_not_member",
-        message: "assignee must be a member of this container",
+        message: "assignee must be a member of this workspace",
         status: 400,
       };
 }
@@ -81,7 +82,7 @@ async function bindingDenial(
       return {
         status: 404,
         error: "kpi_not_found",
-        message: "one of those KPIs is not in this container",
+        message: "one of those KPIs is not in this workspace",
       };
     }
     if (rows.some((r) => r.ownerId !== userId)) {
@@ -139,7 +140,7 @@ taskRoutes.get("/teams/:id/tasks", async (c) => {
   const parsedStatus = status ? taskStatusSchema.safeParse(status) : undefined;
   if (parsedStatus && !parsedStatus.success) {
     return c.json(
-      { error: "invalid_status", message: "status must be one of: todo, in_progress, done" },
+      { error: "invalid_status", message: `status must be one of: ${TASK_STATUSES.join(", ")}` },
       400
     );
   }

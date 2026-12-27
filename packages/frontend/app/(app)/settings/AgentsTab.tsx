@@ -1,9 +1,10 @@
 "use client";
+import { shortDay, timeAgo } from "@mokara/shared/format";
 import { useState } from "react";
 import { LineIcon } from "@/components/LineIcon";
 import { ReadFailed } from "@/components/ReadFailed";
 import type { TeamWithRole } from "@/lib/api";
-import { accessText, ago, operationName, RESULTS, shortDay } from "./settings-model";
+import { accessText, operationName, RESULTS } from "./settings-model";
 import type { useAgents } from "./use-agents";
 
 export function workspaceNames(ids: string[], containers: TeamWithRole[]) {
@@ -103,7 +104,7 @@ export function AgentsTab({
                         {RESULTS[row.status]}
                       </span>
                       <time className="work-row-note is-end" dateTime={row.created_at}>
-                        {ago(row.created_at)}
+                        {timeAgo(row.created_at)}
                       </time>
                     </div>
                   </li>

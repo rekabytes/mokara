@@ -1,5 +1,6 @@
+import { count, monthName } from "@mokara/shared/format";
 import type { KpiGoal } from "@/lib/kpi-goals";
-import { calendarDay, count, dateOf, dayName, isoDay, localDay } from "./days";
+import { calendarDay, dateOf, dayName, isoDay, localDay } from "./days";
 
 /** The reader's own day, like the rest of Analytics. */
 export const kpiToday = () => isoDay(localDay(Date.now()));
@@ -31,9 +32,7 @@ export function periodName(period: Pick<KpiGoal, "start_date" | "end_date">, tod
       after.getUTCMonth() -
       from.getUTCMonth() ===
       1;
-  return month
-    ? new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" }).format(from)
-    : periodText(period, today);
+  return month ? monthName(from, "long", "UTC") : periodText(period, today);
 }
 
 /** A period over two months long is followed by another quarter. */

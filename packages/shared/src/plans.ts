@@ -1,6 +1,7 @@
 // Every plan Mokara has, once. The server enforces these limits, checkout sells
 // these plans, and the pricing page, Settings, sign-up, the guides and the admin
 // console all read this list. docs/development/single-source.md says how to add one.
+// What starting one costs, in words, is in plan-offer.ts.
 import { inWords } from "./format.ts";
 import { GiB, MiB } from "./limits.ts";
 
@@ -121,6 +122,16 @@ export type PlanId = Entry["id"];
 /** The plans that can be bought. Opening one makes the server ask for its price. */
 export type PaidPlan = Exclude<Extract<Entry, { open: true }>["id"], "free">;
 export type PlanLimits = PlanEntry["limits"];
+/** A plan's limits as the API sends them. `cap` turns "no limit" into null. */
+export const planCaps = <T>(limits: PlanLimits, cap: (limit: number) => T) => ({
+  members: cap(limits.members),
+  teams: cap(limits.teams),
+  storage_bytes: cap(limits.storageBytes),
+  file_bytes: cap(limits.maxFileBytes),
+  github_repositories: cap(limits.githubRepositories),
+  support_sites: cap(limits.supportSites),
+  support_tickets: cap(limits.supportTickets),
+});
 /** A plan as a plain record, for code that treats them all alike. */
 export type PlanInfo = Omit<PlanEntry, "id"> & { id: PlanId };
 
@@ -143,13 +154,6 @@ export const BILLING_INTERVALS = ["monthly", "yearly"] as const;
 export type BillingInterval = (typeof BILLING_INTERVALS)[number];
 export type PlanChoice = { plan: PaidPlan; interval: BillingInterval };
 
-/** Months paid for in a year. The other two are free. */
-export const YEAR_COSTS_MONTHS = 10;
-export const FREE_YEAR_MONTHS = 12 - YEAR_COSTS_MONTHS;
-
-/** The first paid plan an account starts is free for this long, once. */
-export const TRIAL_DAYS = 30;
-export const TRIAL_TEXT = "1 month free";
 /** A paid plan stays on this long after a payment fails. */
 export const GRACE_DAYS = 7;
 
@@ -160,12 +164,6 @@ export type TrialState = (typeof TRIAL_STATES)[number];
 export type PriceKey = `${PaidPlan}_${BillingInterval}`;
 export const priceKey = (plan: PaidPlan, interval: BillingInterval): PriceKey =>
   `${plan}_${interval}`;
-
-/** "$4 a month" or "$40 a year". */
-export function priceText({ plan, interval }: PlanChoice): string {
-  const usd = planInfo(plan).monthlyUsd;
-  return interval === "yearly" ? `$${usd * YEAR_COSTS_MONTHS} a year` : `$${usd} a month`;
-}
 
 /** "Starter or Pro", from the plans that can be bought. */
 export function paidPlanNames(joiner: "and" | "or"): string {

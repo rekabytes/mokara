@@ -1,4 +1,4 @@
-import { isPaidPlan, PLAN_IDS, planName, type PlanLimits } from "@mokara/shared/plans";
+import { isPaidPlan, PLAN_IDS, planCaps, planName } from "@mokara/shared/plans";
 import type { ErrorCode } from "@mokara/shared/errors";
 import { Hono } from "hono";
 import type Stripe from "stripe";
@@ -45,18 +45,6 @@ function publicOrigin(c: {
   req: { header: (n: string) => string | undefined; url: string };
 }): string {
   return c.req.header("origin") ?? new URL(c.req.url).origin;
-}
-
-function planCaps(limits: PlanLimits) {
-  return {
-    members: publicCap(limits.members),
-    teams: publicCap(limits.teams),
-    storage_bytes: publicCap(limits.storageBytes),
-    file_bytes: publicCap(limits.maxFileBytes),
-    github_repositories: publicCap(limits.githubRepositories),
-    support_sites: publicCap(limits.supportSites),
-    support_tickets: publicCap(limits.supportTickets),
-  };
 }
 
 // GET /me/billing — the settings tile's payload. Plan + billing state + the
@@ -109,12 +97,15 @@ billingRoutes.get("/me/billing", async (c) => {
       used: memberScopeForOwner(user) === "account" ? await peopleUsedByOwner(userId) : null,
       limit: publicCap(limits.members),
     },
-    caps: planCaps({ ...limits, githubRepositories: await githubRepositoryLimit(userId) }),
+    caps: planCaps(
+      { ...limits, githubRepositories: await githubRepositoryLimit(userId) },
+      publicCap
+    ),
     // The whole tier ladder, from the one table. The settings tile renders
     // "what the next tier unlocks" from this — numbers are never hardcoded
     // in the UI, so display and enforcement can't drift apart. Raw tiers,
     // not DEPLOY_MODE-filtered: on self-hosted the pitch is hidden anyway.
-    plans: Object.fromEntries(PLAN_IDS.map((id) => [id, planCaps(limitsFor(id))])),
+    plans: Object.fromEntries(PLAN_IDS.map((id) => [id, planCaps(limitsFor(id), publicCap)])),
   });
 });
 
@@ -168,13 +159,13 @@ billingRoutes.post("/teams/:id/billing/checkout", async (c) => {
     return c.json({ error: "forbidden", message: "not a member of this team" }, 403);
   }
   if (role !== "owner") {
-    return c.json({ error: "owner_only", message: "only the workspace leader can subscribe" }, 403);
+    return c.json({ error: "owner_only", message: "only the workspace owner can subscribe" }, 403);
   }
   const choice = readChoice((await c.req.text()) || STARTER_MONTHLY);
   if ("error" in choice)
     return c.json({ error: choice.error, message: choice.message }, choice.status);
-  const { priceId } = choice;
-  const url = await startCheckout({ userId, teamId, priceId, origin: publicOrigin(c) });
+  const { interval, priceId } = choice;
+  const url = await startCheckout({ userId, teamId, interval, priceId, origin: publicOrigin(c) });
   if (!url) {
     return c.json(
       {

@@ -1,6 +1,6 @@
 "use client";
 
-import { bytesText } from "@mokara/shared/format";
+import { bytesText, countText } from "@mokara/shared/format";
 import { FILES, TEXT } from "@mokara/shared/limits";
 import { MenuItem, PropertyMenu } from "@/components/PropertyMenu";
 import { LineIcon } from "@/components/LineIcon";
@@ -243,8 +243,7 @@ export function NewTaskModal({
                 role="status"
                 className={cn("task-limit", descriptionOver && "is-late")}
               >
-                {descriptionLength.toLocaleString()} of {TEXT.taskDescription.toLocaleString()}{" "}
-                characters
+                {countText(descriptionLength)} of {countText(TEXT.taskDescription)} characters
               </p>
             )}
           </div>

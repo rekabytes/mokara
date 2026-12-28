@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { useContainers } from "@/lib/containers";
 import { UatWorkspace } from "./UatWorkspace";
 
-export type AgentSetup = { endpoint: string | null; skillUrl: string | null };
+export type AgentSetup = { endpoint: string | null; installSkill: string | null };
 
 export function UatPage(setup: AgentSetup) {
   const { selected, error } = useContainers();

@@ -60,6 +60,8 @@ test("a locked site shows the password page at the same address", async (t) => {
     "/api/me",
     "/.well-known/oauth-authorization-server",
     "/setup.md",
+    "/setup/mokara-1.2.3.tgz",
+    "/skills/mokara/SKILL.md",
     "/robots.txt",
   ]) {
     const response = await proxy(new NextRequest(`https://dev.invalid${path}`));

@@ -141,6 +141,8 @@ typings/
 .stylelintcache
 *.tsbuildinfo
 packages/frontend/next-env.d.ts
+# Packed from packages/cli when the frontend starts or builds.
+packages/frontend/public/setup/
 .pnpm-store/
 
 # ---------- Prisma ----------

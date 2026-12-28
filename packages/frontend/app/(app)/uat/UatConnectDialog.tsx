@@ -1,19 +1,14 @@
 "use client";
 import { timeAgo } from "@mokara/shared/format";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { AppDialog } from "@/components/AppDialog";
 import { CopyBox } from "@/components/CopyBox";
-import {
-  UAT_SKILL_AGENTS,
-  uatSkillInstallCommand,
-  type UatAgentCheck,
-  type UatSkillAgent,
-} from "@/lib/uat";
+import type { UatAgentCheck } from "@/lib/uat";
 import { StepMark } from "./UatBits";
 import type { AgentSetup } from "./UatPage";
 
 export function UatConnectDialog({
-  setup: { endpoint, skillUrl },
+  setup: { endpoint, installSkill },
   checks,
   onClose,
 }: {
@@ -21,7 +16,6 @@ export function UatConnectDialog({
   checks: UatAgentCheck[];
   onClose: () => void;
 }) {
-  const [agent, setAgent] = useState<UatSkillAgent>("claude-code");
   const mine = checks.filter((check) => check.mine);
   // A browser check can only come from an agent that did the first two steps.
   const seen = mine[0] ?? null;
@@ -36,22 +30,15 @@ export function UatConnectDialog({
       onClose={onClose}
       footer={<button className="app-button">Done</button>}
     >
-      <div className="app-choice uat-pick" role="group" aria-label="Agent">
-        {UAT_SKILL_AGENTS.map(({ id, label }) => (
-          <button key={id} type="button" aria-pressed={agent === id} onClick={() => setAgent(id)}>
-            {label}
-          </button>
-        ))}
-      </div>
-      {!endpoint || !skillUrl ? (
+      {!endpoint || !installSkill ? (
         <p className="work-tip" role="alert">
           The connection details aren’t available right now. Reload this page to try again.
         </p>
       ) : (
         <ol className="uat-todo">
           <Item number={1} done={seen !== null} title="Install the testing skill">
-            <p>Run this in your project’s terminal.</p>
-            <CopyBox value={uatSkillInstallCommand(skillUrl, agent)} />
+            <p>Run this in a terminal. It installs the skill for every agent on your computer.</p>
+            <CopyBox value={installSkill} />
           </Item>
           <Item number={2} done={seen !== null} title="Add Mokara to the agent">
             <p>Add this as a remote MCP server, sign in, and turn on “Run website UAT”.</p>

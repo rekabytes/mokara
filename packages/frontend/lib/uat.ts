@@ -145,19 +145,3 @@ export function uatRunPrompt(flowKey: string, fromStep?: number) {
     ? `Use mokara-uat to run ${flowKey} from step ${fromStep}`
     : `Use mokara-uat to run ${flowKey}`;
 }
-
-/** Quote a URL as one POSIX shell argument, including literal apostrophes. */
-export function shellQuote(value: string) {
-  return "'" + value.replaceAll("'", "'\\''") + "'";
-}
-
-export const UAT_SKILL_AGENTS = [
-  { id: "codex", label: "Codex" },
-  { id: "claude-code", label: "Claude Code" },
-  { id: "universal", label: "Other" },
-] as const;
-export type UatSkillAgent = (typeof UAT_SKILL_AGENTS)[number]["id"];
-
-export function uatSkillInstallCommand(skillUrl: string, agent: UatSkillAgent) {
-  return `npx skills@latest add ${shellQuote(skillUrl)} --skill mokara-uat --agent ${agent} --yes`;
-}

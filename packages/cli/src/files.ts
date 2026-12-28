@@ -1,5 +1,12 @@
 import { chmod, mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
+
+/** Turns "~/x", as the shared agent list writes it, into a path on this computer. */
+export function fromHome(path: string) {
+  if (!path.startsWith("~/")) throw new Error(`Not a path in the home folder: ${path}`);
+  return join(homedir(), ...path.slice(2).split("/"));
+}
 
 export async function exists(path: string) {
   try {

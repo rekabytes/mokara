@@ -30,11 +30,14 @@ COPY packages/frontend/package.json packages/frontend/
 COPY packages/backend/package.json packages/backend/
 COPY packages/db/package.json packages/db/
 COPY packages/shared/package.json packages/shared/
+COPY packages/cli/package.json packages/cli/
 RUN pnpm install --frozen-lockfile
 
 # ---- build: .next/standalone + traced workspace files ----
 FROM deps AS build
 COPY packages/shared packages/shared
+# The build packs the setup command into public/setup, where npx downloads it.
+COPY packages/cli packages/cli
 COPY packages/frontend packages/frontend
 WORKDIR /app/packages/frontend
 ENV NEXT_TELEMETRY_DISABLED=1

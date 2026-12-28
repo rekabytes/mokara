@@ -1,55 +1,41 @@
 import { realpath } from "node:fs/promises";
-import { homedir } from "node:os";
-import { join } from "node:path";
-import { ConfigError, exists, readText, writeAtomic } from "./files.js";
-
-/** The rule that makes Mokara an agent's default for task work. The docs page
- * and setup.md show the same text; a frontend test keeps them in step. */
-export const DEFAULT_RULE =
-  "When I ask about tasks, projects, KPIs or planned work, use Mokara unless I name another tool. " +
-  "Don't create or change anything in Mokara unless I ask. Asking you to work on a task covers " +
-  "moving it to In progress when you start and to Done when it's finished.";
+import { dirname, join } from "node:path";
+import { DEFAULT_RULE, setupAgent, type SetupAgentId } from "@mokara/shared/agents";
+import { ConfigError, exists, fromHome, readText, writeAtomic } from "./files.js";
 
 const START = "<!-- mokara:start (added by Mokara setup) -->";
 const END = "<!-- mokara:end -->";
 const startPattern = /<!-- mokara:start\b[^\n]*?-->/g;
 const endPattern = /<!-- mokara:end -->/g;
 
-const home = homedir();
-const claudeRules = join(home, ".claude", "CLAUDE.md");
-
 /** The global rules file an agent reads, or null when it has none setup can edit. */
-export async function rulesPath(agentId: string): Promise<string | null> {
+export async function rulesPath(agentId: SetupAgentId): Promise<string | null> {
+  const { rules } = setupAgent(agentId);
+  // Cursor keeps user rules in its settings, and Windsurf's file has moved between
+  // versions, so the user adds the rule there by hand.
+  if (!rules) return null;
+  const usual = fromHome(rules);
   switch (agentId) {
-    case "claude-code":
-      return claudeRules;
     case "codex": {
       // Codex reads the override instead of AGENTS.md when it has content.
-      const dir = process.env.CODEX_HOME || join(home, ".codex");
+      const dir = process.env.CODEX_HOME || dirname(usual);
       const override = join(dir, "AGENTS.override.md");
       return (await readText(override))?.trim() ? override : join(dir, "AGENTS.md");
     }
     case "opencode": {
       // Without its own AGENTS.md, OpenCode reads Claude Code's file. Creating
       // one would hide those rules, so add to the file it already uses.
-      const dir = process.env.XDG_CONFIG_HOME || join(home, ".config");
-      const own = join(dir, "opencode", "AGENTS.md");
-      return !(await exists(own)) && (await exists(claudeRules)) ? claudeRules : own;
+      const config = process.env.XDG_CONFIG_HOME;
+      const own = config ? join(config, "opencode", "AGENTS.md") : usual;
+      const claudeRules = await rulesPath("claude-code");
+      return claudeRules && !(await exists(own)) && (await exists(claudeRules)) ? claudeRules : own;
     }
     case "pi": {
-      const dir = join(home, ".pi", "agent");
-      const own = join(dir, "AGENTS.md");
-      const other = join(dir, "CLAUDE.md");
-      return !(await exists(own)) && (await exists(other)) ? other : own;
+      const other = join(dirname(usual), "CLAUDE.md");
+      return !(await exists(usual)) && (await exists(other)) ? other : usual;
     }
-    case "vscode":
-      return join(home, ".copilot", "copilot-instructions.md");
-    case "gemini":
-      return join(home, ".gemini", "GEMINI.md");
     default:
-      // Cursor keeps user rules in its settings, and Windsurf's file has moved
-      // between versions, so the user adds the rule there by hand.
-      return null;
+      return usual;
   }
 }
 
@@ -94,7 +80,7 @@ export type RuleResult = {
 
 /** Turns the default rule on or off for one agent. Never throws: the
  * connection works without the rule. */
-export async function setRule(agentId: string, on: boolean): Promise<RuleResult> {
+export async function setRule(agentId: SetupAgentId, on: boolean): Promise<RuleResult> {
   let path: string | undefined;
   try {
     const file = await rulesPath(agentId);

@@ -1,15 +1,15 @@
 import { getMcpConnectionUrl } from "@/lib/mcp-connection.server";
-import { MOKARA_DEFAULT_RULE } from "@/lib/mokara-rule";
+import { setupCommand, shellQuote } from "@/lib/setup-command";
+import { DEFAULT_RULE } from "@mokara/shared/agents";
 
 // Instructions a coding agent reads and follows to connect every agent on the
 // user's computer. The server URL comes from backend discovery per request, so
 // one image serves every deployment.
 export const dynamic = "force-dynamic";
 
-const CLI = "npx -y mokara@latest";
-
 function instructions(server: string) {
-  const quoted = `'${server.replaceAll("'", "'\\''")}'`;
+  const cli = setupCommand(server);
+  const quoted = shellQuote(server);
   return `# Set up Mokara
 
 You are connecting Mokara, a workspace for tasks, projects and KPIs, to the coding agents on this
@@ -28,7 +28,7 @@ Node.js 20 or later is required.
 1. See what will change. Run:
 
    \`\`\`
-   ${CLI} setup plan --server ${quoted}
+   ${cli} setup plan --server ${quoted}
    \`\`\`
 
    Tell the user which agents it found and ask whether to continue. If they want only some of
@@ -37,14 +37,14 @@ Node.js 20 or later is required.
    Also tell the user that setup makes Mokara the default for task work, by adding this rule to
    each agent's global rules file:
 
-   > ${MOKARA_DEFAULT_RULE}
+   > ${DEFAULT_RULE}
 
    It is on by default. If the user does not want it, add \`--default off\` to the next command.
 
 2. Start sign-in. Run:
 
    \`\`\`
-   ${CLI} setup start --server ${quoted}
+   ${cli} setup start --server ${quoted}
    \`\`\`
 
    It prints a link and a code, and may open the browser. Give the user the link and the code
@@ -59,7 +59,7 @@ Node.js 20 or later is required.
 3. Finish. After the user says they approved, run:
 
    \`\`\`
-   ${CLI} setup finish
+   ${cli} setup finish
    \`\`\`
 
    Exit codes:

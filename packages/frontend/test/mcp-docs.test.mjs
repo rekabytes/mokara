@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import guideModule from "../app/(marketing)/docs/mcp/page.tsx";
 import { getMcpConnectionUrl } from "../lib/mcp-connection.server.ts";
-import { MOKARA_DEFAULT_RULE } from "../lib/mokara-rule.ts";
+import { DEFAULT_RULE, SETUP_AGENTS, setupPackagePath } from "@mokara/shared/agents";
+import frontend from "../package.json" with { type: "json" };
 import { GET as getSetup } from "../app/setup.md/route.ts";
 const McpGuidePage = typeof guideModule === "function" ? guideModule : guideModule.default;
 function configureBackend(t) {
@@ -31,17 +32,17 @@ test("docs and both client configurations follow backend discovery at request ti
     "https://app.example.invalid/api/mcp",
   ]) {
     const html = renderToStaticMarkup(await McpGuidePage());
-    assert.equal(html.split(resource).length - 1, 6);
+    assert.equal(html.split(resource).length - 1, 8);
     assert.ok(
       html.includes(`Set up Mokara: read ${new URL("/setup.md", resource).href} and follow it.`)
     );
-    const skillUrl = new URL("/skills/mokara/SKILL.md", resource).href;
-    assert.ok(
-      html.includes(
-        `npx skills@latest add &#x27;${skillUrl}&#x27; --skill mokara --agent universal --yes`
-      )
-    );
-    assert.ok(html.includes(".agents/skills/mokara/SKILL.md"));
+    const setup = `npx -y ${new URL(setupPackagePath(frontend.version), resource).href}`;
+    assert.ok(html.includes(`${setup} skill mokara --server &#x27;${resource}&#x27;`));
+    const instructions = await (await getSetup()).text();
+    for (const step of ["plan", "start"])
+      assert.ok(instructions.includes(`${setup} setup ${step} --server '${resource}'`));
+    assert.ok(instructions.includes(`${setup} setup finish`));
+    for (const { name } of SETUP_AGENTS) assert.ok(html.includes(`<th scope="row">${name}</th>`));
     assert.ok(html.includes("without reconnecting"));
     assert.ok(html.includes("Existing GitHub-enabled connections"));
     assert.ok(!html.includes("Select the repositories again"));
@@ -63,7 +64,7 @@ test("absent backend configuration never inherits a local or production URL", as
   assert.ok(!html.includes("mokara.my"));
   assert.ok(!html.includes("localhost"));
   assert.ok(!html.includes("&quot;url&quot;"));
-  assert.ok(!html.includes("npx skills@latest add"));
+  assert.ok(!html.includes("npx"));
   assert.ok(!html.includes("Set up Mokara: read"));
 });
 test("invalid metadata and backend failures return unavailable instead of invented endpoints", async (t) => {
@@ -140,8 +141,6 @@ test("the default rule is the same in setup, the docs and the instructions agent
   t.mock.method(globalThis, "fetch", async () =>
     Response.json({ resource: "https://staging.example.invalid/api/mcp" })
   );
-  const { DEFAULT_RULE } = await import("../../cli/src/rules.ts");
-  assert.equal(MOKARA_DEFAULT_RULE, DEFAULT_RULE);
   const html = renderToStaticMarkup(await McpGuidePage());
   assert.ok(html.includes(DEFAULT_RULE.replaceAll("'", "&#x27;")));
   const text = await (await getSetup()).text();

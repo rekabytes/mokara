@@ -1,11 +1,14 @@
 import { spawnSync } from "node:child_process";
-import { access, constants } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { access, constants, readdir } from "node:fs/promises";
 import { homedir, platform } from "node:os";
-import { delimiter, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
+import { SETUP_AGENTS, setupAgent, type SetupAgentId } from "@mokara/shared/agents";
 import {
   ConfigError,
   child,
   exists,
+  fromHome,
   isObject,
   readJsonObject,
   readText,
@@ -19,11 +22,9 @@ const TOKEN_PATTERN = /mk_mcp_[A-Za-z0-9_-]{43}/;
 
 export type Agent = {
   /** Stable id sent to Mokara and used for --agents. */
-  id: string;
+  id: SetupAgentId;
   /** Shown to the user and used in the connection name. */
   name: string;
-  /** Agent id understood by the skills CLI (`npx skills add --agent`). */
-  skillAgent: string;
   /** Where the server entry goes, for the plan. */
   target: string;
   detect(): Promise<boolean>;
@@ -59,23 +60,24 @@ const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
 
 /** An agent whose MCP servers live in one key of a JSON file. */
 function jsonAgent(options: {
-  id: string;
-  name: string;
-  skillAgent: string;
-  path: string;
-  marker: string;
+  id: SetupAgentId;
+  /** Only when the settings file is not the one in the shared list. */
+  path?: string;
+  /** Only when the folder of the settings file does not prove it is installed. */
+  detect?: () => Promise<boolean>;
   serversKey: string;
   entry: (server: string, token: string) => JsonObject;
 }): Agent {
+  const { id, name, settings } = setupAgent(options.id);
+  const path = options.path ?? fromHome(settings);
   return {
-    id: options.id,
-    name: options.name,
-    skillAgent: options.skillAgent,
-    target: options.path,
-    detect: () => exists(options.marker),
+    id,
+    name,
+    target: path,
+    detect: options.detect ?? (() => exists(dirname(path))),
     async currentToken() {
       try {
-        const config = await readJsonObject(options.path);
+        const config = await readJsonObject(path);
         const servers = config[options.serversKey];
         return isObject(servers) ? tokenIn(servers[SERVER_NAME]) : null;
       } catch {
@@ -83,9 +85,9 @@ function jsonAgent(options: {
       }
     },
     async write(server, token) {
-      const config = await readJsonObject(options.path);
-      child(config, options.serversKey, options.path)[SERVER_NAME] = options.entry(server, token);
-      await writeJson(options.path, config);
+      const config = await readJsonObject(path);
+      child(config, options.serversKey, path)[SERVER_NAME] = options.entry(server, token);
+      await writeJson(path, config);
     },
   };
 }
@@ -99,13 +101,12 @@ function claudeEnv() {
 }
 const claudeCode: Agent = {
   id: "claude-code",
-  name: "Claude Code",
-  skillAgent: "claude-code",
+  name: setupAgent("claude-code").name,
   target: "claude mcp (user scope)",
   detect: () => onPathAsync("claude"),
   async currentToken() {
     try {
-      const config = await readJsonObject(join(home, ".claude.json"));
+      const config = await readJsonObject(fromHome(setupAgent("claude-code").settings));
       const servers = config.mcpServers;
       return isObject(servers) ? tokenIn(servers[SERVER_NAME]) : null;
     } catch {
@@ -135,8 +136,8 @@ const claudeCode: Agent = {
 };
 
 // ---- Codex: TOML. Replace only the [mcp_servers.mokara] tables, keep the rest byte for byte.
-const codexHome = process.env.CODEX_HOME || join(home, ".codex");
-const codexPath = join(codexHome, "config.toml");
+const codexPath = fromHome(setupAgent("codex").settings);
+const codexHome = dirname(codexPath);
 const tableHeader = /^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(#.*)?$/;
 function isMokaraTable(name: string) {
   const normalized = name.replace(/\s+/g, "").replace(/"/g, "");
@@ -159,8 +160,7 @@ function splitCodex(text: string) {
 const tomlString = (value: string) => JSON.stringify(value);
 const codex: Agent = {
   id: "codex",
-  name: "Codex",
-  skillAgent: "codex",
+  name: setupAgent("codex").name,
   target: codexPath,
   detect: async () => (await exists(codexHome)) || (await onPathAsync("codex")),
   async currentToken() {
@@ -188,13 +188,9 @@ const codex: Agent = {
 };
 
 // ---- OpenCode: refuse .jsonc (comments) rather than strip them.
-const opencodeDir = join(process.env.XDG_CONFIG_HOME || join(home, ".config"), "opencode");
+const opencodeDir = dirname(fromHome(setupAgent("opencode").settings));
 const opencodeJson = jsonAgent({
   id: "opencode",
-  name: "OpenCode",
-  skillAgent: "opencode",
-  path: join(opencodeDir, "opencode.json"),
-  marker: opencodeDir,
   serversKey: "mcp",
   // oauth: false, or OpenCode tries its own sign-in before sending the header.
   entry: (url, token) => ({
@@ -227,56 +223,91 @@ function vscodeUserDir() {
   return join(process.env.XDG_CONFIG_HOME || join(home, ".config"), "Code", "User");
 }
 
-export const AGENTS: Agent[] = [
-  claudeCode,
+/** Antigravity and Gemini CLI share ~/.gemini, so that folder alone proves neither. */
+const geminiHome = dirname(fromHome(setupAgent("gemini").settings));
+async function hasAntigravity() {
+  try {
+    // The app, the editor and the command line each keep a folder named after it.
+    return (await readdir(geminiHome)).some((name) => name.startsWith("antigravity"));
+  } catch {
+    return false;
+  }
+}
+
+// ---- Devin, once Windsurf. Versions before June 2026 read only the old file, and newer ones
+// still import it, so an old Mokara entry there would come back with a revoked token.
+const devin = jsonAgent({
+  id: "windsurf",
+  serversKey: "mcpServers",
+  entry: (url, token) => ({ url, headers: bearer(token) }),
+});
+const windsurfPath = join(home, ".codeium", "windsurf", "mcp_config.json");
+const oldWindsurf = jsonAgent({
+  id: "windsurf",
+  path: windsurfPath,
+  serversKey: "mcpServers",
+  entry: (serverUrl, token) => ({ serverUrl, headers: bearer(token) }),
+});
+/** True when this computer has only a Windsurf from before the rename. */
+export const onlyOldWindsurf = () =>
+  existsSync(dirname(windsurfPath)) && !existsSync(dirname(devin.target));
+const windsurf: Agent = {
+  ...devin,
+  get target() {
+    return onlyOldWindsurf() ? windsurfPath : devin.target;
+  },
+  detect: async () =>
+    (await devin.detect()) || (await oldWindsurf.detect()) || (await onPathAsync("devin")),
+  currentToken: async () => (await devin.currentToken()) ?? (await oldWindsurf.currentToken()),
+  async write(server, token) {
+    if (onlyOldWindsurf()) return oldWindsurf.write(server, token);
+    await devin.write(server, token);
+    if (!(await oldWindsurf.currentToken())) return;
+    const old = await readJsonObject(windsurfPath);
+    delete child(old, "mcpServers", windsurfPath)[SERVER_NAME];
+    await writeJson(windsurfPath, old);
+  },
+};
+
+const adapters: Record<SetupAgentId, Agent> = {
+  "claude-code": claudeCode,
   codex,
   opencode,
-  jsonAgent({
+  pi: jsonAgent({
     id: "pi",
-    name: "Pi",
-    skillAgent: "pi",
-    path: join(home, ".pi", "agent", "mcp.json"),
-    marker: join(home, ".pi", "agent"),
     serversKey: "mcpServers",
     entry: (url, token) => ({ url, headers: bearer(token) }),
   }),
-  jsonAgent({
+  cursor: jsonAgent({
     id: "cursor",
-    name: "Cursor",
-    skillAgent: "cursor",
-    path: join(home, ".cursor", "mcp.json"),
-    marker: join(home, ".cursor"),
+    // The terminal version has its own folder, and reads the same settings file.
+    detect: async () =>
+      (await exists(join(home, ".cursor"))) || (await exists(join(home, ".grok"))),
     serversKey: "mcpServers",
     entry: (url, token) => ({ url, headers: bearer(token) }),
   }),
-  jsonAgent({
+  vscode: jsonAgent({
     id: "vscode",
-    name: "VS Code",
-    skillAgent: "github-copilot",
     path: join(vscodeUserDir(), "mcp.json"),
-    marker: vscodeUserDir(),
     serversKey: "servers",
     entry: (url, token) => ({ type: "http", url, headers: bearer(token) }),
   }),
-  jsonAgent({
-    id: "windsurf",
-    name: "Windsurf",
-    skillAgent: "windsurf",
-    path: join(home, ".codeium", "windsurf", "mcp_config.json"),
-    marker: join(home, ".codeium", "windsurf"),
-    serversKey: "mcpServers",
-    entry: (serverUrl, token) => ({ serverUrl, headers: bearer(token) }),
-  }),
-  jsonAgent({
+  windsurf,
+  gemini: jsonAgent({
     id: "gemini",
-    name: "Gemini CLI",
-    skillAgent: "gemini-cli",
-    path: join(home, ".gemini", "settings.json"),
-    marker: join(home, ".gemini"),
+    detect: async () =>
+      (await exists(fromHome(setupAgent("gemini").settings))) || (await onPathAsync("gemini")),
     serversKey: "mcpServers",
     entry: (httpUrl, token) => ({ httpUrl, headers: bearer(token) }),
   }),
-];
+  antigravity: jsonAgent({
+    id: "antigravity",
+    detect: hasAntigravity,
+    serversKey: "mcpServers",
+    entry: (serverUrl, token) => ({ serverUrl, headers: bearer(token) }),
+  }),
+};
+export const AGENTS: Agent[] = SETUP_AGENTS.map(({ id }) => adapters[id]);
 
 export async function detectAgents() {
   const found: Agent[] = [];

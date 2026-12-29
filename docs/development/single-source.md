@@ -17,6 +17,7 @@ numbers out on purpose, so it cannot go out of date: open the file to see them.
 | `options.ts`                  | Fixed choices and their names: statuses, priorities, roles, ticket types, UAT results, file types |
 | `errors.ts`                   | Every error code, its words, and whether the page shows it, retries or sends the person elsewhere |
 | `agent-access.ts`             | Agent permissions, their descriptions and the ready-made sets                                     |
+| `agents.ts`                   | Agents setup connects, their files and folders, the default rule, skill names, the setup file     |
 | `task-sizes.ts`               | Task sizes and the working days each one takes                                                    |
 | `passwords.ts`                | Password rule and its wording                                                                     |
 | `usernames.ts`                | Username rule and its wording                                                                     |
@@ -95,6 +96,7 @@ existing customers, so read `plan-enforcement.ts` first.
   page and the server share it.
 - Tools: each one is registered in `backend/src/mcp`. The guide's list is
   `frontend/lib/mcp-tools.ts`. A test fails when the two lists differ.
+- Agents that setup supports: `agents.ts`. The setup command, `/setup.md` and the guide read it.
 - Limits an agent meets: `limits.ts`, the `agent…` entries.
 
 ## Questions and answers
@@ -157,6 +159,5 @@ These repeat facts and cannot import them. Check them when you change the matchi
 | Database checks in `packages/db/prisma/migrations` | Choices and plan ids. The test compares them                                               |
 | `public/skills`, `public/docs`                     | Limits an agent needs. Plain text for agents                                               |
 | Stripe prices and billing portal                   | Amounts and which plans can be changed to                                                  |
-| `packages/cli`                                     | Published on its own, so it imports nothing here                                           |
 | Changelog                                          | What was true at that release                                                              |
 | Older PRDs in this folder                          | What was decided at the time                                                               |

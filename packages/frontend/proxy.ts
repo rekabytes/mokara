@@ -18,7 +18,8 @@ const AUTH_PATHS = ["/login", "/signup"];
 const SITE_ACCESS_PATH = "/site-access";
 // The backend checks API calls itself. Agents and crawlers read the rest, and
 // none of it is private.
-const NO_SITE_PASSWORD = /^\/(?:(?:api|\.well-known)(?:\/|$)|(?:setup\.md|robots\.txt)$)/;
+const NO_SITE_PASSWORD =
+  /^\/(?:(?:api|\.well-known)(?:\/|$)|(?:setup|skills)\/|(?:setup\.md|robots\.txt)$)/;
 
 export async function proxy(req: NextRequest) {
   const hasCookie = Boolean(req.cookies.get(AUTH_COOKIE)?.value);

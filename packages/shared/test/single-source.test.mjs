@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
 import { test } from "node:test";
 import { MCP_SCOPES } from "../src/agent-access.ts";
+import { SETUP_AGENTS } from "../src/agents.ts";
 import { ERROR_RULES } from "../src/errors.ts";
 import * as options from "../src/options.ts";
 import { BILLING_INTERVALS, PAID_PLANS, PLAN_IDS, PLANS, TRIAL_STATES } from "../src/plans.ts";
@@ -28,6 +29,7 @@ const LEGAL = /^frontend\/app\/\(legal\)\//;
 const sources = [
   "backend/src",
   "admin/src",
+  "cli/src",
   "frontend/app",
   "frontend/components",
   "frontend/hooks",
@@ -181,6 +183,15 @@ test("the database allows every choice, so a new one never fails to save", () =>
     [MCP_SCOPES, /mcp_connections_scopes_check"? CHECK\s*\([\s\S]*?scopes <@ ARRAY\[([^\]]+)\]/g],
   ];
   for (const [values, rule] of rules) assert.deepEqual(allowed(rule), [...values].sort());
+});
+
+test("agents and their folders are listed only in agents.ts, and setup uses nobody else's installer", () => {
+  const facts = SETUP_AGENTS.flatMap(({ settings, rules, skills }) => [settings, rules, skills])
+    .filter((path) => path?.startsWith("~/"))
+    // A guide may name the file in a sentence about one agent; code may not.
+    .map((path) => path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  assert.deepEqual(find(new RegExp(`"(?:${facts.join("|")})"`, "g")), []);
+  assert.deepEqual(find(/(?:npx|npm|pnpm|bunx)[\w ./-]*(?:skills@|\bmokara@|install -g)/g), []);
 });
 
 test("the agent guide lists the tools the server has", () => {

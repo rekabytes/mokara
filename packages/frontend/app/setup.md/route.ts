@@ -1,26 +1,36 @@
 import { getMcpConnectionUrl } from "@/lib/mcp-connection.server";
-import { MOKARA_DEFAULT_RULE } from "@/lib/mokara-rule";
+import { setupCommand, shellQuote } from "@/lib/setup-command";
+import { DEFAULT_RULE, SETUP_AGENTS } from "@mokara/shared/agents";
 
 // Instructions a coding agent reads and follows to connect every agent on the
 // user's computer. The server URL comes from backend discovery per request, so
 // one image serves every deployment.
 export const dynamic = "force-dynamic";
 
-const CLI = "npx -y mokara@latest";
-
 function instructions(server: string) {
-  const quoted = `'${server.replaceAll("'", "'\\''")}'`;
+  const cli = setupCommand(server);
+  const quoted = shellQuote(server);
   return `# Set up Mokara
 
 You are connecting Mokara, a workspace for tasks, projects and KPIs, to the coding agents on this
 computer. Run each command yourself. The user should only need to approve once in the browser.
 Node.js 20 or later is required.
 
+Setup works the same way for every agent below. It finds the ones on this computer and connects
+them all, whichever one is reading this:
+
+${SETUP_AGENTS.map(({ id, name }) => `- ${name}: \`${id}\``).join("\n")}
+
+If this agent is not in the list, it can still run setup for the others. To connect it too, tell
+the user to follow the steps by hand at ${new URL("/docs/mcp", server).href}.
+
 ## Rules
 
 - Never print, copy or repeat access tokens, and do not open the agent config files to show them.
   The setup command writes tokens straight into each agent's config.
 - Do not edit agent config or rules files for Mokara yourself. Let the command do it.
+- The commands need internet access and write to files in the user's home folder. If your sandbox
+  blocks either, ask the user to allow the command. Give each command up to 3 minutes.
 - If a command fails, tell the user the message it printed, in plain words.
 
 ## Steps
@@ -28,23 +38,23 @@ Node.js 20 or later is required.
 1. See what will change. Run:
 
    \`\`\`
-   ${CLI} setup plan --server ${quoted}
+   ${cli} setup plan --server ${quoted}
    \`\`\`
 
    Tell the user which agents it found and ask whether to continue. If they want only some of
-   them, add \`--agents\` with the ids from the plan (comma separated) to the next command.
+   them, add \`--agents\` with their ids (comma separated) to the next command.
 
    Also tell the user that setup makes Mokara the default for task work, by adding this rule to
    each agent's global rules file:
 
-   > ${MOKARA_DEFAULT_RULE}
+   > ${DEFAULT_RULE}
 
    It is on by default. If the user does not want it, add \`--default off\` to the next command.
 
 2. Start sign-in. Run:
 
    \`\`\`
-   ${CLI} setup start --server ${quoted}
+   ${cli} setup start --server ${quoted}
    \`\`\`
 
    It prints a link and a code, and may open the browser. Give the user the link and the code
@@ -59,7 +69,7 @@ Node.js 20 or later is required.
 3. Finish. After the user says they approved, run:
 
    \`\`\`
-   ${CLI} setup finish
+   ${cli} setup finish
    \`\`\`
 
    Exit codes:

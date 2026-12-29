@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { rm } from "node:fs/promises";
 import { homedir, hostname, platform } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
+import { matchingPreset, MCP_PERMISSIONS } from "@mokara/shared/agent-access";
+import { DEFAULT_RULE, MOKARA_SKILLS, setupPackagePath } from "@mokara/shared/agents";
 import { AGENTS, detectAgents, type Agent } from "./agents.js";
 import {
   SetupError,
@@ -15,21 +17,29 @@ import {
   verifyToken,
 } from "./api.js";
 import { ConfigError, isObject, readText, writeAtomic } from "./files.js";
-import { DEFAULT_RULE, rulesPath, setRule, type RuleResult } from "./rules.js";
+import { rulesPath, setRule, type RuleResult } from "./rules.js";
+import { installSkill } from "./skills.js";
+import { VERSION } from "./version.js";
 
-const VERSION = "0.1.0";
 const PENDING_PATH = join(homedir(), ".mokara", "pending.json");
+/** This command as someone can run it: nothing named "mokara" is installed. */
+const commandFrom = (origin: string) => `npx -y ${origin}${setupPackagePath(VERSION)}`;
 const HELP = `Mokara setup: connect your coding agents to Mokara with one browser approval.
+
+Run it from your Mokara site, where "mokara" below stands for:
+  ${commandFrom("https://<your-mokara-site>")}
 
 Usage:
   mokara setup plan   --server <mcp-url> [--agents a,b] [--default on|off] [--json]
   mokara setup start  --server <mcp-url> [--agents a,b] [--default on|off] [--no-open] [--json]
   mokara setup finish [--wait <seconds>] [--json]
   mokara setup        --server <mcp-url>      (interactive, in a terminal)
+  mokara skill <name> --server <mcp-url> [--agents a,b]
 
 plan    Lists the agents found on this computer and what setup will change. Writes nothing.
 start   Starts sign-in. Prints a link and a code for the user to approve in the browser.
 finish  Waits for approval, then adds Mokara to each agent and installs the Mokara skill.
+skill   Installs or updates one skill: ${MOKARA_SKILLS.join(" or ")}.
 
 --default on   Adds a short rule to each agent's global rules file, so it uses Mokara for
                task work unless you name another tool. This is the default.
@@ -151,7 +161,7 @@ async function readPending(): Promise<Pending> {
     typeof value.expires_at !== "number" ||
     typeof value.interval !== "number"
   )
-    throw new SetupError("No setup is in progress. Run `mokara setup start` first.");
+    throw new SetupError("No setup is in progress. Run the start step first.");
   return {
     server: value.server,
     device_code: value.device_code,
@@ -177,7 +187,8 @@ function openBrowser(url: string) {
 }
 
 async function start(options: Options) {
-  const { server, api } = parseServer(options.server);
+  const { server, api, origin } = parseServer(options.server);
+  const finishCommand = `${commandFrom(origin)} setup finish`;
   const agents = await chooseAgents(options.agents);
   if (!agents.length)
     throw new SetupError(
@@ -206,7 +217,7 @@ async function start(options: Options) {
     code: device.user_code,
     expires_in: device.expires_in,
     agents: describe(agents),
-    next: "mokara setup finish",
+    next: finishCommand,
   });
   say("Ask the user to open this link and approve:");
   say("");
@@ -215,31 +226,10 @@ async function start(options: Options) {
   say(
     `The page shows the code ${device.user_code}. It must match. The link expires in ${minutes} minutes.`
   );
-  say("After the user approves, run: mokara setup finish");
+  say(`After the user approves, run: ${finishCommand}`);
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function installSkill(skillUrl: string, agents: Agent[]) {
-  const ids = [...new Set(agents.map((agent) => agent.skillAgent))];
-  const result = spawnSync(
-    "npx",
-    [
-      "-y",
-      "skills@latest",
-      "add",
-      skillUrl,
-      "--skill",
-      "mokara",
-      "--global",
-      "--yes",
-      "--agent",
-      ...ids,
-    ],
-    { stdio: "ignore", shell: platform() === "win32", timeout: 180_000 }
-  );
-  return result.status === 0;
-}
 
 function sayRules(rules: { name: string; rule: RuleResult }[], on: boolean) {
   const names = (...statuses: RuleResult["status"][]) =>
@@ -265,9 +255,18 @@ function sayRules(rules: { name: string; rule: RuleResult }[], on: boolean) {
       say(`Could not update the rules for ${name}: ${rule.detail ?? "unknown error"}`);
 }
 
+/** The access level the user chose, or each permission when it is not one of them. */
+function accessName(scopes: string[]) {
+  const granted = MCP_PERMISSIONS.filter(({ scope }) => scopes.includes(scope));
+  return (
+    matchingPreset(granted.map(({ scope }) => scope))?.title ??
+    granted.map(({ short }) => short).join(", ")
+  );
+}
+
 async function finish(options: Options) {
   const pending = await readPending();
-  const { server, api, skillUrl } = parseServer(pending.server);
+  const { server, api, origin } = parseServer(pending.server);
   const agents = AGENTS.filter((agent) => pending.agents.includes(agent.id));
   // Tokens these agents hold now are revoked once the new ones are issued.
   const replace: string[] = [];
@@ -298,7 +297,7 @@ async function finish(options: Options) {
       emit({ status: "waiting", link: pending.link, code: pending.user_code });
       say("Still waiting for approval in the browser.");
       say(`Link: ${pending.link}  (code ${pending.user_code})`);
-      say("Once the user has approved, run `mokara setup finish` again.");
+      say(`Once the user has approved, run: ${commandFrom(origin)} setup finish`);
       process.exitCode = 2;
       return;
     }
@@ -340,11 +339,12 @@ async function finish(options: Options) {
       rule: await setRule(agent.id, pending.use_by_default),
     });
   const skill = written.length
-    ? installSkill(
-        skillUrl,
-        written.map((row) => row.agent)
+    ? await installSkill(
+        origin,
+        "mokara",
+        written.map((row) => row.agent.id)
       )
-    : false;
+    : null;
   const first = written[0];
   const check = first ? await verifyToken(server, first.token) : { ok: false as const };
 
@@ -353,7 +353,7 @@ async function finish(options: Options) {
     agents: results,
     scopes: claim.scopes,
     expires_at: claim.expiresAt,
-    skill_installed: skill,
+    skill_installed: skill !== null,
     use_by_default: pending.use_by_default,
     rules: rules.map(({ id, name, rule }) => ({ id, name, ...rule })),
     verified: check.ok,
@@ -368,9 +368,7 @@ async function finish(options: Options) {
   say(
     skill
       ? "Installed the Mokara skill."
-      : "The Mokara skill was not installed. Run `npx skills@latest add " +
-          `${skillUrl} --skill mokara` +
-          "` to add it later."
+      : "The Mokara skill was not installed. The connection works without it. Run setup again to add it."
   );
   if (rules.length) sayRules(rules, pending.use_by_default);
   if (check.ok) {
@@ -382,14 +380,29 @@ async function finish(options: Options) {
     );
   } else if (first)
     say("Setup wrote the settings, but the connection check did not get an answer.");
-  const access = claim.scopes.includes("mokara:write")
-    ? claim.scopes.includes("mokara:github")
-      ? "Tasks + GitHub"
-      : "Tasks"
-    : "Read only";
-  say(`Access: ${access}. Connections expire on ${claim.expiresAt.slice(0, 10)}.`);
+  say(
+    `Access: ${accessName(claim.scopes)}. Connections expire on ${claim.expiresAt.slice(0, 10)}.`
+  );
   say("Restart any of these agents that are open now so they load Mokara.");
   if (!written.length) process.exitCode = 1;
+}
+
+async function addSkill(name: string | undefined, options: Options) {
+  const skill = MOKARA_SKILLS.find((known) => known === name);
+  if (!skill) throw new SetupError(`Choose a skill: ${MOKARA_SKILLS.join(" or ")}.`);
+  const { origin } = parseServer(options.server);
+  const agents = await chooseAgents(options.agents);
+  if (!agents.length) throw new SetupError("No supported coding agents were found.");
+  const files = await installSkill(
+    origin,
+    skill,
+    agents.map((agent) => agent.id)
+  );
+  if (!files) throw new SetupError(`Could not install ${skill} from ${origin}.`);
+  emit({ status: "done", skill, agents: describe(agents), files });
+  say(`Installed ${skill} for ${agents.map((agent) => agent.name).join(", ")}:`);
+  for (const file of files) say(`  - ${file}`);
+  say("Restart any of these agents that are open now so they load it.");
 }
 
 async function interactive(options: Options) {
@@ -425,7 +438,7 @@ async function main() {
     return;
   }
   const [command, step] = positionals;
-  if (values.help || command !== "setup") {
+  if (values.help || (command !== "setup" && command !== "skill")) {
     process.stdout.write(`${HELP}\n`);
     if (!values.help) process.exitCode = 1;
     return;
@@ -442,13 +455,14 @@ async function main() {
     open: !values["no-open"],
     wait: Number.isFinite(wait) && wait >= 0 ? Math.min(wait, 900) : 120,
   };
-  if (step === "plan") await plan(options);
+  if (command === "skill") await addSkill(step, options);
+  else if (step === "plan") await plan(options);
   else if (step === "start") await start(options);
   else if (step === "finish") await finish(options);
   else if (step === undefined && process.stdin.isTTY && !values.json) await interactive(options);
   else if (step === undefined)
     throw new SetupError(
-      "Run the steps one at a time: `mokara setup plan`, then `start`, then `finish`. See --help."
+      "Run the steps one at a time: setup plan, then setup start, then setup finish. See --help."
     );
   else throw new SetupError(`Unknown step "${step}". See --help.`);
 }

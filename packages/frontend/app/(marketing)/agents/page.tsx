@@ -1,3 +1,4 @@
+import { SETUP_AGENTS, setupAgent, type SetupAgentId } from "@mokara/shared/agents";
 import { DAYS } from "@mokara/shared/limits";
 import { getPublicMetadata } from "@/lib/seo.server";
 import type { Metadata } from "next";
@@ -19,6 +20,9 @@ import { AgentHandover } from "./AgentHandover";
 import { AgentPrompt } from "./AgentPrompt";
 import { AgentTools } from "./AgentTools";
 import "./agents.css";
+
+/** The agents in the example. The rest are named below it. */
+const SHOWN: SetupAgentId[] = ["claude-code", "codex", "opencode"];
 
 export function generateMetadata(): Metadata {
   return getPublicMetadata("/agents");
@@ -105,10 +109,10 @@ export default async function AgentsPage() {
               <h3>It finds your agents</h3>
               <p>The setup looks for coding agents on your computer and asks you to confirm.</p>
               <div className="site-mini">
-                {["Claude Code", "Codex", "OpenCode"].map((name) => (
-                  <span key={name}>
+                {SHOWN.map((id) => (
+                  <span key={id}>
                     <Status value="done" />
-                    {name}
+                    {setupAgent(id).name}
                   </span>
                 ))}
               </div>
@@ -137,7 +141,11 @@ export default async function AgentsPage() {
           </ol>
         </div>
         <p className="site-with">
-          Also works with Cursor, VS Code and other agents that support remote MCP. {guide}
+          Also works with{" "}
+          {SETUP_AGENTS.filter(({ id }) => !SHOWN.includes(id))
+            .map(({ name }) => name)
+            .join(", ")}{" "}
+          and other agents that support remote MCP. {guide}
         </p>
       </SiteHero>
 

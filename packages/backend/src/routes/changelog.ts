@@ -4,6 +4,30 @@ import { Hono } from "hono";
 // infrastructure settings or unreleased work in this feed.
 export const releases = [
   {
+    version: "0.2.39",
+    date: "2026-12-29",
+    title: "One setup command for every agent",
+    summary: "Connect every agent on your computer with one command. Antigravity is now included.",
+    changes: [
+      {
+        title: "Antigravity sets itself up",
+        body: "The setup command now connects Antigravity too, and adds the Mokara skill and the rule to use Mokara by default.",
+      },
+      {
+        title: "Grok Build and Devin",
+        body: "Cursor is now Grok Build and Windsurf is now Devin. Setup uses their new names, and saves Devin’s connection where the new app looks for it.",
+      },
+      {
+        title: "Setup comes from Mokara",
+        body: "The setup command and skills now download from the Mokara site. Copy the new command from the setup guide.",
+      },
+      {
+        title: "Simpler UAT connection",
+        body: "Connect an agent no longer asks which agent you use. One command covers them all.",
+      },
+    ],
+  },
+  {
     version: "0.2.38",
     date: "2026-12-27",
     title: "Storage totals match in the admin console",

@@ -1,5 +1,32 @@
 import { chmod, mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
+import { homedir, platform } from "node:os";
+import { dirname, join } from "node:path";
+import { setupAgent } from "@mokara/shared/agents";
+
+/** Folders an agent lets people move, and where they are when nobody has. */
+function movedFolders(): [from: string, to: string | undefined][] {
+  const { env } = process;
+  const windowsData =
+    platform() === "win32" ? env.APPDATA || join(homedir(), "AppData", "Roaming") : undefined;
+  return [
+    ["~/.claude/", env.CLAUDE_CONFIG_DIR],
+    ["~/.codex/", env.CODEX_HOME],
+    ["~/.pi/agent/", env.PI_CODING_AGENT_DIR],
+    ["~/.config/devin/", windowsData && join(windowsData, "devin")],
+    ["~/.config/", env.XDG_CONFIG_HOME],
+  ];
+}
+
+/** Turns "~/x", as the shared agent list writes it, into a path on this computer. */
+export function fromHome(path: string) {
+  if (!path.startsWith("~/")) throw new Error(`Not a path in the home folder: ${path}`);
+  // Claude Code keeps this file beside its folder, or inside a folder that was moved.
+  if (path === setupAgent("claude-code").settings && process.env.CLAUDE_CONFIG_DIR)
+    return join(process.env.CLAUDE_CONFIG_DIR, ".claude.json");
+  for (const [from, to] of movedFolders())
+    if (to && path.startsWith(from)) return join(to, ...path.slice(from.length).split("/"));
+  return join(homedir(), ...path.slice(2).split("/"));
+}
 
 export async function exists(path: string) {
   try {

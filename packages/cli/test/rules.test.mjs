@@ -10,7 +10,8 @@ process.env.HOME = home;
 process.env.USERPROFILE = home;
 delete process.env.CODEX_HOME;
 delete process.env.XDG_CONFIG_HOME;
-const { DEFAULT_RULE, addRule, removeRule, rulesPath, setRule } = await import("../src/rules.ts");
+const { DEFAULT_RULE } = await import("@mokara/shared/agents");
+const { addRule, removeRule, rulesPath, setRule } = await import("../src/rules.ts");
 
 const at = (...parts) => join(home, ...parts);
 async function put(path, text) {

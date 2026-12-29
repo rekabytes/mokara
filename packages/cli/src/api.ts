@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { isObject } from "./files.js";
+import { VERSION } from "./version.js";
 
 export class SetupError extends Error {
   constructor(
@@ -38,7 +39,7 @@ export function parseServer(raw: string | undefined) {
   return {
     server,
     api: `${url.origin}/api`,
-    skillUrl: `${url.origin}/skills/mokara/SKILL.md`,
+    origin: url.origin,
   };
 }
 
@@ -166,7 +167,7 @@ export async function verifyToken(server: string, token: string) {
     const init = await call(1, "initialize", {
       protocolVersion: "2025-06-18",
       capabilities: {},
-      clientInfo: { name: "mokara-setup", version: "0.1.0" },
+      clientInfo: { name: "mokara-setup", version: VERSION },
     });
     if (!init.ok) return { ok: false as const };
     const listed = await call(2, "tools/call", { name: "list_workspaces", arguments: {} });

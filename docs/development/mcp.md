@@ -61,21 +61,41 @@ Set up Mokara: read <origin>/setup.md and follow it.
 plain Markdown instructions for the agent (`Cache-Control: no-store`,
 `X-Robots-Tag: noindex`). It returns 503 when backend discovery has no public
 endpoint, so the page never guesses a URL. The instructions tell the agent to run
-the `mokara` CLI (`packages/cli`, run as `npx -y mokara@latest`), give the user the
+the `mokara` CLI (`packages/cli`), give the user the
 approval link and code, never print tokens and never edit agent configs by hand.
+
+The CLI is a file on the same site, `/setup/mokara-<version>.tgz`, run with
+`npx -y <origin>/setup/mokara-<version>.tgz`. It is not published to a package
+registry and it runs no other installer. `packages/cli/scripts/pack.mjs` makes the
+file when the frontend starts or builds. The version is the release version, so
+npx fetches it again after a release. `/setup/` and `/skills/` stay open on a site
+with a site password, because the command downloads from them.
+
+Every agent, its settings file, rules file and skills folder, and the default rule
+are listed once in `packages/shared/src/agents.ts`. The CLI, `/setup.md` and the
+guide read that list. To add an agent, add it there and give it an adapter in
+`packages/cli/src/agents.ts`; types fail until both exist.
 
 The CLI has three steps so an agent can run it without a terminal prompt:
 
 1. `mokara setup plan --server <endpoint> --json` lists the agents it found:
-   Claude Code, Codex, OpenCode, Pi, Cursor, VS Code, Windsurf and Gemini CLI.
+   Claude Code, Codex, OpenCode, Pi, Cursor, VS Code, Windsurf, Gemini CLI and
+   Antigravity.
 2. `mokara setup start` calls `POST /api/mcp/device/start` with the computer name
    and agent list. It saves the pending request in `~/.mokara/pending.json` and
    prints the link and code.
 3. `mokara setup finish --wait 120` polls `POST /api/mcp/device/token`. After
    approval it writes each agent's MCP config, adds the default rule (below),
-   installs the skill with
-   `npx skills@latest add <origin>/skills/mokara/SKILL.md --skill mokara --global --agent <ids>`
+   downloads `<origin>/skills/mokara/SKILL.md` into each agent's skills folder
    and checks the connection with `list_workspaces`.
+
+`mokara skill <name> --server <endpoint>` installs one skill, `mokara` or
+`mokara-uat`, without signing in.
+
+Antigravity and Gemini CLI share `~/.gemini`. Setup finds Antigravity by a folder there
+whose name starts with `antigravity`, and Gemini CLI by its `settings.json` or the
+`gemini` command. Both read `~/.gemini/GEMINI.md`, so the rule is added once.
+Antigravity needs `serverUrl`; it does not read `httpUrl`.
 
 Exit codes: 0 done, 1 error, 2 still waiting, 3 declined, 4 expired. A plain
 `mokara setup` in a terminal runs all three steps. Configs are written atomically.
@@ -91,8 +111,7 @@ The CLI follows symlinks, keeps the rest of the file, and refuses a file with a
 damaged block. OpenCode reads `~/.claude/CLAUDE.md` when it has no `AGENTS.md`, so
 the CLI adds to that file instead of creating one that would hide it. Cursor and
 Windsurf have no stable rules file, so `finish` prints the rule for the user to
-paste. A rules failure never fails the connection. The rule text also lives in
-`packages/frontend/lib/mokara-rule.ts`, and a frontend test checks that they match.
+paste. A rules failure never fails the connection.
 
 The user opens `/mcp/device`, signs in, checks that the code matches and sees the
 computer name and agents. They choose an access level (Read only, Tasks, or
@@ -240,7 +259,7 @@ Tasks have an optional `size` (1 a few hours, 2 one day, 3 three days, 4 one wee
 
 Scope-filtered MCP prompts `create_task_with_github_issue` (write + GitHub) and `publish_existing_task_to_github` (GitHub) render guidance and user-supplied arguments without executing tools. Prompts are optional client-selected templates; client support varies. Public `/docs/mcp` links the versioned, self-contained `/skills/mokara/SKILL.md` asset; users install it through their client's skill mechanism. Connecting MCP alone does not load it. No secrets, fixed resource IDs, service URLs or permission bypasses are embedded. Protocol regressions verify filtering, side-effect-free prompt rendering, combined publication outcomes, local-only creation and existing-task publishing. These tests do not evaluate a live model's tool selection; smaller-model acceptance remains a manual agent check.
 
-The public guide renders `npx skills@latest add <runtime-skill-url> --skill mokara --agent universal --yes`. The source URL is shell-quoted and derived from the same validated backend public endpoint origin, not frontend Host headers or a hardcoded domain. The hosted SKILL.md is the installation source, so no npm package publishing or public repository access is needed. Universal project scope targets `.agents/skills/mokara/SKILL.md`; other agent targets can use their own directories. Absent discovery metadata hides the command instead of guessing a URL. CLI behavior was verified against the official vercel-labs/skills source/docs; no installer was run against a live Mokara deployment.
+The public guide and the UAT page show `npx -y <origin>/setup/mokara-<version>.tgz skill <name> --server '<endpoint>'`. The address comes from the validated backend public endpoint, not frontend Host headers or a hardcoded domain, and the endpoint is shell-quoted. The command downloads the hosted SKILL.md and saves it for every agent it finds. Absent discovery metadata hides the command instead of guessing a URL.
 
 ## Business KPI tools
 

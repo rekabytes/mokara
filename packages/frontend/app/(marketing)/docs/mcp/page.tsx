@@ -6,7 +6,8 @@ import Link from "next/link";
 import { DocPage } from "../DocPage";
 import { ToolCatalog } from "./ToolCatalog";
 import { getMcpConnectionUrl } from "@/lib/mcp-connection.server";
-import { MOKARA_DEFAULT_RULE } from "@/lib/mokara-rule";
+import { skillCommand } from "@/lib/setup-command";
+import { DEFAULT_RULE, SETUP_AGENTS, setupAgent } from "@mokara/shared/agents";
 import { SIZES } from "@mokara/shared/task-sizes";
 
 const FILE = bytesText(FILES.agentFileBytes);
@@ -17,9 +18,6 @@ export function generateMetadata(): Metadata {
 }
 export default async function McpGuidePage() {
   const endpoint = await getMcpConnectionUrl();
-  const skillUrl = endpoint ? new URL("/skills/mokara/SKILL.md", endpoint).href : null;
-  // Quote the configured URL as one shell argument, including literal apostrophes.
-  const skillSource = skillUrl ? "'" + skillUrl.replaceAll("'", "'\\''") + "'" : null;
   const setupUrl = endpoint ? new URL("/setup.md", endpoint).href : null;
   return (
     <DocPage
@@ -40,6 +38,10 @@ export default async function McpGuidePage() {
         ) : (
           <p>The setup prompt will appear when connection details are available.</p>
         )}
+        <p>
+          It works the same way for {SETUP_AGENTS.map(({ name }) => name).join(", ")}. The setup
+          command and the skill both come from this site. Node.js 20 or later is required.
+        </p>
         <ol>
           <li>
             The agent runs the Mokara setup command, lists the agents it found on your computer and
@@ -83,7 +85,7 @@ export default async function McpGuidePage() {
           task work in every project:
         </p>
         <pre className="site-pre-text">
-          <code>{MOKARA_DEFAULT_RULE}</code>
+          <code>{DEFAULT_RULE}</code>
         </pre>
         <p>
           The rest of the file stays as it is, and running setup again updates the rule instead of
@@ -94,51 +96,16 @@ export default async function McpGuidePage() {
           <table>
             <caption>Where the rule goes</caption>
             <tbody>
-              <tr>
-                <th scope="row">Claude Code</th>
-                <td>
-                  <code>~/.claude/CLAUDE.md</code>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Codex</th>
-                <td>
-                  <code>~/.codex/AGENTS.md</code>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">OpenCode</th>
-                <td>
-                  <code>~/.config/opencode/AGENTS.md</code>, or Claude Code’s file if OpenCode has
-                  none of its own
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Pi</th>
-                <td>
-                  <code>~/.pi/agent/AGENTS.md</code>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">VS Code</th>
-                <td>
-                  <code>~/.copilot/copilot-instructions.md</code>, used by Copilot sessions
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Gemini CLI</th>
-                <td>
-                  <code>~/.gemini/GEMINI.md</code>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Cursor</th>
-                <td>Paste the rule under Customize → Rules</td>
-              </tr>
-              <tr>
-                <th scope="row">Windsurf</th>
-                <td>Paste the rule into your global rules</td>
-              </tr>
+              {SETUP_AGENTS.map((agent) => (
+                <tr key={agent.id}>
+                  <th scope="row">{agent.name}</th>
+                  <td>
+                    {agent.rules && <code>{agent.rules}</code>}
+                    {"rulesNote" in agent &&
+                      (agent.rules ? `, ${agent.rulesNote}` : agent.rulesNote)}
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -198,30 +165,22 @@ export default async function McpGuidePage() {
           existing-task publishing and safe recovery from partial failures. Basic MCP tools work
           without installing it.
         </p>
-        <h3>Install with npx</h3>
+        <h3>Install it</h3>
         <p>
-          Run this command from the project where you want your agent to use Mokara. Node.js and npm
-          are required:
+          Setup installs this for you. If you connected Mokara by hand, run this command, or ask a
+          terminal-capable agent to run it. Node.js 20 or later is required:
         </p>
-        {skillSource ? (
+        {endpoint ? (
           <pre>
-            <code>{`npx skills@latest add ${skillSource} --skill mokara --agent universal --yes`}</code>
+            <code>{skillCommand(endpoint, "mokara")}</code>
           </pre>
         ) : (
           <p>The installation command will appear when connection details are available.</p>
         )}
         <p>
-          This installs <code>.agents/skills/mokara/SKILL.md</code> in the current project.
-          <code> --agent universal</code> selects the shared skills directory, and
-          <code> --yes</code> skips installer selection prompts. Reload skills in your agent if
-          needed, then ask it to use the Mokara skill. You still need the authenticated MCP
-          connection and the permissions required for your request.
-        </p>
-        <p>
-          You can ask a terminal-capable agent to read this page and run the installation command in
-          your project. For clients that use another skills directory, choose the appropriate agent
-          instead of <code>universal</code>. See the{" "}
-          <a href="https://github.com/vercel-labs/skills">skills CLI documentation</a>.
+          This saves the skill in the skills folder of every agent it finds on your computer.
+          Restart an agent that is open, then ask it to use the Mokara skill. You still need the
+          authenticated MCP connection and the permissions required for your request.
         </p>
         <h3>Manual download</h3>
         <p>
@@ -256,7 +215,8 @@ export default async function McpGuidePage() {
         <h2 id="install">Install in your client</h2>
         <p>
           Prefer to set up one client by hand? Use the steps below. Each one signs in through your
-          browser the first time the agent uses Mokara.
+          browser the first time the agent uses Mokara. The <a href="#skill">skill command</a> above
+          works for all of them.
         </p>
         <h3>Claude Code</h3>
         {endpoint ? (
@@ -267,8 +227,7 @@ export default async function McpGuidePage() {
           <p>The installation command will appear when connection details are available.</p>
         )}
         <p>
-          Then run <code>/mcp</code> in Claude Code, select Mokara and sign in. Install the skill
-          with <code>--agent claude-code</code> in the skills command above.
+          Then run <code>/mcp</code> in Claude Code, select Mokara and sign in.
         </p>
         <h3>Codex</h3>
         <p>
@@ -282,9 +241,6 @@ export default async function McpGuidePage() {
         ) : (
           <p>The installation configuration will appear when connection details are available.</p>
         )}
-        <p>
-          Install the skill with <code>--agent codex</code>.
-        </p>
         <h3>OpenCode</h3>
         <p>
           Add Mokara to the <code>mcp</code> object in <code>~/.config/opencode/opencode.json</code>
@@ -299,9 +255,6 @@ export default async function McpGuidePage() {
         ) : (
           <p>The installation configuration will appear when connection details are available.</p>
         )}
-        <p>
-          Install the skill with <code>--agent opencode</code>.
-        </p>
         <h3>Cursor</h3>
         <p>
           Open <code>~/.cursor/mcp.json</code> for a connection available across your projects. Add
@@ -341,6 +294,26 @@ export default async function McpGuidePage() {
             VS Code’s MCP instructions
           </a>{" "}
           for client-specific controls.
+        </p>
+        <h3>Antigravity</h3>
+        <p>
+          Add Mokara to the <code>mcpServers</code> object in{" "}
+          <code>{setupAgent("antigravity").settings}</code>, preserving existing servers. The app,
+          the editor and the command line all read this file:
+        </p>
+        {endpoint ? (
+          <pre>
+            <code>
+              {JSON.stringify({ mcpServers: { mokara: { serverUrl: endpoint } } }, null, 2)}
+            </code>
+          </pre>
+        ) : (
+          <p>The installation configuration will appear when connection details are available.</p>
+        )}
+        <p>
+          Open the MCP servers list, select <strong>Authenticate</strong> next to Mokara and sign
+          in. See <a href="https://antigravity.google/docs/mcp">Antigravity’s MCP instructions</a>{" "}
+          for the exact steps in each version.
         </p>
         <h3>Other AI agents</h3>
         <p>

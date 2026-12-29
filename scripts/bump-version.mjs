@@ -9,6 +9,7 @@ const manifestPaths = [
   "package.json",
   "packages/admin/package.json",
   "packages/backend/package.json",
+  "packages/cli/package.json",
   "packages/db/package.json",
   "packages/frontend/package.json",
   "packages/redis/package.json",

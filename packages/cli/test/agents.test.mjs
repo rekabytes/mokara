@@ -12,9 +12,12 @@ process.env.USERPROFILE = home;
 process.env.PATH = "";
 delete process.env.CODEX_HOME;
 delete process.env.XDG_CONFIG_HOME;
+delete process.env.CLAUDE_CONFIG_DIR;
+delete process.env.PI_CODING_AGENT_DIR;
 const { DEFAULT_RULE, SETUP_AGENTS, setupPackagePath } = await import("@mokara/shared/agents");
 const { AGENTS, detectAgents } = await import("../src/agents.ts");
 const { setRule } = await import("../src/rules.ts");
+const { fromHome } = await import("../src/files.ts");
 const { installSkill } = await import("../src/skills.ts");
 
 const at = (...parts) => join(home, ...parts);
@@ -78,6 +81,54 @@ test("connects Antigravity when its settings file is missing or empty", async ()
   assert.equal(await antigravity.currentToken(), token);
 });
 
+test("connects Devin in its new folder and clears the old Windsurf entry", async () => {
+  const devin = AGENTS.find((agent) => agent.id === "windsurf");
+  const old = at(".codeium", "windsurf", "mcp_config.json");
+  const now = at(".config", "devin", "mcp_config.json");
+  const servers = async (path) => JSON.parse(await readFile(path, "utf8")).mcpServers;
+  const headers = { Authorization: `Bearer ${token}` };
+  // Only a Windsurf from before the rename: it reads nothing but the old file.
+  await put(old, JSON.stringify({ mcpServers: { other: { command: "mine" } } }));
+  assert.deepEqual(await found(), ["windsurf"]);
+  assert.equal(devin.target, old);
+  await devin.write(server, token);
+  assert.deepEqual((await servers(old)).mokara, { serverUrl: server, headers });
+  // After the update, the old token is found for replacement and the entry moves.
+  await mkdir(dirname(now), { recursive: true });
+  assert.equal(devin.target, now);
+  assert.equal(await devin.currentToken(), token);
+  await devin.write(server, token);
+  assert.deepEqual(await servers(now), { mokara: { url: server, headers } });
+  assert.deepEqual(await servers(old), { other: { command: "mine" } });
+});
+
+test("finds Grok Build by either folder", async () => {
+  for (const folder of [".cursor", ".grok"]) {
+    await mkdir(at(folder));
+    assert.deepEqual(await found(), ["cursor"], folder);
+    await rm(at(folder), { recursive: true });
+  }
+});
+
+test("follows folders people have moved", (t) => {
+  t.after(() => {
+    for (const name of ["CLAUDE_CONFIG_DIR", "CODEX_HOME", "PI_CODING_AGENT_DIR"])
+      delete process.env[name];
+    delete process.env.XDG_CONFIG_HOME;
+  });
+  assert.equal(fromHome("~/.claude.json"), at(".claude.json"));
+  process.env.CLAUDE_CONFIG_DIR = at("c");
+  process.env.CODEX_HOME = at("x");
+  process.env.PI_CODING_AGENT_DIR = at("p");
+  process.env.XDG_CONFIG_HOME = at("g");
+  assert.equal(fromHome("~/.claude.json"), at("c", ".claude.json"));
+  assert.equal(fromHome("~/.claude/skills"), at("c", "skills"));
+  assert.equal(fromHome("~/.codex/config.toml"), at("x", "config.toml"));
+  assert.equal(fromHome("~/.pi/agent/mcp.json"), at("p", "mcp.json"));
+  assert.equal(fromHome("~/.config/opencode/AGENTS.md"), at("g", "opencode", "AGENTS.md"));
+  assert.equal(fromHome("~/.agents/skills"), at(".agents", "skills"));
+});
+
 test("adds the rule once for two agents that share a rules file", async () => {
   assert.equal((await setRule("gemini", true)).status, "added");
   assert.equal((await setRule("antigravity", true)).status, "unchanged");
@@ -129,6 +180,10 @@ test("the packed command runs on its own, with the release version", async () =>
       encoding: "utf8",
     });
   assert.equal(run("--version").trim(), version);
+  // Nothing named "mokara" is installed, so help and errors never tell anyone to run it bare.
+  assert.ok(
+    run("--help").includes(`npx -y https://<your-mokara-site>${setupPackagePath(version)}`)
+  );
   await mkdir(at(".gemini", "antigravity"), { recursive: true });
   const plan = JSON.parse(run("setup", "plan", "--server", server, "--json"));
   assert.deepEqual(

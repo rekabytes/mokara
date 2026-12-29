@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { matchingPreset, MCP_PERMISSIONS } from "@mokara/shared/agent-access";
-import { DEFAULT_RULE, MOKARA_SKILLS } from "@mokara/shared/agents";
+import { DEFAULT_RULE, MOKARA_SKILLS, setupPackagePath } from "@mokara/shared/agents";
 import { AGENTS, detectAgents, type Agent } from "./agents.js";
 import {
   SetupError,
@@ -22,7 +22,12 @@ import { installSkill } from "./skills.js";
 import { VERSION } from "./version.js";
 
 const PENDING_PATH = join(homedir(), ".mokara", "pending.json");
+/** This command as someone can run it: nothing named "mokara" is installed. */
+const commandFrom = (origin: string) => `npx -y ${origin}${setupPackagePath(VERSION)}`;
 const HELP = `Mokara setup: connect your coding agents to Mokara with one browser approval.
+
+Run it from your Mokara site, where "mokara" below stands for:
+  ${commandFrom("https://<your-mokara-site>")}
 
 Usage:
   mokara setup plan   --server <mcp-url> [--agents a,b] [--default on|off] [--json]
@@ -156,7 +161,7 @@ async function readPending(): Promise<Pending> {
     typeof value.expires_at !== "number" ||
     typeof value.interval !== "number"
   )
-    throw new SetupError("No setup is in progress. Run `mokara setup start` first.");
+    throw new SetupError("No setup is in progress. Run the start step first.");
   return {
     server: value.server,
     device_code: value.device_code,
@@ -182,7 +187,8 @@ function openBrowser(url: string) {
 }
 
 async function start(options: Options) {
-  const { server, api } = parseServer(options.server);
+  const { server, api, origin } = parseServer(options.server);
+  const finishCommand = `${commandFrom(origin)} setup finish`;
   const agents = await chooseAgents(options.agents);
   if (!agents.length)
     throw new SetupError(
@@ -211,7 +217,7 @@ async function start(options: Options) {
     code: device.user_code,
     expires_in: device.expires_in,
     agents: describe(agents),
-    next: "mokara setup finish",
+    next: finishCommand,
   });
   say("Ask the user to open this link and approve:");
   say("");
@@ -220,7 +226,7 @@ async function start(options: Options) {
   say(
     `The page shows the code ${device.user_code}. It must match. The link expires in ${minutes} minutes.`
   );
-  say("After the user approves, run: mokara setup finish");
+  say(`After the user approves, run: ${finishCommand}`);
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -291,7 +297,7 @@ async function finish(options: Options) {
       emit({ status: "waiting", link: pending.link, code: pending.user_code });
       say("Still waiting for approval in the browser.");
       say(`Link: ${pending.link}  (code ${pending.user_code})`);
-      say("Once the user has approved, run `mokara setup finish` again.");
+      say(`Once the user has approved, run: ${commandFrom(origin)} setup finish`);
       process.exitCode = 2;
       return;
     }
@@ -456,7 +462,7 @@ async function main() {
   else if (step === undefined && process.stdin.isTTY && !values.json) await interactive(options);
   else if (step === undefined)
     throw new SetupError(
-      "Run the steps one at a time: `mokara setup plan`, then `start`, then `finish`. See --help."
+      "Run the steps one at a time: setup plan, then setup start, then setup finish. See --help."
     );
   else throw new SetupError(`Unknown step "${step}". See --help.`);
 }

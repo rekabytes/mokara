@@ -32,17 +32,22 @@ test("docs and both client configurations follow backend discovery at request ti
     "https://app.example.invalid/api/mcp",
   ]) {
     const html = renderToStaticMarkup(await McpGuidePage());
-    assert.equal(html.split(resource).length - 1, 8);
+    assert.equal(html.split(resource).length - 1, 11);
     assert.ok(
       html.includes(`Set up Mokara: read ${new URL("/setup.md", resource).href} and follow it.`)
     );
     const setup = `npx -y ${new URL(setupPackagePath(frontend.version), resource).href}`;
-    assert.ok(html.includes(`${setup} skill mokara --server &#x27;${resource}&#x27;`));
+    assert.ok(html.includes(`${setup} skill mokara --server ${resource}`));
     const instructions = await (await getSetup()).text();
     for (const step of ["plan", "start"])
-      assert.ok(instructions.includes(`${setup} setup ${step} --server '${resource}'`));
+      assert.ok(instructions.includes(`${setup} setup ${step} --server ${resource}`));
     assert.ok(instructions.includes(`${setup} setup finish`));
-    for (const { name } of SETUP_AGENTS) assert.ok(html.includes(`<th scope="row">${name}</th>`));
+    // Every agent has its rules file, its steps by hand and a line in the instructions.
+    for (const { id, name } of SETUP_AGENTS) {
+      assert.ok(html.includes(`<th scope="row">${name}</th>`), name);
+      assert.ok(html.includes(`<h3>${name}</h3>`), name);
+      assert.ok(instructions.includes(`- ${name}: \`${id}\``), name);
+    }
     assert.ok(html.includes("without reconnecting"));
     assert.ok(html.includes("Existing GitHub-enabled connections"));
     assert.ok(!html.includes("Select the repositories again"));

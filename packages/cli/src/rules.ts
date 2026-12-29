@@ -1,6 +1,7 @@
 import { realpath } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { DEFAULT_RULE, setupAgent, type SetupAgentId } from "@mokara/shared/agents";
+import { onlyOldWindsurf } from "./agents.js";
 import { ConfigError, exists, fromHome, readText, writeAtomic } from "./files.js";
 
 const START = "<!-- mokara:start (added by Mokara setup) -->";
@@ -11,29 +12,30 @@ const endPattern = /<!-- mokara:end -->/g;
 /** The global rules file an agent reads, or null when it has none setup can edit. */
 export async function rulesPath(agentId: SetupAgentId): Promise<string | null> {
   const { rules } = setupAgent(agentId);
-  // Cursor keeps user rules in its settings, and Windsurf's file has moved between
-  // versions, so the user adds the rule there by hand.
+  // Grok Build keeps user rules in its settings, so the user adds the rule there by hand.
   if (!rules) return null;
   const usual = fromHome(rules);
   switch (agentId) {
     case "codex": {
       // Codex reads the override instead of AGENTS.md when it has content.
-      const dir = process.env.CODEX_HOME || dirname(usual);
-      const override = join(dir, "AGENTS.override.md");
-      return (await readText(override))?.trim() ? override : join(dir, "AGENTS.md");
+      const override = join(dirname(usual), "AGENTS.override.md");
+      return (await readText(override))?.trim() ? override : usual;
     }
     case "opencode": {
       // Without its own AGENTS.md, OpenCode reads Claude Code's file. Creating
       // one would hide those rules, so add to the file it already uses.
-      const config = process.env.XDG_CONFIG_HOME;
-      const own = config ? join(config, "opencode", "AGENTS.md") : usual;
       const claudeRules = await rulesPath("claude-code");
-      return claudeRules && !(await exists(own)) && (await exists(claudeRules)) ? claudeRules : own;
+      return claudeRules && !(await exists(usual)) && (await exists(claudeRules))
+        ? claudeRules
+        : usual;
     }
     case "pi": {
       const other = join(dirname(usual), "CLAUDE.md");
       return !(await exists(usual)) && (await exists(other)) ? other : usual;
     }
+    case "windsurf":
+      // The old versions keep global rules in a file that moved between releases.
+      return onlyOldWindsurf() ? null : usual;
     default:
       return usual;
   }

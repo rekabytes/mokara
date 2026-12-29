@@ -1,8 +1,10 @@
 import { setupPackagePath, type MokaraSkill } from "@mokara/shared/agents";
 import frontend from "../package.json";
 
-/** Quote a URL as one POSIX shell argument, including literal apostrophes. */
+/** One shell argument. A plain address needs no quotes, and the Windows Command Prompt
+ * would pass single quotes on as part of it. */
 export function shellQuote(value: string) {
+  if (/^[\w:/.-]+$/.test(value)) return value;
   return "'" + value.replaceAll("'", "'\\''") + "'";
 }
 

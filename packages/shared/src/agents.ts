@@ -34,8 +34,9 @@ export const SETUP_AGENTS = [
     skills: SHARED_SKILLS,
   },
   {
+    // Cursor was renamed in November 2026. It kept its ~/.cursor folder.
     id: "cursor",
-    name: "Cursor",
+    name: "Grok Build (Cursor)",
     settings: "~/.cursor/mcp.json",
     rules: null,
     rulesNote: "Paste the rule under Customize → Rules",
@@ -51,11 +52,12 @@ export const SETUP_AGENTS = [
     skills: SHARED_SKILLS,
   },
   {
+    // Windsurf was renamed in June 2026. Older versions keep their own settings file.
     id: "windsurf",
-    name: "Windsurf",
-    settings: "~/.codeium/windsurf/mcp_config.json",
-    rules: null,
-    rulesNote: "Paste the rule into your global rules",
+    name: "Devin (Windsurf)",
+    settings: "~/.config/devin/mcp_config.json",
+    rules: "~/.config/devin/AGENTS.md",
+    rulesNote: "or paste it into your global rules on Windsurf versions before June 2026",
     skills: SHARED_SKILLS,
   },
   {

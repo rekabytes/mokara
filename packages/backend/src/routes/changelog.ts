@@ -14,6 +14,10 @@ export const releases = [
         body: "The setup command now connects Antigravity too, and adds the Mokara skill and the rule to use Mokara by default.",
       },
       {
+        title: "Grok Build and Devin",
+        body: "Cursor is now Grok Build and Windsurf is now Devin. Setup uses their new names, and saves Devin’s connection where the new app looks for it.",
+      },
+      {
         title: "Setup comes from Mokara",
         body: "The setup command and skills now download from the Mokara site. Copy the new command from the setup guide.",
       },

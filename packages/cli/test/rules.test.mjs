@@ -10,6 +10,8 @@ process.env.HOME = home;
 process.env.USERPROFILE = home;
 delete process.env.CODEX_HOME;
 delete process.env.XDG_CONFIG_HOME;
+delete process.env.CLAUDE_CONFIG_DIR;
+delete process.env.PI_CODING_AGENT_DIR;
 const { DEFAULT_RULE } = await import("@mokara/shared/agents");
 const { addRule, removeRule, rulesPath, setRule } = await import("../src/rules.ts");
 
@@ -101,6 +103,11 @@ test("refuses a damaged block and does not change the file", async () => {
   assert.equal(await readFile(path, "utf8"), text);
 });
 
-test("leaves Cursor and Windsurf to the user", async () => {
-  for (const id of ["cursor", "windsurf"]) assert.equal((await setRule(id, true)).status, "manual");
+test("leaves Grok Build and old Windsurf to the user, and adds the rule for Devin", async () => {
+  assert.equal((await setRule("cursor", true)).status, "manual");
+  await mkdir(at(".codeium", "windsurf"), { recursive: true });
+  assert.equal((await setRule("windsurf", true)).status, "manual");
+  await mkdir(at(".config", "devin"), { recursive: true });
+  assert.equal((await setRule("windsurf", true)).status, "added");
+  assert.equal(count(await readFile(at(".config", "devin", "AGENTS.md"), "utf8")), 1);
 });

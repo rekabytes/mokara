@@ -121,5 +121,6 @@ Version 0.2.38 (27 December 2026) counts UAT screenshots in every storage total 
 the admin console. It has no migration and no new settings.
 
 Version 0.2.39 (29 December 2026) serves the agent setup command and skills from
-the Mokara site and adds Antigravity to automatic setup. The agent list moves to
-`packages/shared`. It has no migration and no new settings.
+the Mokara site and adds Antigravity to automatic setup. It follows Cursor's rename to
+Grok Build and Windsurf's to Devin, which moved its settings file. The agent list
+moves to `packages/shared`. It has no migration and no new settings.

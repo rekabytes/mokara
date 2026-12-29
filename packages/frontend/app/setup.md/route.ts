@@ -1,6 +1,6 @@
 import { getMcpConnectionUrl } from "@/lib/mcp-connection.server";
 import { setupCommand, shellQuote } from "@/lib/setup-command";
-import { DEFAULT_RULE } from "@mokara/shared/agents";
+import { DEFAULT_RULE, SETUP_AGENTS } from "@mokara/shared/agents";
 
 // Instructions a coding agent reads and follows to connect every agent on the
 // user's computer. The server URL comes from backend discovery per request, so
@@ -16,11 +16,21 @@ You are connecting Mokara, a workspace for tasks, projects and KPIs, to the codi
 computer. Run each command yourself. The user should only need to approve once in the browser.
 Node.js 20 or later is required.
 
+Setup works the same way for every agent below. It finds the ones on this computer and connects
+them all, whichever one is reading this:
+
+${SETUP_AGENTS.map(({ id, name }) => `- ${name}: \`${id}\``).join("\n")}
+
+If this agent is not in the list, it can still run setup for the others. To connect it too, tell
+the user to follow the steps by hand at ${new URL("/docs/mcp", server).href}.
+
 ## Rules
 
 - Never print, copy or repeat access tokens, and do not open the agent config files to show them.
   The setup command writes tokens straight into each agent's config.
 - Do not edit agent config or rules files for Mokara yourself. Let the command do it.
+- The commands need internet access and write to files in the user's home folder. If your sandbox
+  blocks either, ask the user to allow the command. Give each command up to 3 minutes.
 - If a command fails, tell the user the message it printed, in plain words.
 
 ## Steps
@@ -32,7 +42,7 @@ Node.js 20 or later is required.
    \`\`\`
 
    Tell the user which agents it found and ask whether to continue. If they want only some of
-   them, add \`--agents\` with the ids from the plan (comma separated) to the next command.
+   them, add \`--agents\` with their ids (comma separated) to the next command.
 
    Also tell the user that setup makes Mokara the default for task work, by adding this rule to
    each agent's global rules file:

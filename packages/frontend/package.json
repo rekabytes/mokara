@@ -1,6 +1,6 @@
 {
   "name": "@mokara/frontend",
-  "version": "0.2.38",
+  "version": "0.2.39",
   "private": true,
   "scripts": {
     "dev": "node ../cli/scripts/pack.mjs && next dev -p 4701",

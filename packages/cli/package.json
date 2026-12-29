@@ -1,6 +1,6 @@
 {
   "name": "mokara",
-  "version": "0.2.38",
+  "version": "0.2.39",
   "private": true,
   "description": "Connect your coding agents to Mokara with one browser approval.",
   "type": "module",

@@ -78,9 +78,8 @@ guide read that list. To add an agent, add it there and give it an adapter in
 
 The CLI has three steps so an agent can run it without a terminal prompt:
 
-1. `mokara setup plan --server <endpoint> --json` lists the agents it found:
-   Claude Code, Codex, OpenCode, Pi, Cursor, VS Code, Windsurf, Gemini CLI and
-   Antigravity.
+1. `mokara setup plan --server <endpoint> --json` lists the agents it found
+   and the files it will change.
 2. `mokara setup start` calls `POST /api/mcp/device/start` with the computer name
    and agent list. It saves the pending request in `~/.mokara/pending.json` and
    prints the link and code.
@@ -97,6 +96,16 @@ whose name starts with `antigravity`, and Gemini CLI by its `settings.json` or t
 `gemini` command. Both read `~/.gemini/GEMINI.md`, so the rule is added once.
 Antigravity needs `serverUrl`; it does not read `httpUrl`.
 
+Cursor became Grok Build in November 2026 and kept `~/.cursor`, which its terminal
+version reads too. Windsurf became Devin Desktop in June 2026 and moved to
+`~/.config/devin` (`%APPDATA%\devin` on Windows). Setup writes there and removes the old
+Mokara entry from `~/.codeium/windsurf`, because Devin still imports that file. It uses
+the old file only when Devin's folder is missing. Their ids stay `cursor` and `windsurf`.
+
+Setup follows `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `PI_CODING_AGENT_DIR` and
+`XDG_CONFIG_HOME` (`fromHome` in `packages/cli/src/files.ts`). Nothing named `mokara`
+is installed, so each step prints the next one as a full `npx` command.
+
 Exit codes: 0 done, 1 error, 2 still waiting, 3 declined, 4 expired. A plain
 `mokara setup` in a terminal runs all three steps. Configs are written atomically.
 New files get mode 0600 and existing files keep their mode. The CLI refuses to
@@ -109,8 +118,8 @@ agent's global rules file. `--default off` on `plan` and `start` leaves it out a
 removes an earlier one; `start` stores the choice in `pending.json` for `finish`.
 The CLI follows symlinks, keeps the rest of the file, and refuses a file with a
 damaged block. OpenCode reads `~/.claude/CLAUDE.md` when it has no `AGENTS.md`, so
-the CLI adds to that file instead of creating one that would hide it. Cursor and
-Windsurf have no stable rules file, so `finish` prints the rule for the user to
+the CLI adds to that file instead of creating one that would hide it. Grok
+Build and Windsurf from before the rename have no stable rules file, so `finish` prints the rule for the user to
 paste. A rules failure never fails the connection.
 
 The user opens `/mcp/device`, signs in, checks that the code matches and sees the
@@ -259,7 +268,7 @@ Tasks have an optional `size` (1 a few hours, 2 one day, 3 three days, 4 one wee
 
 Scope-filtered MCP prompts `create_task_with_github_issue` (write + GitHub) and `publish_existing_task_to_github` (GitHub) render guidance and user-supplied arguments without executing tools. Prompts are optional client-selected templates; client support varies. Public `/docs/mcp` links the versioned, self-contained `/skills/mokara/SKILL.md` asset; users install it through their client's skill mechanism. Connecting MCP alone does not load it. No secrets, fixed resource IDs, service URLs or permission bypasses are embedded. Protocol regressions verify filtering, side-effect-free prompt rendering, combined publication outcomes, local-only creation and existing-task publishing. These tests do not evaluate a live model's tool selection; smaller-model acceptance remains a manual agent check.
 
-The public guide and the UAT page show `npx -y <origin>/setup/mokara-<version>.tgz skill <name> --server '<endpoint>'`. The address comes from the validated backend public endpoint, not frontend Host headers or a hardcoded domain, and the endpoint is shell-quoted. The command downloads the hosted SKILL.md and saves it for every agent it finds. Absent discovery metadata hides the command instead of guessing a URL.
+The public guide and the UAT page show `npx -y <origin>/setup/mokara-<version>.tgz skill <name> --server <endpoint>`. The address comes from the validated backend public endpoint, not frontend Host headers or a hardcoded domain, and the endpoint is shell-quoted when it has a character that needs it. The command downloads the hosted SKILL.md and saves it for every agent it finds. Absent discovery metadata hides the command instead of guessing a URL.
 
 ## Business KPI tools
 

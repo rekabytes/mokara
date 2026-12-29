@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { access, constants, readdir } from "node:fs/promises";
 import { homedir, platform } from "node:os";
 import { delimiter, dirname, join } from "node:path";
@@ -135,8 +136,8 @@ const claudeCode: Agent = {
 };
 
 // ---- Codex: TOML. Replace only the [mcp_servers.mokara] tables, keep the rest byte for byte.
-const codexHome = process.env.CODEX_HOME || dirname(fromHome(setupAgent("codex").settings));
-const codexPath = join(codexHome, "config.toml");
+const codexPath = fromHome(setupAgent("codex").settings);
+const codexHome = dirname(codexPath);
 const tableHeader = /^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(#.*)?$/;
 function isMokaraTable(name: string) {
   const normalized = name.replace(/\s+/g, "").replace(/"/g, "");
@@ -187,10 +188,9 @@ const codex: Agent = {
 };
 
 // ---- OpenCode: refuse .jsonc (comments) rather than strip them.
-const opencodeDir = join(process.env.XDG_CONFIG_HOME || join(home, ".config"), "opencode");
+const opencodeDir = dirname(fromHome(setupAgent("opencode").settings));
 const opencodeJson = jsonAgent({
   id: "opencode",
-  path: join(opencodeDir, "opencode.json"),
   serversKey: "mcp",
   // oauth: false, or OpenCode tries its own sign-in before sending the header.
   entry: (url, token) => ({
@@ -234,6 +234,41 @@ async function hasAntigravity() {
   }
 }
 
+// ---- Devin, once Windsurf. Versions before June 2026 read only the old file, and newer ones
+// still import it, so an old Mokara entry there would come back with a revoked token.
+const devin = jsonAgent({
+  id: "windsurf",
+  serversKey: "mcpServers",
+  entry: (url, token) => ({ url, headers: bearer(token) }),
+});
+const windsurfPath = join(home, ".codeium", "windsurf", "mcp_config.json");
+const oldWindsurf = jsonAgent({
+  id: "windsurf",
+  path: windsurfPath,
+  serversKey: "mcpServers",
+  entry: (serverUrl, token) => ({ serverUrl, headers: bearer(token) }),
+});
+/** True when this computer has only a Windsurf from before the rename. */
+export const onlyOldWindsurf = () =>
+  existsSync(dirname(windsurfPath)) && !existsSync(dirname(devin.target));
+const windsurf: Agent = {
+  ...devin,
+  get target() {
+    return onlyOldWindsurf() ? windsurfPath : devin.target;
+  },
+  detect: async () =>
+    (await devin.detect()) || (await oldWindsurf.detect()) || (await onPathAsync("devin")),
+  currentToken: async () => (await devin.currentToken()) ?? (await oldWindsurf.currentToken()),
+  async write(server, token) {
+    if (onlyOldWindsurf()) return oldWindsurf.write(server, token);
+    await devin.write(server, token);
+    if (!(await oldWindsurf.currentToken())) return;
+    const old = await readJsonObject(windsurfPath);
+    delete child(old, "mcpServers", windsurfPath)[SERVER_NAME];
+    await writeJson(windsurfPath, old);
+  },
+};
+
 const adapters: Record<SetupAgentId, Agent> = {
   "claude-code": claudeCode,
   codex,
@@ -245,6 +280,9 @@ const adapters: Record<SetupAgentId, Agent> = {
   }),
   cursor: jsonAgent({
     id: "cursor",
+    // The terminal version has its own folder, and reads the same settings file.
+    detect: async () =>
+      (await exists(join(home, ".cursor"))) || (await exists(join(home, ".grok"))),
     serversKey: "mcpServers",
     entry: (url, token) => ({ url, headers: bearer(token) }),
   }),
@@ -254,11 +292,7 @@ const adapters: Record<SetupAgentId, Agent> = {
     serversKey: "servers",
     entry: (url, token) => ({ type: "http", url, headers: bearer(token) }),
   }),
-  windsurf: jsonAgent({
-    id: "windsurf",
-    serversKey: "mcpServers",
-    entry: (serverUrl, token) => ({ serverUrl, headers: bearer(token) }),
-  }),
+  windsurf,
   gemini: jsonAgent({
     id: "gemini",
     detect: async () =>

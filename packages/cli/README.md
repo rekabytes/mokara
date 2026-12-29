@@ -54,34 +54,13 @@ again updates it, and the rest of the file is kept as it is. Pass
 `--default off` to `start` to leave it out, or to remove it if an earlier setup
 added it. You can also delete those lines yourself.
 
-| Agent       | Rules file                                                                                  |
-| ----------- | ------------------------------------------------------------------------------------------- |
-| Claude Code | `~/.claude/CLAUDE.md`                                                                       |
-| Codex       | `~/.codex/AGENTS.md`, or `AGENTS.override.md` when it is in use                             |
-| OpenCode    | `~/.config/opencode/AGENTS.md`, or `~/.claude/CLAUDE.md` if OpenCode has no file of its own |
-| Pi          | `~/.pi/agent/AGENTS.md`, or `CLAUDE.md` there if that is the one you have                   |
-| VS Code     | `~/.copilot/copilot-instructions.md` (Copilot sessions)                                     |
-| Gemini CLI  | `~/.gemini/GEMINI.md`                                                                       |
-| Antigravity | `~/.gemini/GEMINI.md`, shared with Gemini CLI                                               |
-| Cursor      | Add it by hand under **Customize → Rules**                                                  |
-| Windsurf    | Add it by hand to your global rules                                                         |
+Where an agent keeps its rules in its own settings, `finish` prints the rule to paste.
 
 ## Supported agents
 
-The list lives in `packages/shared/src/agents.ts`. Skills go to `~/.agents/skills`,
-except Claude Code (`~/.claude/skills`) and Antigravity (`~/.gemini/config/skills`).
-
-| Agent       | Config                                    |
-| ----------- | ----------------------------------------- |
-| Claude Code | `claude mcp add-json` (user scope)        |
-| Codex       | `~/.codex/config.toml` (or `$CODEX_HOME`) |
-| OpenCode    | `~/.config/opencode/opencode.json`        |
-| Pi          | `~/.pi/agent/mcp.json`                    |
-| Cursor      | `~/.cursor/mcp.json`                      |
-| VS Code     | `mcp.json` in the VS Code user folder     |
-| Windsurf    | `~/.codeium/windsurf/mcp_config.json`     |
-| Gemini CLI  | `~/.gemini/settings.json`                 |
-| Antigravity | `~/.gemini/config/mcp_config.json`        |
+Every agent, with its settings file, rules file and skills folder, is listed in
+`packages/shared/src/agents.ts`. `/setup.md` and the guide at `/docs/mcp` show the same
+list. `docs/development/mcp.md` covers renamed agents and moved folders.
 
 Tokens go straight into these files and are never printed. New files are
 created readable only by you. Running setup again replaces the old Mokara
